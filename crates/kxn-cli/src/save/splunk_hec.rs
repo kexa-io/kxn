@@ -5,17 +5,17 @@ use super::{LogRecord, MetricRecord, ScanRecord};
 
 /// Save scan results to Splunk via HTTP Event Collector (HEC).
 ///
-/// URL format: splunk://host:8088/index
+/// URL format: splunkhec://host:8088/index (see `parse_url` for the options)
 /// Auth: SPLUNK_HEC_TOKEN env var
 pub async fn save(
     config: &SaveConfig,
     records: &[ScanRecord],
     metrics: &[MetricRecord],
 ) -> Result<()> {
-    let (base_url, index) = parse_url(&config.url)?;
+    let target = parse_url(&config.url)?;
+    let index = target.index.clone();
     let token = std::env::var("SPLUNK_HEC_TOKEN")
         .context("SPLUNK_HEC_TOKEN env var required for Splunk HEC")?;
-    let client = crate::alerts::shared_client();
 
     let mut body = String::new();
 
@@ -40,7 +40,7 @@ pub async fn save(
             "sourcetype": "kxn:scan",
             "source": "kxn",
             "index": index,
-            "time": r.timestamp.timestamp(),
+            "time": epoch_seconds(r.timestamp),
         });
         body.push_str(&serde_json::to_string(&event)?);
         body.push('\n');
@@ -54,13 +54,14 @@ pub async fn save(
                 "provider": m.provider,
                 "resource_type": m.resource_type,
                 "metric_name": m.metric_name,
+                "object": m.object,
                 "value_num": m.value_num,
                 "value_str": m.value_str,
             },
             "sourcetype": "kxn:metric",
             "source": "kxn",
             "index": index,
-            "time": m.timestamp.timestamp(),
+            "time": epoch_seconds(m.timestamp),
         });
         body.push_str(&serde_json::to_string(&event)?);
         body.push('\n');
@@ -70,30 +71,14 @@ pub async fn save(
         return Ok(());
     }
 
-    let url = format!("{}/services/collector/event", base_url);
-
-    let (payload, encoding) = super::compress_payload(body, config.compression.as_deref());
-    let mut req = client
-        .post(&url)
-        .header("Authorization", format!("Splunk {}", token))
-        .header("Content-Type", "application/json");
-    if let Some(enc) = encoding {
-        req = req.header("Content-Encoding", enc);
-    }
-    req.body(payload)
-        .send()
-        .await?
-        .error_for_status()
-        .context("Splunk HEC error")?;
-
-    Ok(())
+    send(&target, &token, body, config.compression.as_deref()).await
 }
 
 pub async fn save_logs(config: &SaveConfig, logs: &[LogRecord]) -> Result<()> {
-    let (base_url, index) = parse_url(&config.url)?;
+    let target = parse_url(&config.url)?;
+    let index = target.index.clone();
     let token = std::env::var("SPLUNK_HEC_TOKEN")
         .context("SPLUNK_HEC_TOKEN env var required for Splunk HEC")?;
-    let client = crate::alerts::shared_client();
 
     let mut body = String::new();
     for log in logs {
@@ -111,7 +96,7 @@ pub async fn save_logs(config: &SaveConfig, logs: &[LogRecord]) -> Result<()> {
             "sourcetype": "kxn:log",
             "source": "kxn",
             "index": index,
-            "time": log.collected_at.timestamp(),
+            "time": epoch_seconds(log.collected_at),
         });
         body.push_str(&serde_json::to_string(&event)?);
         body.push('\n');
@@ -121,38 +106,111 @@ pub async fn save_logs(config: &SaveConfig, logs: &[LogRecord]) -> Result<()> {
         return Ok(());
     }
 
-    let url = format!("{}/services/collector/event", base_url);
+    send(&target, &token, body, config.compression.as_deref()).await
+}
 
-    let (payload, encoding) = super::compress_payload(body, config.compression.as_deref());
-    let mut req = client
+/// Where the events go, from the save URI.
+#[derive(Debug, PartialEq)]
+struct HecTarget {
+    base_url: String,
+    index: String,
+    /// Accept a certificate that does not verify (Splunk's default
+    /// self-signed one): `?insecure=true`.
+    insecure: bool,
+}
+
+/// `splunkhec://host:8088/index` (HTTPS), `splunkhec+http://host:8088/index`
+/// (plain HTTP, for a HEC with SSL turned off). `?insecure=true` accepts a
+/// certificate that does not verify, such as the self-signed one Splunk
+/// Enterprise ships with.
+fn parse_url(url: &str) -> Result<HecTarget> {
+    let (scheme, rest) = if let Some(r) = url.strip_prefix("splunkhec+http://") {
+        ("http", r)
+    } else if let Some(r) = url
+        .strip_prefix("splunkhec://")
+        .or_else(|| url.strip_prefix("splunk-hec://"))
+    {
+        ("https", r)
+    } else {
+        anyhow::bail!("Invalid Splunk HEC URI");
+    };
+
+    let (rest, query) = rest.split_once('?').unwrap_or((rest, ""));
+    let insecure = query.split('&').any(|kv| {
+        matches!(kv.split_once('='), Some(("insecure", v)) if v == "true" || v == "1")
+            || kv == "insecure"
+    });
+    let (host_port, index) = rest.split_once('/').unwrap_or((rest, "kxn"));
+    let index = index.trim_end_matches('/');
+    let index = if index.is_empty() { "kxn" } else { index };
+
+    Ok(HecTarget {
+        base_url: format!("{scheme}://{host_port}"),
+        index: index.to_string(),
+        insecure,
+    })
+}
+
+fn client_for(target: &HecTarget) -> &'static reqwest::Client {
+    use std::sync::LazyLock;
+    static INSECURE: LazyLock<reqwest::Client> = LazyLock::new(|| {
+        reqwest::Client::builder()
+            .timeout(std::time::Duration::from_secs(30))
+            .danger_accept_invalid_certs(true)
+            .build()
+            .expect("HTTP client for Splunk HEC")
+    });
+    if target.insecure {
+        &INSECURE
+    } else {
+        crate::alerts::shared_client()
+    }
+}
+
+/// HEC answers 200 with `{"text":"Success","code":0}`; anything else names
+/// the reason (bad token, unknown index, disabled HEC).
+async fn send(target: &HecTarget, token: &str, body: String, compression: Option<&str>) -> Result<()> {
+    let url = format!("{}/services/collector/event", target.base_url);
+    let (payload, encoding) = super::compress_payload(body, compression);
+    let mut req = client_for(target)
         .post(&url)
         .header("Authorization", format!("Splunk {}", token))
         .header("Content-Type", "application/json");
     if let Some(enc) = encoding {
         req = req.header("Content-Encoding", enc);
     }
-    req.body(payload)
-        .send()
-        .await?
-        .error_for_status()
-        .context("Splunk HEC error")?;
-
+    let resp = req.body(payload).send().await.context("Splunk HEC request failed")?;
+    let status = resp.status();
+    if !status.is_success() {
+        let text = resp.text().await.unwrap_or_default();
+        anyhow::bail!("Splunk HEC error ({}): {}", status, kxn_core::truncate(&text, 300));
+    }
     Ok(())
 }
 
-fn parse_url(url: &str) -> Result<(String, String)> {
-    // splunkhec://host:8088/index → (https://host:8088, index)
-    let rest = url
-        .strip_prefix("splunkhec://")
-        .or_else(|| url.strip_prefix("splunk-hec://"))
-        .context("Invalid Splunk HEC URI")?;
+/// HEC `time`: epoch seconds with milliseconds, so events of one second keep
+/// their order (whole seconds collapsed them).
+fn epoch_seconds(t: chrono::DateTime<chrono::Utc>) -> f64 {
+    t.timestamp_millis() as f64 / 1000.0
+}
 
-    let (host_port, index) = rest
-        .split_once('/')
-        .unwrap_or((rest, "kxn"));
+#[cfg(test)]
+mod tests {
+    use super::*;
 
-    let base = format!("https://{}", host_port);
-    let index = if index.is_empty() { "kxn" } else { index };
+    #[test]
+    fn https_by_default_with_index() {
+        assert_eq!(
+            parse_url("splunkhec://splunk:8088/main").unwrap(),
+            HecTarget { base_url: "https://splunk:8088".into(), index: "main".into(), insecure: false }
+        );
+    }
 
-    Ok((base, index.to_string()))
+    #[test]
+    fn plain_http_and_insecure_options() {
+        let t = parse_url("splunkhec+http://splunk:8088").unwrap();
+        assert_eq!((t.base_url.as_str(), t.index.as_str(), t.insecure), ("http://splunk:8088", "kxn", false));
+        let t = parse_url("splunk-hec://splunk:8088/sec?insecure=true").unwrap();
+        assert_eq!((t.base_url.as_str(), t.index.as_str(), t.insecure), ("https://splunk:8088", "sec", true));
+    }
 }
