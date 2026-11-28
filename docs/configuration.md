@@ -188,12 +188,12 @@ Supported `type` values:
 | `mssql` / `sqlserver`        | `mssql://user:pass@host:1433/db?trust_server_certificate=true` |
 | `elasticsearch` / `opensearch` | `elasticsearch://host:9200/index`                 |
 | `s3` / `gcs` / `azure`      | `s3://bucket/prefix`, `gs://bucket/prefix`, `az://container/prefix` |
-| `kafka`                      | `kafka://broker:8082/topic`                         |
+| `kafka`                      | `kafka://rest-proxy:8082/topic` (Kafka REST Proxy)  |
 | `eventhubs`                  | `eventhubs://namespace.servicebus.windows.net/hub`  |
 | `sns`                        | `sns://region/arn:aws:sns:region:account:topic`     |
 | `pubsub`                     | `pubsub://project/topic`                            |
-| `redis`                      | `redis://host:6379/channel`                         |
-| `splunkhec`                  | `splunkhec://host:8088/index` (HTTPS; token in `SPLUNK_HEC_TOKEN`) |
+| `redis`                      | `redis://[user:password@]host:6379/channel` (`XADD` + `PUBLISH`) |
+| `splunkhec`                  | `splunkhec://host:8088/index` (HTTPS, `?insecure=true` for a self-signed certificate; `splunkhec+http://` for plain HTTP; token in `SPLUNK_HEC_TOKEN`) |
 | `loki` / `grafana-loki`      | `loki://host:3100`, `loki+https://host`             |
 | `influxdb`                   | `influxdb://host:8086/bucket`                       |
 | `file` / `jsonl`             | `file:///path/to/results.jsonl`                     |
