@@ -305,7 +305,7 @@ pub async fn run_quick_code(args: QuickScanArgs) -> Result<i32> {
         .map_err(|e| anyhow::anyhow!("{}", e))?;
 
     // Scan
-    let summary = super::watch::run_scan_pub("target", &provider, &files, &gathered);
+    let summary = super::watch::run_scan_pub(&shown_uri, &provider, &files, &gathered);
 
     // Output
     print!("{}", crate::output::format_output(&summary, &args.output, &shown_uri));
@@ -331,9 +331,9 @@ pub async fn run_quick_code(args: QuickScanArgs) -> Result<i32> {
             .collect::<Result<_>>()?;
         let now = chrono::Utc::now();
         let records = violations_to_records(&summary.violations, &provider, now);
-        let mut metrics = crate::save::flatten_gathered(&gathered, "target", &provider, now);
+        let mut metrics = crate::save::flatten_gathered(&gathered, &shown_uri, &provider, now);
         metrics.extend(crate::save::scan_count_metrics(
-            "target", &provider, summary.total, summary.passed, summary.failed, summary.not_evaluated, now,
+            &shown_uri, &provider, summary.total, summary.passed, summary.failed, summary.not_evaluated, now,
         ));
         match crate::save::save_all(&save_configs, &records, &metrics).await {
             Err(e) => eprintln!("Save error: {}", kxn_rules::secrets::redact_urls(&format!("{:#}", e))),
@@ -497,7 +497,7 @@ pub async fn run_monitor(args: MonitorArgs) -> Result<()> {
             }
         };
 
-        let summary = super::watch::run_scan_pub("target", &provider, &files, &gathered);
+        let summary = super::watch::run_scan_pub(&shown_uri, &provider, &files, &gathered);
 
         // Output
         match args.output.as_str() {
@@ -540,9 +540,9 @@ pub async fn run_monitor(args: MonitorArgs) -> Result<()> {
         if !save_configs.is_empty() {
             let now = chrono::Utc::now();
             let records = violations_to_records(&summary.violations, &provider, now);
-            let mut metrics = crate::save::flatten_gathered(&gathered, "target", &provider, now);
+            let mut metrics = crate::save::flatten_gathered(&gathered, &shown_uri, &provider, now);
             metrics.extend(crate::save::scan_count_metrics(
-                "target", &provider, summary.total, summary.passed, summary.failed, summary.not_evaluated, now,
+                &shown_uri, &provider, summary.total, summary.passed, summary.failed, summary.not_evaluated, now,
             ));
             if let Err(e) = crate::save::save_all(&save_configs, &records, &metrics)
                 .await
