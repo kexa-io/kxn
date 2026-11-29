@@ -19,6 +19,17 @@ pub struct ScanConfig {
     /// `[alerts]`: channel URIs per severity (same form as the CLI `--alert`).
     #[serde(default)]
     pub alerts: AlertRoutes,
+    /// `[telemetry]`: anonymous usage statistics for runs using this file
+    /// (read by kxn-cli, see docs/telemetry.md).
+    #[serde(default)]
+    pub telemetry: TelemetryConfig,
+}
+
+/// `[telemetry] enabled = true|false`. Unset leaves the decision to the user.
+#[derive(Debug, Clone, Default, Deserialize)]
+pub struct TelemetryConfig {
+    #[serde(default)]
+    pub enabled: Option<bool>,
 }
 
 /// Alert channels per severity. Empty means only the existing webhooks.

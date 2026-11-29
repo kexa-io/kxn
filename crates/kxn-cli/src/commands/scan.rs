@@ -272,6 +272,7 @@ pub async fn run(args: ScanArgs) -> Result<()> {
         failed,
         results,
     };
+    crate::telemetry::record_results(total_rules, failed);
 
     match output_fmt {
         "json" => {

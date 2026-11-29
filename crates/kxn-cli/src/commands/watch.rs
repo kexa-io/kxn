@@ -2278,7 +2278,9 @@ pub fn run_scan_pub(
     files: &[(String, RuleFile)],
     resources: &Value,
 ) -> ScanSummary {
-    run_scan(target_name, provider_name, files, resources)
+    let summary = run_scan(target_name, provider_name, files, resources);
+    crate::telemetry::record_results(summary.total, summary.failed);
+    summary
 }
 
 pub fn build_generic_alert_payload(violations: &[Violation], target_uri: &str) -> Value {

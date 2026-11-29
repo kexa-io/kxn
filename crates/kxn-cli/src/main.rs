@@ -21,6 +21,7 @@ pub mod output;
 pub mod pdf;
 pub mod remediation;
 mod save;
+pub mod telemetry;
 pub mod table;
 pub mod utils;
 
@@ -83,6 +84,39 @@ enum Commands {
     Remediate(commands::remediate::RemediateArgs),
     /// Kubernetes CPU/memory right-sizing: usage vs requests → recommendations (text, json, toon, pdf)
     Recommend(commands::recommend::RecommendArgs),
+    /// Anonymous usage statistics (opt-in): kxn telemetry on|off|status
+    Telemetry(telemetry::TelemetryArgs),
+}
+
+impl Commands {
+    /// The command name telemetry reports, `None` for no event.
+    fn telemetry_name(&self) -> Option<&'static str> {
+        Some(match self {
+            Commands::Init(_) => "init",
+            Commands::Check(_) => "check",
+            Commands::Scan(_) => "scan",
+            Commands::Gather(_) => "gather",
+            Commands::Get(_) => "get",
+            Commands::Top(_) => "top",
+            Commands::Graph(_) => "graph",
+            Commands::ListRules(_) => "list-rules",
+            Commands::ListProviders(_) => "list-providers",
+            Commands::Serve(a) if a.mcp => "mcp",
+            Commands::Serve(_) => "serve",
+            Commands::Rules(_) => "rules",
+            Commands::Logs(_) => "logs",
+            Commands::Update(_) => "update",
+            Commands::Watch { action: None, .. } => "watch",
+            Commands::Watch { .. } => "watch-service",
+            Commands::Monitor(_) => "monitor",
+            Commands::ListTargets(_) => "list-targets",
+            Commands::CveUpdate(_) => "cve-update",
+            Commands::Tools(_) => "tools",
+            Commands::Remediate(_) => "remediate",
+            Commands::Recommend(_) => "recommend",
+            Commands::Telemetry(_) => return None,
+        })
+    }
 }
 
 /// Does this first argument name a target rather than a subcommand?
@@ -216,29 +250,39 @@ async fn main() -> Result<()> {
     // Quick scan: `kxn postgresql://user:pass@host:5432`
     let raw_args: Vec<String> = std::env::args().collect();
     if raw_args.len() > 1 && looks_like_uri(&raw_args[1]) {
+        telemetry::begin("quick-scan", &raw_args);
         let args = parse_quick_args(raw_args)?;
         update_notice::start();
-        let uris = targets::expand(&args.uri).await?;
-        let mut worst = 0;
-        for uri in &uris {
-            if uris.len() > 1 {
-                println!("\n=== {} ===", uri);
-            }
-            let code = commands::monitor::run_quick_code(commands::monitor::QuickScanArgs {
-                uri: uri.clone(),
-                ..args.clone()
-            })
-            .await;
-            worst = worst.max(match code {
-                Ok(c) => c,
-                Err(e) if uris.len() > 1 => {
-                    eprintln!("  skipped: {}", targets::short_error(&e));
-                    2
+        let outcome: Result<i32> = async {
+            let uris = targets::expand(&args.uri).await?;
+            let mut worst = 0;
+            for uri in &uris {
+                if uris.len() > 1 {
+                    println!("\n=== {} ===", uri);
                 }
-                Err(e) => return Err(e),
-            });
+                let code = commands::monitor::run_quick_code(commands::monitor::QuickScanArgs {
+                    uri: uri.clone(),
+                    ..args.clone()
+                })
+                .await;
+                worst = worst.max(match code {
+                    Ok(c) => c,
+                    Err(e) if uris.len() > 1 => {
+                        eprintln!("  skipped: {}", targets::short_error(&e));
+                        2
+                    }
+                    Err(e) => return Err(e),
+                });
+            }
+            Ok(worst)
         }
-        update_notice::finish().await;
+        .await;
+        let (result, worst) = match outcome {
+            Ok(w) => (Ok(()), w),
+            Err(e) => (Err(e), 0),
+        };
+        tokio::join!(update_notice::finish(), telemetry::finish(&result));
+        result?;
         if worst != 0 {
             std::process::exit(worst);
         }
@@ -254,6 +298,9 @@ async fn main() -> Result<()> {
 
     if let Some(path) = &cli.config {
         config::set_explicit_config(path.clone());
+    }
+    if let Some(name) = cli.command.telemetry_name() {
+        telemetry::begin(name, &raw_args);
     }
 
     let result = match cli.command {
@@ -286,7 +333,8 @@ async fn main() -> Result<()> {
         Commands::Tools(args) => commands::tools::run(args),
         Commands::Remediate(args) => commands::remediate::run(args).await,
         Commands::Recommend(args) => commands::recommend::run(args, cli.config).await,
+        Commands::Telemetry(args) => telemetry::run(args),
     };
-    update_notice::finish().await;
+    tokio::join!(update_notice::finish(), telemetry::finish(&result));
     result
 }
