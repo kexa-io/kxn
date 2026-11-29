@@ -1211,7 +1211,7 @@ pub async fn rotate_sa_key(
 }
 
 /// Map a Cloud Storage bucket to the object the rules describe.
-fn normalize_bucket(b: &Value) -> Value {
+pub(crate) fn normalize_bucket(b: &Value) -> Value {
     let iam = b.get("iamConfiguration").cloned().unwrap_or(Value::Null);
     let mut out = json!({
         "name": b.get("name"),
@@ -1594,7 +1594,7 @@ fn expand_allowed_ports(allowed: &[Value]) -> AllowedPorts {
 }
 
 /// Map a VPC firewall rule to the object the rules describe.
-fn normalize_firewall(f: &Value) -> Value {
+pub(crate) fn normalize_firewall(f: &Value) -> Value {
     let allowed: Vec<Value> = f
         .get("allowed")
         .and_then(|a| a.as_array())

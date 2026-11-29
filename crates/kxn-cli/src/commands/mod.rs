@@ -23,6 +23,7 @@ pub mod list_rules;
 pub mod list_targets;
 pub mod monitor;
 pub mod paths;
+pub mod pulumi;
 pub mod recommend;
 pub mod remediate;
 pub mod rules;

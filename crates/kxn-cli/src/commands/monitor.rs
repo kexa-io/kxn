@@ -15,7 +15,7 @@ fn parse_target_uri(uri: &str) -> Result<(String, Value)> {
 ///
 /// Default: *-monitoring.toml files matching the provider
 /// --compliance: adds *-cis.toml files matching the provider
-fn auto_select_rules(
+pub(crate) fn auto_select_rules(
     provider: &str,
     _compliance: bool,
     rules_dir: &std::path::Path,
@@ -117,6 +117,10 @@ pub struct QuickScanArgs {
 
     /// Show verbose output
     pub verbose: bool,
+
+    /// `pulumi://` only: read this `pulumi preview --json` output instead of
+    /// running Pulumi.
+    pub preview_file: Option<PathBuf>,
 }
 
 #[derive(Args)]
@@ -607,7 +611,7 @@ fn timestamp() -> String {
 /// Convert violations into ScanRecords for save backends
 /// `now` is also the timestamp of the cycle's count metrics: dashboards find
 /// the violations of a target's last cycle by that exact time.
-fn violations_to_records(
+pub(crate) fn violations_to_records(
     violations: &[super::watch::Violation],
     provider: &str,
     now: chrono::DateTime<chrono::Utc>,
