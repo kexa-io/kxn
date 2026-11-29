@@ -12,6 +12,7 @@ kxn-core = { workspace = true }
 kxn-rules = { workspace = true }
 kxn-providers = { workspace = true }
 kxn-mcp = { workspace = true }
+kxn-paths = { workspace = true }
 tokio = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

@@ -1,0 +1,94 @@
+[metadata]
+version = "1.0.0"
+provider = "aws"
+description = "AWS attack paths: chains from the internet or a principal to administrator access or public data (see docs/attack-paths.md)"
+tags = ["aws", "security", "attack-path"]
+
+# Each `attack_path` resource is one path found by the analysis, and every
+# resource carries `path_found = true`. A rule therefore fails once per path of
+# its outcome (`apply_to`) and has nothing to evaluate when there is none.
+# `kxn paths aws://<region>` prints the same paths step by step.
+
+[[rules]]
+name = "aws-attack-path-public-exposure-to-admin"
+description = "No internet-exposed workload or publicly assumable role leads to administrator privileges (directly, by role chaining or by privilege escalation)"
+level = 3
+object = "attack_path"
+apply_to = "outcome=PUBLIC_EXPOSURE_TO_ADMIN"
+tags = ["attack-path", "internet", "iam", "critical"]
+
+  [[rules.conditions]]
+  property = "path_found"
+  condition = "EQUAL"
+  value = false
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.i"
+section = "Access control and asset management"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.1"
+section = "Logical access security and encryption"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.b"
+section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+[[rules]]
+name = "aws-attack-path-privilege-escalation"
+description = "No IAM principal can grant itself administrator privileges (CreatePolicyVersion, PassRole with RunInstances, AttachUserPolicy...)"
+level = 2
+object = "attack_path"
+apply_to = "outcome=PRIVILEGE_ESCALATION"
+tags = ["attack-path", "iam", "privilege-escalation"]
+
+  [[rules.conditions]]
+  property = "path_found"
+  condition = "EQUAL"
+  value = false
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.i"
+section = "Access control and asset management"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.1"
+section = "Logical access security and encryption"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.b"
+section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+[[rules]]
+name = "aws-attack-path-public-data"
+description = "No S3 bucket, secret or KMS key is readable anonymously or from an internet-exposed workload"
+level = 2
+object = "attack_path"
+apply_to = "outcome=PUBLIC_DATA"
+tags = ["attack-path", "internet", "data"]
+
+  [[rules.conditions]]
+  property = "path_found"
+  condition = "EQUAL"
+  value = false
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.i"
+section = "Access control and asset management"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.6"
+section = "Protection against threats from outside system boundaries"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "25"
+section = "Data protection by design and by default"
