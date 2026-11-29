@@ -4,7 +4,7 @@ kxn uses TOML-based compliance rules to evaluate infrastructure resources. The p
 
 ## Rule Files
 
-74 rule files are included in the `rules/` directory (73 rule packs plus `compliance-mapping.toml`):
+77 rule files are included in the `rules/` directory (76 rule packs plus `compliance-mapping.toml`):
 
 | File | Domain |
 |------|--------|
@@ -12,13 +12,21 @@ kxn uses TOML-based compliance rules to evaluate infrastructure resources. The p
 | `api-monitoring.toml` | API health monitoring |
 | `api-security.toml` | API security (OWASP) |
 | `aws-acm.toml` | AWS Certificate Manager: expiry, key length, signature, transparency logging |
+| `aws-apigateway.toml` | AWS API Gateway: logging, WAF, TLS, authorization (REST, HTTP, WebSocket) |
 | `aws-cis.toml` | AWS CIS Benchmark |
+| `aws-cloudfront.toml` | AWS CloudFront: viewer/origin TLS, WAF, logging, origin access control |
 | `aws-cognito.toml` | Amazon Cognito user pools, app clients and identity pools |
-| `aws-iam.toml` | AWS IAM, STS and Organizations in depth: CIS AWS Foundations v3.0.0 section 1, AWS FSBP, privilege escalation |
+| `aws-containers.toml` | AWS ECS task definitions, services, clusters and EKS control planes |
+| `aws-ec2.toml` | AWS EC2, EBS, AMIs, launch templates and Auto Scaling |
+| `aws-elb.toml` | AWS Application, Network, Gateway and Classic Load Balancers |
 | `aws-iam-cis.toml` | AWS IAM CIS |
+| `aws-iam.toml` | AWS IAM, STS and Organizations in depth: CIS AWS Foundations v3.0.0 section 1, AWS FSBP, privilege escalation |
 | `aws-kms.toml` | AWS KMS: rotation, deletion, key policies, decryption grants |
+| `aws-lambda.toml` | AWS Lambda: runtimes, function URLs, secrets, network, tracing |
+| `aws-route53.toml` | AWS Route 53 hosted zones: query logging, DNSSEC |
 | `aws-secrets-rotation.toml` | AWS Secrets Manager / KMS rotation (Terraform `hashicorp/aws`) |
 | `aws-secretsmanager.toml` | AWS Secrets Manager: rotation, unused secrets, encryption, resource policies |
+| `aws-vpc.toml` | AWS VPC: security groups, network ACLs, subnets, default VPC, peering, endpoints |
 | `azure-cis.toml` | CIS Microsoft Azure Foundations Benchmark v6.0.0 |
 | `azure-cis-entra.toml` | CIS Azure v6.0.0 Entra ID controls (`microsoft.graph`) |
 | `azure-best-practices.toml` | Azure hardening beyond CIS (compute, databases, containers, RBAC) |
@@ -311,7 +319,7 @@ section = "Secure Authentication"
 - **SOC2** -- SOC 2 Trust Services Criteria
 - **GDPR** -- EU General Data Protection Regulation
 - **ISO-27001** -- Information Security Management
-- **AWS-FSBP** -- AWS Foundational Security Best Practices (Security Hub control ids such as `IAM.5`)
+- **AWS-FSBP** -- AWS Foundational Security Best Practices (AWS Security Hub control ids such as `IAM.5` or `EC2.19`)
 - **OWASP-API** -- OWASP API Security Top 10
 - **HIPAA** -- Health Insurance Portability and Accountability Act
 

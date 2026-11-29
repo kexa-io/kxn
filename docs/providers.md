@@ -879,9 +879,12 @@ Resources are listed and read through the Cloud Control API (one protocol for
 every CloudFormation resource type) where its schema carries what the rules
 read, and through each service's own API otherwise: IAM (users, groups, roles
 and policies from `GetAccountAuthorizationDetails`, plus the account-level
-reports), STS, Organizations, Access Analyzer, KMS, Secrets Manager, ACM and
-Cognito. IAM and Organizations calls use the global `aws` partition endpoint —
-`aws-cn` and `aws-us-gov` are not handled.
+reports), STS, Organizations, Access Analyzer, KMS, Secrets Manager, ACM,
+Cognito, and the compute, network and edge services (EC2, VPC, Auto Scaling,
+ELB, WAFv2, Lambda, ECS, EKS, API Gateway, CloudFront, Route 53). CloudFront
+and Route 53 are global: every regional scan reads them. IAM and Organizations
+calls use the global `aws` partition endpoint — `aws-cn` and `aws-us-gov` are
+not handled.
 
 **URI scheme:** `aws://<region>`, e.g. `aws://eu-west-3`. The region is
 required: there is no fallback to `us-east-1`, because a scan of the wrong
@@ -923,6 +926,27 @@ image: in a container, pass the environment variables.
 | `acm_certificate` | ACM certificates: expiry, key algorithm, signature, Certificate Transparency logging |
 | `aws_accessanalyzer_analyzer` | IAM Access Analyzer analyzers of the region (type, status) |
 | `aws_accessanalyzer_region` | Active Access Analyzer counts of the region (external access, unused access) |
+| `aws_apigateway_domain_name` | API Gateway custom domain names and their TLS security policy |
+| `aws_apigateway_rest_api` | API Gateway REST APIs: endpoint type, authorizers, methods without authorization |
+| `aws_apigateway_stage` | API Gateway REST API stages: execution/access logging, X-Ray, WAF, client certificate, cache encryption |
+| `aws_apigatewayv2_api` | API Gateway HTTP/WebSocket APIs and their routes without authorization |
+| `aws_apigatewayv2_stage` | API Gateway HTTP/WebSocket API stages and access logging |
+| `aws_autoscaling_group` | Auto Scaling groups: AZs, health check type, launch template or configuration |
+| `aws_autoscaling_launch_configuration` | Auto Scaling launch configurations: IMDSv2, public IP, secrets in user data |
+| `aws_cloudfront_distribution` | CloudFront distributions: viewer/origin protocols and TLS, certificate, WAF, logging, OAC |
+| `aws_ec2_elastic_ip` | Elastic IP addresses and whether they are associated |
+| `aws_ec2_image` | AMIs owned by the account: public, encrypted snapshots |
+| `aws_ec2_launch_template` | Launch templates (default version): IMDSv2, public IP, secrets in user data |
+| `aws_ec2_network_acl` | Network ACLs: admin ports open to 0.0.0.0/0 and ::/0 (in rule order), associated subnets |
+| `aws_ec2_snapshot` | EBS snapshots owned by the account: encrypted, public, shared accounts |
+| `aws_ec2_stopped_instance` | Stopped EC2 instances and for how many days (from the stop date AWS records) |
+| `aws_ec2_subnet` | Subnets and public IP auto-assignment |
+| `aws_ecs_cluster` | ECS clusters and Container Insights |
+| `aws_ecs_service` | ECS services: public IP assignment, Fargate platform version |
+| `aws_ecs_task_definition` | Latest ACTIVE revision of each ECS task definition family: privileged, host PID/IPC/network, read-only root, logging, secrets in environment |
+| `aws_elb_classic_load_balancer` | Classic Load Balancers: listeners, TLS policies, access logs, draining, cross-zone, desync mode |
+| `aws_elbv2_load_balancer` | Application, Network and Gateway Load Balancers: listeners, TLS policies, attributes, AZs |
+| `aws_elbv2_web_acl` | WAFv2 web ACL of each Application Load Balancer |
 | `aws_iam_account` | Root access keys, root MFA and hardware MFA, password policy existence |
 | `aws_iam_account_password_policy` | Account password policy (shape used by `aws-iam-cis`) |
 | `aws_iam_account_summary` | IAM account summary (root MFA, root access keys, …) |
@@ -939,36 +963,52 @@ image: in a container, pass the environment variables.
 | `aws_kms_key` | KMS keys: state, rotation, key policy (public, other accounts), multi-region |
 | `aws_organizations_organization` | Organizations membership and feature set |
 | `aws_organizations_policies` | SCPs, tag, AI opt-out and backup policies enabled and attached (management account or delegated administrator) |
+| `aws_route53_hosted_zone` | Route 53 hosted zones: query logging, DNSSEC signing (public zones) |
 | `aws_sts_caller_identity` | The identity the scan runs as (account, ARN, root or not) |
+| `aws_vpc_endpoint` | VPC endpoints and whether their policy lets any principal in |
+| `aws_vpc_peering_connection` | Active VPC peering connections and routes sending the whole peer CIDR through them |
 | `cloudtrail` | CloudTrail trails |
 | `cognito_identity_pool` | Cognito identity pools (guest access, classic flow) |
 | `cognito_user_pool` | Cognito user pools: MFA, password policy, threat protection, deletion protection, sign-up |
 | `cognito_user_pool_client` | Cognito app clients: user existence errors, token revocation, auth flows |
-| `ebs_volume` | EBS volumes |
+| `ebs_encryption_by_default` | Whether EBS encryption by default is on in the region |
+| `ebs_volume` | EBS volumes: encrypted, attached, has a snapshot |
 | `ecr_repository` | ECR repositories |
-| `eks_cluster` | EKS clusters |
+| `eks_cluster` | EKS clusters: endpoint access and CIDRs, control plane logs, secrets encryption |
 | `iam_account_password_policy` | Account password policy (shape used by `aws-cis`) |
 | `iam_role` | IAM roles (shape used by `aws-cis`) |
 | `iam_user` | IAM users (shape used by `aws-cis`) |
+| `instance` | EC2 instances: IMDS options, public IP, monitoring, instance profile, termination protection, secrets in user data |
 | `kms_key` | Customer-managed symmetric KMS keys and their rotation (shape used by `aws-cis`) |
+| `lambda_function` | Lambda functions: runtime, public policy and URL, secrets in environment, VPC, tracing, DLQ |
 | `metrics` | Latest CPU of every EC2 and RDS instance of the region (CloudWatch); read by `kxn top` and `kxn get`, not by scans |
 | `rds_cluster` | RDS / Aurora clusters |
 | `rds_instance` | RDS instances |
 | `s3_bucket` | S3 buckets |
 | `secrets_manager` | Secrets Manager secrets (shape used by `aws-cis`) |
 | `secretsmanager_secret` | Secrets Manager secrets: rotation, last rotation and access, KMS key, resource policy |
-| `security_group` | EC2 security groups |
+| `security_group` | EC2 security groups: ports open to the Internet (computed from protocol and port ranges), rule counts, attached interfaces |
 | `sns_topic` | SNS topics |
 | `sqs_queue` | SQS queues |
-| `vpc` | VPCs |
+| `vpc` | VPCs: default VPC, flow logs, network interfaces |
 
 An object is served only when every property its rules read is produced. Not
 served, so the matching rules of `rules/aws-cis.toml` and
-`rules/aws-iam-cis.toml` are reported as *not evaluated*: `instance` (IMDSv2
-setting not exposed by Cloud Control), `security_group_rule` (no port on
-"all traffic" rules), `cloudwatch_log_group`, `load_balancer`,
-`lambda_function`, `s3_account_public_access_block` and
-`ebs_encryption_by_default` (account-level settings).
+`rules/aws-iam-cis.toml` are reported as *not evaluated*: `security_group_rule`
+(no port on "all traffic" rules; `security_group` carries the computed
+exposure instead), `cloudwatch_log_group`, `load_balancer` (a listener
+protocol is not a load balancer property; see `aws_elbv2_load_balancer`) and
+`s3_account_public_access_block` (account-level setting).
+
+The compute, network and edge packs are `rules/aws-ec2.toml`,
+`rules/aws-vpc.toml`, `rules/aws-elb.toml`, `rules/aws-lambda.toml`,
+`rules/aws-containers.toml`, `rules/aws-apigateway.toml`,
+`rules/aws-cloudfront.toml` and `rules/aws-route53.toml`. Besides CIS (AWS
+Foundations 3.0 section 5 for networking), they carry the AWS Security Hub
+control of the AWS Foundational Security Best Practices standard as framework
+`AWS-FSBP` (`EC2.19`, `ELB.4`…). The secret checks (Lambda and ECS
+environment, EC2 user data) are heuristics: credential-shaped values, or
+credential-named variables holding a literal.
 
 **Examples:**
 
@@ -990,7 +1030,8 @@ The collector lives in `crates/kxn-providers/src/native/aws/`:
 | `transport.rs` | endpoint resolution, SigV4, `query_call` / `json_call` / `rest_call` |
 | `cloud_control.rs` | `cloud_control_resources`: list + read every resource of a CloudFormation type |
 | `xml.rs`, `util.rs` | `parse_xml`, `members`, `repeated`, `next_marker`; `as_bool`, `as_u64`, `parse_aws_timestamp`… |
-| one file per service | `iam.rs`, `ec2.rs`, `s3.rs`, `rds.rs`, `kms.rs`, `cloudtrail.rs`, `ecr.rs`, `eks.rs`, `sns.rs`, `sqs.rs`, `cloudwatch.rs` |
+| one file per service | `iam.rs`, `ec2.rs`, `vpc.rs`, `autoscaling.rs`, `elb.rs`, `lambda.rs`, `ecs.rs`, `eks.rs`, `apigateway.rs`, `cloudfront.rs`, `route53.rs`, `s3.rs`, `rds.rs`, `kms.rs`, `cloudtrail.rs`, `ecr.rs`, `sns.rs`, `sqs.rs`, `cloudwatch.rs` |
+| `scan_helpers.rs` | `fan_out` (bounded per-resource reads), resource-policy publicity, the secret heuristics |
 
 1. **Create `<service>.rs`** (or extend the existing one) starting with
    `use super::prelude::*;` and declare what it serves:
