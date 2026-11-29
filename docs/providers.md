@@ -889,6 +889,25 @@ the number of parallel detail reads (default 8; Cloud Control throttles hard).
 **Configuration** (gather `-C` keys or environment variables): `REGION` (env
 `AWS_REGION`, then `AWS_DEFAULT_REGION`), `CONCURRENCY` (env `AWS_CONCURRENCY`).
 
+**Endpoint override:** as the AWS SDKs do, `AWS_ENDPOINT_URL_<SERVICE>`
+redirects one service and `AWS_ENDPOINT_URL` all of them;
+`AWS_IGNORE_CONFIGURED_ENDPOINT_URLS=true` turns both off. `<SERVICE>` is the
+SDK service id, uppercased, spaces replaced by `_`: `IAM`, `CLOUDCONTROL`,
+`CLOUDWATCH`, `EC2`, `S3`, `RDS`, `KMS`, `SECRETS_MANAGER`… The gather key
+`endpoint_url` (`-C endpoint_url=…`) sits between the two (service variable >
+`endpoint_url` > `AWS_ENDPOINT_URL`). Only the destination changes: requests
+are still signed for the real service and region (IAM stays `iam` /
+`us-east-1`), with the override's host and port in the signed `Host`. Plain
+`http://` is accepted only from an explicit override; the default endpoints
+are always `https://`. A malformed override (no host, a query string, a
+scheme other than http/https) is refused when the provider starts. This is
+how kxn is pointed at a VPC endpoint, a proxy or a local emulator:
+
+```bash
+AWS_ENDPOINT_URL=http://localhost:5000 AWS_ACCESS_KEY_ID=… AWS_SECRET_ACCESS_KEY=… \
+  kxn aws://us-east-1 --rules rules/aws-iam-cis.toml
+```
+
 **Credentials:** `AWS_ACCESS_KEY_ID` + `AWS_SECRET_ACCESS_KEY` (+
 `AWS_SESSION_TOKEN` for temporary credentials). Without them kxn runs
 `aws configure export-credentials`, so whatever the AWS CLI is logged in with
@@ -942,6 +961,84 @@ kxn aws://eu-west-3 --rules rules/aws-cis.toml
 # Gather S3 buckets
 AWS_REGION=eu-west-3 kxn gather -p aws -t s3_bucket
 ```
+
+#### Adding an AWS service
+
+The collector lives in `crates/kxn-providers/src/native/aws/`:
+
+| File | Holds |
+|------|-------|
+| `mod.rs` | `AwsProvider`, the object registry (`REGISTRY`), dispatch, `memoized` |
+| `transport.rs` | endpoint resolution, SigV4, `query_call` / `json_call` / `rest_call` |
+| `cloud_control.rs` | `cloud_control_resources`: list + read every resource of a CloudFormation type |
+| `xml.rs`, `util.rs` | `parse_xml`, `members`, `repeated`, `next_marker`; `as_bool`, `as_u64`, `parse_aws_timestamp`… |
+| one file per service | `iam.rs`, `ec2.rs`, `s3.rs`, `rds.rs`, `kms.rs`, `cloudtrail.rs`, `ecr.rs`, `eks.rs`, `sns.rs`, `sqs.rs`, `cloudwatch.rs` |
+
+1. **Create `<service>.rs`** (or extend the existing one) starting with
+   `use super::prelude::*;` and declare what it serves:
+
+   ```rust
+   pub(super) const OBJECTS: &[AwsObject] = &[
+       // A CloudFormation type read through Cloud Control, then normalized.
+       AwsObject::cloud_control("kms_key", "AWS::KMS::Key", normalize_kms_key),
+       // Anything else: a native API call, a join, an account-level setting.
+       AwsObject::native("ebs_encryption_by_default", |p, _| Box::pin(p.gather_ebs_default())),
+   ];
+   ```
+
+2. **Register it**: one `mod <service>;` line and one `<service>::OBJECTS,`
+   line in `REGISTRY` (`mod.rs`). The object catalogue (`RESOURCE_TYPES`),
+   `gather` and `gather_all` are derived from the registry; nothing else
+   is edited.
+
+3. **Choose the source.** Use Cloud Control when the CloudFormation schema of
+   the type carries every property the rules read. When it does not (account
+   settings such as `ec2:GetEbsEncryptionByDefault`, a policy only a native
+   API returns, AWS-managed IAM policies), write a native gatherer with the
+   protocol the service's API reference names:
+   - Query (IAM, EC2, RDS, SNS, STS, ELB):
+     `p.query_call(&SERVICE, "<api version>", "<Action>", &params)`; the XML
+     comes back as JSON values (`members()` for `<member>` lists,
+     `repeated(v, "item")` for EC2's `<item>` lists, `next_marker()` for
+     `IsTruncated` + `Marker`);
+   - `awsJson1.0` / `1.1` (KMS, CloudTrail, ECR, Logs, Secrets Manager):
+     `p.json_call(&SERVICE, "1.1", "<TargetPrefix>.<Operation>", &body)`;
+   - REST (S3, EKS, Lambda): `p.rest_call(&SERVICE, "GET", "/path", &query)`.
+
+   Each service declares a `Service { env_id, signing_name, host }`
+   (`env_id` is the `AWS_ENDPOINT_URL_<SERVICE>` suffix, `signing_name` the
+   SigV4 name, `host` `Host::Regional("ec2")` or `Host::Global { … }`).
+   Facts several objects share go through `p.memoized("<service>.<name>", …)`.
+
+4. **Never invent a value** (see the module documentation): a normalizer
+   returns `None` and the resource is dropped when a property a rule reads is
+   missing; an API error is returned as an error, never as `false` or `0`.
+
+5. **Test against a real server.** Unit-test normalizers on response
+   documents from the official AWS API reference (cite the page in a
+   comment), then run kxn against [Moto](https://github.com/getmoto/moto), an
+   open-source AWS emulator: create a compliant and a non-compliant resource,
+   then check each rule passes and fails as expected.
+
+   ```bash
+   moto_server -p 5000 &
+   export AWS_ENDPOINT_URL=http://localhost:5000 AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test
+   kxn gather -p aws -t aws_iam_account_summary -C region=us-east-1
+   kxn aws://us-east-1 --rules rules/aws-iam-cis.toml
+   ```
+
+   Moto does not implement Cloud Control (it answers 500), so objects read
+   through Cloud Control are reported as *not collected* against Moto and are
+   tested on documented responses only. To keep several test runs apart on
+   one Moto server, use the credentials of an `sts:AssumeRole` into
+   `arn:aws:iam::<12-digit account>:role/<any>`: Moto files everything those
+   credentials create under that account.
+
+6. **Write the rules** in the matching pack (`rules/aws-cis.toml`,
+   `rules/aws-iam-cis.toml` or a new `rules/aws-<service>.toml`) with the
+   `object` name declared in step 1, then run
+   `python3 scripts/map-compliance.py` to add the NIS2 / SOC 2 / GDPR blocks.
+   Add the object to the resource type table above.
 
 ### gcp
 
