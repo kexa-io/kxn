@@ -25,7 +25,13 @@ kxn uses TOML-based compliance rules to evaluate infrastructure resources. The p
 | `aws-lambda.toml` | AWS Lambda: runtimes, function URLs, secrets, network, tracing |
 | `aws-route53.toml` | AWS Route 53 hosted zones: query logging, DNSSEC |
 | `aws-secrets-rotation.toml` | AWS Secrets Manager / KMS rotation (Terraform `hashicorp/aws`) |
+| `aws-databases.toml` | RDS / Aurora, DynamoDB, ElastiCache, Redshift, OpenSearch hardening |
+| `aws-efs-backup.toml` | Amazon EFS and AWS Backup: encryption, backups, policies, Vault Lock |
+| `aws-logging.toml` | CloudTrail, AWS Config, CloudWatch Logs, CIS 4.x metric filters and alarms |
+| `aws-messaging.toml` | Amazon SNS and SQS: encryption, public policies, TLS |
+| `aws-s3.toml` | Amazon S3: public access, TLS-only policies, encryption, versioning, MFA delete, logging, Object Lock |
 | `aws-secretsmanager.toml` | AWS Secrets Manager: rotation, unused secrets, encryption, resource policies |
+| `aws-threat-detection.toml` | GuardDuty, Security Hub, Macie, Inspector |
 | `aws-vpc.toml` | AWS VPC: security groups, network ACLs, subnets, default VPC, peering, endpoints |
 | `azure-cis.toml` | CIS Microsoft Azure Foundations Benchmark v6.0.0 |
 | `azure-cis-entra.toml` | CIS Azure v6.0.0 Entra ID controls (`microsoft.graph`) |
