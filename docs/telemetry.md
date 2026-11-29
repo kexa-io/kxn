@@ -55,28 +55,44 @@ test server). The default is `https://telemetry.kexa.io/v1/events`.
 ## What is sent
 
 One HTTPS `POST` with a JSON body when a command finishes, with a 2 second
-timeout. The body is a batch (`events`), one event per command run. This is
-the exact body of a `kxn postgresql://… --framework nis2` run, as
+timeout. The body is a JSON array holding one event per command run, in the
+format of the Kexa telemetry collector (kind `kxn`, schema 1). This is the
+exact body of a `kxn postgresql://… --framework nis2` run, as
 `kxn telemetry status` prints it (one line on the wire):
 
 ```json
-{"events":[{"schema_version":1,"install_id":"cfaf97e7-2db6-4dce-bed0-a7358cded1ad","kxn_version":"0.67.0","os":"linux","arch":"x86_64","command":"quick-scan","providers":["postgresql"],"rules_evaluated":"11-50","failures":"1-10","frameworks":["nis2"],"duration":"1-10s","outcome":"ok","ci":false}]}
+[{"kind":"kxn","schema":1,"install_id":"cfaf97e7-2db6-4dce-bed0-a7358cded1ad","version":"0.67.0","os":"linux","arch":"x86_64","ci":false,"command":"quick-scan","outcome":"ok","duration_bucket":"1s_10s","rules_bucket":"10-99","failures_bucket":"1-9","providers":["postgresql"],"frameworks":["nis2"]}]
 ```
 
-| Field | Content |
-|---|---|
-| `schema_version` | Version of this format, `1` |
-| `install_id` | A random UUID v4 created when you opt in and stored in `telemetry.toml`. Never derived from the hardware, the user name or the host. `kxn telemetry off` deletes it; opting in again creates a new one |
-| `kxn_version` | The kxn version, e.g. `0.67.0` |
-| `os`, `arch` | `linux`, `macos`, `windows`…; `x86_64`, `aarch64`… |
-| `command` | `quick-scan` (`kxn <uri>`), `scan`, `check`, `monitor`, `watch`, `watch-service`, `logs`, `remediate`, `gather`, `get`, `top`, `graph`, `list-rules`, `list-providers`, `list-targets`, `rules`, `update`, `cve-update`, `tools`, `recommend`, `init`, `mcp` (`serve --mcp`), `serve` |
-| `providers` | The schemes of the target URIs on the command line, only when they are schemes kxn knows (`aws`, `gcp`, `ssh`, `postgresql`, `k8s`…). Never the rest of the URI. Alert, save and webhook destinations are not counted |
-| `rules_evaluated` | Rules evaluated, as a bucket: `0`, `1-10`, `11-50`, `51-200`, `201-1000`, `1000+`. `null` when the command evaluates no rules |
-| `failures` | Rules that failed, same buckets, `null` when no rules were evaluated |
-| `frameworks` | The `--framework` filters, lowercased, when they are frameworks kxn ships (`nis2`, `soc2`, `gdpr`, `cis`, `dora`, `pci-dss`, `iso-27001`, `hipaa`, `nist-800-53`, `owasp-api`, `cisa-scuba`…). Any other name is sent as `other` |
-| `duration` | `<1s`, `1-10s`, `10-60s`, `1-10m`, `10m+` |
-| `outcome` | `ok`, `violations` (the scan found failures), or the category of the error: `auth`, `network`, `config`, `other`. Never the message |
-| `ci` | `true` when a CI system is detected |
+The fields of an event (the same table is in the collector's documentation;
+the collector refuses any other field):
+
+| Field | Values | Required | Content |
+|---|---|---|---|
+| `kind` | `"kxn"` | yes | The sender |
+| `schema` | `1` | yes | Version of this format |
+| `install_id` | random UUID, lowercase, hyphenated | yes | Created (UUID v4) when you opt in and stored in kxn's `telemetry.toml`. Never derived from the hardware, the user name or the host. `kxn telemetry off` deletes it; opting in again creates a new one |
+| `version` | `1.2.3`, `1.2.3-rc.1`, `1.2.3+abc` (40 characters at most) | yes | The kxn version |
+| `os` | `linux`, `macos`, `windows`, `freebsd`, `other` | yes | The operating system |
+| `arch` | token (`x86_64`, `aarch64`) | no | The CPU architecture |
+| `install_method` | token (`cargo`, `brew`, `docker`, `binary`) | no | How kxn was installed (not sent by kxn yet) |
+| `ci` | boolean | no | `true` when a CI system is detected |
+| `container` | boolean | no | Runs in a container (not sent by kxn yet) |
+| `command` | token | no | One command per event: `quick-scan` (`kxn <uri>`), `scan`, `check`, `monitor`, `watch`, `watch-service`, `logs`, `remediate`, `gather`, `get`, `top`, `graph`, `list-rules`, `list-providers`, `list-targets`, `rules`, `update`, `cve-update`, `tools`, `recommend`, `init`, `mcp` (`serve --mcp`), `serve` |
+| `commands` | map token -> count (64 entries at most) | no | Runs per command, for a daily summary (not sent by kxn yet) |
+| `outcome` | `ok`, `violations`, `auth`, `network`, `config`, `other` | no | `ok`, `violations` (the scan found failures), or the category of the error. Never the message |
+| `duration_bucket` | `lt_1s`, `1s_10s`, `10s_1m`, `1m_10m`, `gt_10m` | no | How long the command ran |
+| `rules_bucket` | `0`, `1-9`, `10-99`, `100-999`, `1000-9999`, `10000+` | no | Rules evaluated. Absent when the command evaluates no rules |
+| `failures_bucket` | same ranges | no, only with `rules_bucket` | Rules that failed |
+| `providers` | array of tokens (64 at most) | no | The schemes of the target URIs on the command line, only when they are schemes kxn knows (`aws`, `gcp`, `ssh`, `postgresql`, `k8s`...). Never the rest of the URI. Alert, save and webhook destinations are not counted |
+| `frameworks` | array of tokens (64 at most) | no | The `--framework` filters, lowercased, when they are frameworks kxn ships (`nis2`, `soc2`, `gdpr`, `cis`, `dora`, `pci-dss`, `iso-27001`, `hipaa`, `nist-800-53`, `owasp-api`, `cisa-scuba`...). Any other name is sent as `other` |
+| `save_backends` | array of tokens (64 at most) | no | Save backends used (`postgres`, `kafka`, `splunk`...) (not sent by kxn yet) |
+
+A token is `[a-z0-9][a-z0-9._+-]{0,31}`: no space, `@`, `/` or `:`, so no
+email, URL, path or sentence fits. Any other field is refused: the
+collector answers 400 and stores nothing. A request is a JSON array of 1 to
+20 events (a single event object is also accepted), `application/json`,
+16 KB at most; kxn sends an array of one event per run.
 
 **Never sent:** target URIs, hostnames, IP addresses, ports, account or
 project ids, user names, passwords, tokens or any credential, findings or

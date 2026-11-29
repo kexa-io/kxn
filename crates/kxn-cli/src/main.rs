@@ -281,7 +281,10 @@ async fn main() -> Result<()> {
             Ok(w) => (Ok(()), w),
             Err(e) => (Err(e), 0),
         };
-        tokio::join!(update_notice::finish(), telemetry::finish(&result));
+        tokio::join!(
+            update_notice::finish(),
+            telemetry::finish_with(telemetry::quick_outcome(&result, worst))
+        );
         result?;
         if worst != 0 {
             std::process::exit(worst);

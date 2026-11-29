@@ -36,8 +36,13 @@ fn collector() -> (String, mpsc::Receiver<(String, String)>) {
             }
             let mut body = vec![0; len];
             reader.read_exact(&mut body).unwrap();
-            let _ = stream.write_all(b"HTTP/1.1 202 Accepted\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
-            let _ = tx.send((request_line.trim().to_string(), String::from_utf8(body).unwrap()));
+            let _ = stream.write_all(
+                b"HTTP/1.1 202 Accepted\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+            );
+            let _ = tx.send((
+                request_line.trim().to_string(),
+                String::from_utf8(body).unwrap(),
+            ));
         }
     });
     (url, rx)
@@ -127,16 +132,20 @@ fn sends_the_exact_documented_event_when_on() {
     let args = scan_args(home.path());
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
     let out = kxn(home.path(), &[("KXN_TELEMETRY_URL", &url)], &args);
-    assert_eq!(out.status.code(), Some(1), "one violation: exit 1, as without telemetry");
+    assert_eq!(
+        out.status.code(),
+        Some(1),
+        "one violation: exit 1, as without telemetry"
+    );
 
     let (line, body) = rx.recv_timeout(Duration::from_secs(5)).expect("an event");
     assert_eq!(line, "POST /v1/events HTTP/1.1");
     let expected = format!(
         concat!(
-            r#"{{"events":[{{"schema_version":1,"install_id":"{id}","kxn_version":"{v}","#,
-            r#""os":"{os}","arch":"{arch}","command":"scan","providers":[],"#,
-            r#""rules_evaluated":"1-10","failures":"1-10","frameworks":[],"#,
-            r#""duration":"<1s","outcome":"violations","ci":false}}]}}"#
+            r#"[{{"kind":"kxn","schema":1,"install_id":"{id}","version":"{v}","#,
+            r#""os":"{os}","arch":"{arch}","ci":false,"command":"scan","#,
+            r#""outcome":"violations","duration_bucket":"lt_1s","#,
+            r#""rules_bucket":"1-9","failures_bucket":"1-9","providers":[],"frameworks":[]}}]"#
         ),
         id = INSTALL_ID,
         v = version(),
@@ -149,10 +158,17 @@ fn sends_the_exact_documented_event_when_on() {
     }
 
     // Same run, telemetry off: same exit code and output, nothing sent.
-    let off = kxn(home.path(), &[("KXN_TELEMETRY_URL", &url), ("DO_NOT_TRACK", "1")], &args);
+    let off = kxn(
+        home.path(),
+        &[("KXN_TELEMETRY_URL", &url), ("DO_NOT_TRACK", "1")],
+        &args,
+    );
     assert_eq!(off.status.code(), out.status.code());
     assert_eq!(off.stdout, out.stdout);
-    assert!(rx.recv_timeout(Duration::from_secs(1)).is_err(), "DO_NOT_TRACK=1 sent an event");
+    assert!(
+        rx.recv_timeout(Duration::from_secs(1)).is_err(),
+        "DO_NOT_TRACK=1 sent an event"
+    );
 }
 
 #[test]
@@ -165,7 +181,11 @@ fn a_quick_scan_reports_only_the_scheme_and_ci() {
     // No stored answer: KXN_TELEMETRY=1 alone opts in and creates an install id.
     let out = kxn(
         home.path(),
-        &[("KXN_TELEMETRY_URL", &url), ("KXN_TELEMETRY", "1"), ("GITHUB_ACTIONS", "true")],
+        &[
+            ("KXN_TELEMETRY_URL", &url),
+            ("KXN_TELEMETRY", "1"),
+            ("GITHUB_ACTIONS", "true"),
+        ],
         &[
             "postgresql://admin:s3cret@127.0.0.1:1/payroll",
             "--framework",
@@ -177,15 +197,25 @@ fn a_quick_scan_reports_only_the_scheme_and_ci() {
     assert_ne!(out.status.code(), Some(0), "no postgresql rules in the dir");
     let (_, body) = rx.recv_timeout(Duration::from_secs(5)).expect("an event");
     let v: serde_json::Value = serde_json::from_str(&body).unwrap();
-    let e = &v["events"][0];
+    assert_eq!(v.as_array().map(Vec::len), Some(1), "{body}");
+    let e = &v[0];
+    assert_eq!(e["kind"], "kxn");
+    assert_eq!(e["schema"], 1);
     assert_eq!(e["command"], "quick-scan");
     assert_eq!(e["providers"], serde_json::json!(["postgresql"]));
     assert_eq!(e["frameworks"], serde_json::json!(["nis2", "other"]));
     assert_eq!(e["ci"], true);
-    assert!(e["outcome"] != "ok");
+    assert!(e["outcome"] != "ok", "{body}");
     let id = e["install_id"].as_str().unwrap();
     assert_eq!(uuid_version(id), Some('4'), "{id}");
-    for leak in ["admin", "s3cret", "127.0.0.1", "payroll", "acme", "private-rules"] {
+    for leak in [
+        "admin",
+        "s3cret",
+        "127.0.0.1",
+        "payroll",
+        "acme",
+        "private-rules",
+    ] {
         assert!(!body.contains(leak), "{leak} leaked: {body}");
     }
 }
@@ -198,17 +228,35 @@ fn uuid_version(id: &str) -> Option<char> {
 fn nothing_is_sent_by_default() {
     let home = tempfile::tempdir().unwrap();
     let (url, rx) = collector();
-    let out = kxn(home.path(), &[("KXN_TELEMETRY_URL", &url)], &["list-providers"]);
+    let out = kxn(
+        home.path(),
+        &[("KXN_TELEMETRY_URL", &url)],
+        &["list-providers"],
+    );
     assert!(out.status.success());
-    assert!(rx.recv_timeout(Duration::from_secs(1)).is_err(), "sent without opt-in");
+    assert!(
+        rx.recv_timeout(Duration::from_secs(1)).is_err(),
+        "sent without opt-in"
+    );
     assert!(!home.path().join("config/kxn/telemetry.toml").exists());
 
     // `kxn telemetry off` wins over a later stored answer too.
-    let out = kxn(home.path(), &[("KXN_TELEMETRY_URL", &url)], &["telemetry", "off"]);
+    let out = kxn(
+        home.path(),
+        &[("KXN_TELEMETRY_URL", &url)],
+        &["telemetry", "off"],
+    );
     assert!(out.status.success());
-    let out = kxn(home.path(), &[("KXN_TELEMETRY_URL", &url)], &["list-providers"]);
+    let out = kxn(
+        home.path(),
+        &[("KXN_TELEMETRY_URL", &url)],
+        &["list-providers"],
+    );
     assert!(out.status.success());
-    assert!(rx.recv_timeout(Duration::from_secs(1)).is_err(), "sent after `telemetry off`");
+    assert!(
+        rx.recv_timeout(Duration::from_secs(1)).is_err(),
+        "sent after `telemetry off`"
+    );
 }
 
 #[test]
@@ -225,10 +273,22 @@ fn an_unresponsive_collector_delays_exit_by_at_most_the_timeout() {
         }
     });
     let start = Instant::now();
-    let out = kxn(home.path(), &[("KXN_TELEMETRY_URL", &url)], &["list-providers"]);
+    let out = kxn(
+        home.path(),
+        &[("KXN_TELEMETRY_URL", &url)],
+        &["list-providers"],
+    );
     assert!(out.status.success());
-    assert!(start.elapsed() < Duration::from_secs(4), "took {:?}", start.elapsed());
-    assert!(out.stderr.is_empty(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        start.elapsed() < Duration::from_secs(4),
+        "took {:?}",
+        start.elapsed()
+    );
+    assert!(
+        out.stderr.is_empty(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
 
 #[test]
@@ -238,7 +298,7 @@ fn status_prints_the_decision_and_a_sample_body() {
     let text = String::from_utf8(out.stdout).unwrap();
     assert!(text.contains("Telemetry: off"), "{text}");
     assert!(text.contains("default"), "{text}");
-    assert!(text.contains(r#"{"events":[{"schema_version":1,"#), "{text}");
+    assert!(text.contains(r#"[{"kind":"kxn","schema":1,"#), "{text}");
 
     let out = kxn(home.path(), &[("DO_NOT_TRACK", "1")], &["telemetry", "on"]);
     let text = String::from_utf8(out.stdout).unwrap();
@@ -246,5 +306,8 @@ fn status_prints_the_decision_and_a_sample_body() {
     let out = kxn(home.path(), &[], &["telemetry", "status"]);
     let text = String::from_utf8(out.stdout).unwrap();
     assert!(text.contains("Telemetry: on"), "{text}");
-    assert!(!text.contains("00000000-0000-0000-0000-000000000000"), "{text}");
+    assert!(
+        !text.contains("00000000-0000-0000-0000-000000000000"),
+        "{text}"
+    );
 }

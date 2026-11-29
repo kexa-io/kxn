@@ -132,18 +132,33 @@ pub fn decide(
     user: Option<(bool, PathBuf)>,
 ) -> Decision {
     if do_not_track(env) {
-        return Decision { enabled: false, source: Source::DoNotTrack };
+        return Decision {
+            enabled: false,
+            source: Source::DoNotTrack,
+        };
     }
     if let Some(on) = env("KXN_TELEMETRY").as_deref().and_then(parse_bool) {
-        return Decision { enabled: on, source: Source::Env };
+        return Decision {
+            enabled: on,
+            source: Source::Env,
+        };
     }
     if let Some((on, path)) = project {
-        return Decision { enabled: on, source: Source::ProjectConfig(path) };
+        return Decision {
+            enabled: on,
+            source: Source::ProjectConfig(path),
+        };
     }
     if let Some((on, path)) = user {
-        return Decision { enabled: on, source: Source::UserConfig(path) };
+        return Decision {
+            enabled: on,
+            source: Source::UserConfig(path),
+        };
     }
-    Decision { enabled: false, source: Source::Default }
+    Decision {
+        enabled: false,
+        source: Source::Default,
+    }
 }
 
 /// Running under a CI system.
@@ -196,8 +211,7 @@ fn load_settings() -> UserSettings {
 fn save_settings(s: &UserSettings) -> Result<PathBuf> {
     let path = settings_path().context("no user config directory")?;
     if let Some(dir) = path.parent() {
-        std::fs::create_dir_all(dir)
-            .with_context(|| format!("cannot create {}", dir.display()))?;
+        std::fs::create_dir_all(dir).with_context(|| format!("cannot create {}", dir.display()))?;
     }
     let body = format!(
         "# kxn anonymous usage statistics (docs/telemetry.md). Change with `kxn telemetry on|off`.\n{}",
@@ -259,28 +273,40 @@ fn set_user_choice(on: bool) -> Result<PathBuf> {
 
 // ---------------------------------------------------------------- event
 
-/// One command run, as sent. Field order is the wire order.
+/// One command run, as sent: an event of kind `kxn`, schema 1, of the
+/// collector (`api-rs/src/telemetry/event.rs` in Kexa Premium), which refuses
+/// any field it does not know. Field order is the wire order.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Event {
-    pub schema_version: u32,
+    pub kind: &'static str,
+    pub schema: u32,
     pub install_id: String,
-    pub kxn_version: String,
+    pub version: String,
     pub os: &'static str,
     pub arch: &'static str,
-    pub command: String,
-    pub providers: Vec<String>,
-    pub rules_evaluated: Option<&'static str>,
-    pub failures: Option<&'static str>,
-    pub frameworks: Vec<String>,
-    pub duration: &'static str,
-    pub outcome: &'static str,
     pub ci: bool,
+    pub command: String,
+    pub outcome: &'static str,
+    pub duration_bucket: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rules_bucket: Option<&'static str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub failures_bucket: Option<&'static str>,
+    pub providers: Vec<String>,
+    pub frameworks: Vec<String>,
 }
 
-/// The request body: a batch, so several events can share one request.
-#[derive(Debug, Serialize)]
-pub struct Batch {
-    pub events: Vec<Event>,
+/// The request body: a JSON array of events (the collector takes up to 20
+/// per request); kxn sends one per run.
+pub type Batch = Vec<Event>;
+
+/// `std::env::consts::OS`, or `other` for the systems the collector does
+/// not list.
+fn os_name() -> &'static str {
+    match std::env::consts::OS {
+        os @ ("linux" | "macos" | "windows" | "freebsd") => os,
+        _ => "other",
+    }
 }
 
 /// What the command recorded while it ran.
@@ -296,25 +322,25 @@ struct Run {
 
 static RUN: Mutex<Option<Run>> = Mutex::new(None);
 
-/// Count buckets: exact numbers would fingerprint an estate.
+/// Count buckets (the collector's): exact numbers would fingerprint an estate.
 pub fn count_bucket(n: usize) -> &'static str {
     match n {
         0 => "0",
-        1..=10 => "1-10",
-        11..=50 => "11-50",
-        51..=200 => "51-200",
-        201..=1000 => "201-1000",
-        _ => "1000+",
+        1..=9 => "1-9",
+        10..=99 => "10-99",
+        100..=999 => "100-999",
+        1000..=9999 => "1000-9999",
+        _ => "10000+",
     }
 }
 
 pub fn duration_bucket(d: Duration) -> &'static str {
     match d.as_secs() {
-        0 => "<1s",
-        1..=9 => "1-10s",
-        10..=59 => "10-60s",
-        60..=599 => "1-10m",
-        _ => "10m+",
+        0 => "lt_1s",
+        1..=9 => "1s_10s",
+        10..=59 => "10s_1m",
+        60..=599 => "1m_10m",
+        _ => "gt_10m",
     }
 }
 
@@ -335,7 +361,11 @@ pub fn framework_name(value: &str) -> Option<String> {
     if v.is_empty() {
         return None;
     }
-    Some(if KNOWN_FRAMEWORKS.contains(&v.as_str()) { v } else { "other".into() })
+    Some(if KNOWN_FRAMEWORKS.contains(&v.as_str()) {
+        v
+    } else {
+        "other".into()
+    })
 }
 
 /// Provider schemes and framework names named on a command line. Every
@@ -401,18 +431,45 @@ pub fn outcome_of(result: &Result<()>) -> &'static str {
     if has(&["violation(s) found"]) {
         "violations"
     } else if has(&[
-        "unauthorized", "forbidden", "401", "403", "authentication", "auth failed",
-        "permission denied", "access denied", "credential", "password", "token",
+        "unauthorized",
+        "forbidden",
+        "401",
+        "403",
+        "authentication",
+        "auth failed",
+        "permission denied",
+        "access denied",
+        "credential",
+        "password",
+        "token",
     ]) {
         "auth"
     } else if has(&[
-        "connect", "timed out", "timeout", "dns", "resolve", "unreachable", "network",
-        "refused", "tls", "certificate", "broken pipe", "reset by peer",
+        "connect",
+        "timed out",
+        "timeout",
+        "dns",
+        "resolve",
+        "unreachable",
+        "network",
+        "refused",
+        "tls",
+        "certificate",
+        "broken pipe",
+        "reset by peer",
     ]) {
         "network"
     } else if has(&[
-        "parse", "toml", "config", "invalid", "unknown", "does not exist", "no such file",
-        "not a directory", "missing", "expected",
+        "parse",
+        "toml",
+        "config",
+        "invalid",
+        "unknown",
+        "does not exist",
+        "no such file",
+        "not a directory",
+        "missing",
+        "expected",
     ]) {
         "config"
     } else {
@@ -422,19 +479,20 @@ pub fn outcome_of(result: &Result<()>) -> &'static str {
 
 fn build_event(run: &Run, install_id: String, outcome: &'static str, ci: bool) -> Event {
     Event {
-        schema_version: SCHEMA_VERSION,
+        kind: "kxn",
+        schema: SCHEMA_VERSION,
         install_id,
-        kxn_version: crate::VERSION.to_string(),
-        os: std::env::consts::OS,
+        version: crate::VERSION.to_string(),
+        os: os_name(),
         arch: std::env::consts::ARCH,
-        command: run.command.clone().unwrap_or_else(|| "unknown".into()),
-        providers: run.schemes.iter().cloned().collect(),
-        rules_evaluated: run.rules.map(count_bucket),
-        failures: run.rules.map(|_| count_bucket(run.failures)),
-        frameworks: run.frameworks.iter().cloned().collect(),
-        duration: duration_bucket(run.start.map(|s| s.elapsed()).unwrap_or_default()),
-        outcome,
         ci,
+        command: run.command.clone().unwrap_or_else(|| "unknown".into()),
+        outcome,
+        duration_bucket: duration_bucket(run.start.map(|s| s.elapsed()).unwrap_or_default()),
+        rules_bucket: run.rules.map(count_bucket),
+        failures_bucket: run.rules.map(|_| count_bucket(run.failures)),
+        providers: run.schemes.iter().cloned().collect(),
+        frameworks: run.frameworks.iter().cloned().collect(),
     }
 }
 
@@ -444,15 +502,33 @@ fn endpoint() -> String {
         .unwrap_or_else(|| DEFAULT_URL.to_string())
 }
 
+/// The outcome of a quick scan, which reports violations (1) and an unread
+/// target (2) through its exit code rather than an error.
+pub fn quick_outcome(result: &Result<()>, code: i32) -> &'static str {
+    match (result, code) {
+        (Ok(()), 0) => "ok",
+        (Ok(()), 1) => "violations",
+        (Ok(()), _) => "other",
+        (Err(_), _) => outcome_of(result),
+    }
+}
+
 /// Send the event of this run if telemetry is on. Never fails, never waits
 /// more than `TIMEOUT`.
 pub async fn finish(result: &Result<()>) {
-    let Some(run) = RUN.lock().ok().and_then(|mut r| r.take()) else { return };
+    finish_with(outcome_of(result)).await
+}
+
+/// [`finish`] with an outcome the caller already knows.
+pub async fn finish_with(outcome: &'static str) {
+    let Some(run) = RUN.lock().ok().and_then(|mut r| r.take()) else {
+        return;
+    };
     if !current_decision().enabled {
         return;
     }
-    let event = build_event(&run, install_id(), outcome_of(result), is_ci(&real_env));
-    let batch = Batch { events: vec![event] };
+    let event = build_event(&run, install_id(), outcome, is_ci(&real_env));
+    let batch: Batch = vec![event];
     let url = endpoint();
     let send = async {
         let client = reqwest::Client::builder()
@@ -460,7 +536,12 @@ pub async fn finish(result: &Result<()>) {
             .connect_timeout(TIMEOUT)
             .user_agent(format!("kxn/{}", crate::VERSION))
             .build()?;
-        client.post(&url).json(&batch).send().await?.error_for_status()?;
+        client
+            .post(&url)
+            .json(&batch)
+            .send()
+            .await?
+            .error_for_status()?;
         Ok::<_, reqwest::Error>(())
     };
     match tokio::time::timeout(TIMEOUT, send).await {
@@ -472,7 +553,8 @@ pub async fn finish(result: &Result<()>) {
 
 // ---------------------------------------------------------------- kxn init
 
-const PROMPT_EXPLAIN: &str = "kxn can send anonymous usage statistics: version, OS, command, provider types \
+const PROMPT_EXPLAIN: &str =
+    "kxn can send anonymous usage statistics: version, OS, command, provider types \
 (aws, ssh...) and coarse counts. Never targets, hosts, credentials, findings or paths. \
 Change it any time with `kxn telemetry on|off`; details in docs/telemetry.md.";
 
@@ -528,8 +610,8 @@ pub fn sample_batch(install_id: String, ci: bool) -> Batch {
         failures: 3,
     };
     let mut event = build_event(&run, install_id, "ok", ci);
-    event.duration = "1-10s";
-    Batch { events: vec![event] }
+    event.duration_bucket = "1s_10s";
+    vec![event]
 }
 
 pub fn run(args: TelemetryArgs) -> Result<()> {
@@ -537,7 +619,11 @@ pub fn run(args: TelemetryArgs) -> Result<()> {
         TelemetryAction::On | TelemetryAction::Off => {
             let on = matches!(args.action, TelemetryAction::On);
             let path = set_user_choice(on)?;
-            println!("Telemetry {} (saved in {})", if on { "on" } else { "off" }, path.display());
+            println!(
+                "Telemetry {} (saved in {})",
+                if on { "on" } else { "off" },
+                path.display()
+            );
             let now = current_decision();
             if now.enabled != on {
                 println!(
@@ -563,7 +649,10 @@ pub fn run(args: TelemetryArgs) -> Result<()> {
                 "\nA `kxn postgresql://... --framework nis2` run would send exactly this body \
                  (install id is all zeros until you opt in):"
             );
-            println!("{}", serde_json::to_string(&sample_batch(id, is_ci(&real_env)))?);
+            println!(
+                "{}",
+                serde_json::to_string(&sample_batch(id, is_ci(&real_env)))?
+            );
         }
     }
     Ok(())
@@ -575,8 +664,10 @@ mod tests {
     use std::collections::HashMap;
 
     fn env_of(pairs: &[(&str, &str)]) -> impl Fn(&str) -> Option<String> {
-        let map: HashMap<String, String> =
-            pairs.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect();
+        let map: HashMap<String, String> = pairs
+            .iter()
+            .map(|(k, v)| (k.to_string(), v.to_string()))
+            .collect();
         move |k: &str| map.get(k).cloned()
     }
 
@@ -587,18 +678,40 @@ mod tests {
     #[test]
     fn off_by_default() {
         let d = decide(&env_of(&[]), None, None);
-        assert_eq!(d, Decision { enabled: false, source: Source::Default });
+        assert_eq!(
+            d,
+            Decision {
+                enabled: false,
+                source: Source::Default
+            }
+        );
     }
 
     #[test]
     fn do_not_track_beats_everything() {
         let env = env_of(&[("DO_NOT_TRACK", "1"), ("KXN_TELEMETRY", "1")]);
         let d = decide(&env, Some((true, p("kxn.toml"))), Some((true, p("u"))));
-        assert_eq!(d, Decision { enabled: false, source: Source::DoNotTrack });
+        assert_eq!(
+            d,
+            Decision {
+                enabled: false,
+                source: Source::DoNotTrack
+            }
+        );
         // DO_NOT_TRACK=0 or empty is not a request.
         for v in ["0", "", "false"] {
-            let d = decide(&env_of(&[("DO_NOT_TRACK", v), ("KXN_TELEMETRY", "1")]), None, None);
-            assert_eq!(d, Decision { enabled: true, source: Source::Env });
+            let d = decide(
+                &env_of(&[("DO_NOT_TRACK", v), ("KXN_TELEMETRY", "1")]),
+                None,
+                None,
+            );
+            assert_eq!(
+                d,
+                Decision {
+                    enabled: true,
+                    source: Source::Env
+                }
+            );
         }
     }
 
@@ -609,29 +722,83 @@ mod tests {
             Some((true, p("kxn.toml"))),
             Some((true, p("u"))),
         );
-        assert_eq!(d, Decision { enabled: false, source: Source::Env });
-        let d = decide(&env_of(&[("KXN_TELEMETRY", "1")]), None, Some((false, p("u"))));
-        assert_eq!(d, Decision { enabled: true, source: Source::Env });
+        assert_eq!(
+            d,
+            Decision {
+                enabled: false,
+                source: Source::Env
+            }
+        );
+        let d = decide(
+            &env_of(&[("KXN_TELEMETRY", "1")]),
+            None,
+            Some((false, p("u"))),
+        );
+        assert_eq!(
+            d,
+            Decision {
+                enabled: true,
+                source: Source::Env
+            }
+        );
         // An unreadable value is no answer: the next level decides.
-        let d = decide(&env_of(&[("KXN_TELEMETRY", "maybe")]), None, Some((true, p("u"))));
-        assert_eq!(d, Decision { enabled: true, source: Source::UserConfig(p("u")) });
+        let d = decide(
+            &env_of(&[("KXN_TELEMETRY", "maybe")]),
+            None,
+            Some((true, p("u"))),
+        );
+        assert_eq!(
+            d,
+            Decision {
+                enabled: true,
+                source: Source::UserConfig(p("u"))
+            }
+        );
     }
 
     #[test]
     fn project_config_beats_user_answer() {
-        let d = decide(&env_of(&[]), Some((false, p("kxn.toml"))), Some((true, p("u"))));
-        assert_eq!(d, Decision { enabled: false, source: Source::ProjectConfig(p("kxn.toml")) });
+        let d = decide(
+            &env_of(&[]),
+            Some((false, p("kxn.toml"))),
+            Some((true, p("u"))),
+        );
+        assert_eq!(
+            d,
+            Decision {
+                enabled: false,
+                source: Source::ProjectConfig(p("kxn.toml"))
+            }
+        );
         let d = decide(&env_of(&[]), None, Some((true, p("u"))));
-        assert_eq!(d, Decision { enabled: true, source: Source::UserConfig(p("u")) });
+        assert_eq!(
+            d,
+            Decision {
+                enabled: true,
+                source: Source::UserConfig(p("u"))
+            }
+        );
     }
 
     #[test]
     fn ci_and_no_input_never_prompt() {
         let undecided = decide(&env_of(&[]), None, None);
         assert!(should_prompt(&env_of(&[]), true, false, &undecided));
-        assert!(!should_prompt(&env_of(&[]), false, false, &undecided), "no TTY");
-        assert!(!should_prompt(&env_of(&[]), true, true, &undecided), "--no-input");
-        for var in ["CI", "GITHUB_ACTIONS", "GITLAB_CI", "JENKINS_URL", "TF_BUILD"] {
+        assert!(
+            !should_prompt(&env_of(&[]), false, false, &undecided),
+            "no TTY"
+        );
+        assert!(
+            !should_prompt(&env_of(&[]), true, true, &undecided),
+            "--no-input"
+        );
+        for var in [
+            "CI",
+            "GITHUB_ACTIONS",
+            "GITLAB_CI",
+            "JENKINS_URL",
+            "TF_BUILD",
+        ] {
             let env = env_of(&[(var, "true")]);
             assert!(is_ci(&env), "{var}");
             assert!(!should_prompt(&env, true, false, &undecided), "{var}");
@@ -648,7 +815,10 @@ mod tests {
     fn a_uri_yields_only_its_scheme() {
         let uri = "postgresql://admin:s3cret@db.internal.example:5432/payroll?sslmode=disable";
         assert_eq!(scheme_of(uri).as_deref(), Some("postgresql"));
-        assert_eq!(scheme_of("SSH://root:pw@10.0.0.4/etc/ssh").as_deref(), Some("ssh"));
+        assert_eq!(
+            scheme_of("SSH://root:pw@10.0.0.4/etc/ssh").as_deref(),
+            Some("ssh")
+        );
         assert_eq!(scheme_of("mycorp-secret://x"), None, "unknown scheme");
         assert_eq!(scheme_of("/home/alice/rules"), None);
 
@@ -669,7 +839,10 @@ mod tests {
         .collect();
         let (schemes, frameworks) = from_args(&args);
         assert_eq!(schemes.into_iter().collect::<Vec<_>>(), vec!["postgresql"]);
-        assert_eq!(frameworks.into_iter().collect::<Vec<_>>(), vec!["nis2", "other", "soc2"]);
+        assert_eq!(
+            frameworks.into_iter().collect::<Vec<_>>(),
+            vec!["nis2", "other", "soc2"]
+        );
 
         let run = Run {
             command: Some("quick-scan".into()),
@@ -679,9 +852,24 @@ mod tests {
             failures: 2,
             ..Default::default()
         };
-        let json = serde_json::to_string(&build_event(&run, uuid::Uuid::nil().to_string(), "ok", false))
-            .unwrap();
-        for secret in ["admin", "s3cret", "db.internal", "5432", "payroll", "alice", "slack", "metrics", "acme"] {
+        let json = serde_json::to_string(&build_event(
+            &run,
+            uuid::Uuid::nil().to_string(),
+            "ok",
+            false,
+        ))
+        .unwrap();
+        for secret in [
+            "admin",
+            "s3cret",
+            "db.internal",
+            "5432",
+            "payroll",
+            "alice",
+            "slack",
+            "metrics",
+            "acme",
+        ] {
             assert!(!json.contains(secret), "{secret} leaked: {json}");
         }
     }
@@ -691,29 +879,65 @@ mod tests {
         let cat = |m: &str| outcome_of(&Err(anyhow::anyhow!("{m}")));
         assert_eq!(outcome_of(&Ok(())), "ok");
         assert_eq!(cat("Scan failed: 3 violation(s) found"), "violations");
-        assert_eq!(cat("password authentication failed for user \"bob\""), "auth");
-        assert_eq!(cat("error connecting to db.example:5432: Connection refused"), "network");
+        assert_eq!(
+            cat("password authentication failed for user \"bob\""),
+            "auth"
+        );
+        assert_eq!(
+            cat("error connecting to db.example:5432: Connection refused"),
+            "network"
+        );
         assert_eq!(cat("Failed to parse /home/bob/kxn.toml"), "config");
         assert_eq!(cat("something odd"), "other");
+        assert_eq!(quick_outcome(&Ok(()), 0), "ok");
+        assert_eq!(quick_outcome(&Ok(()), 1), "violations");
+        assert_eq!(quick_outcome(&Ok(()), 2), "other");
+        assert_eq!(
+            quick_outcome(&Err(anyhow::anyhow!("connection refused")), 0),
+            "network"
+        );
     }
 
     #[test]
     fn buckets() {
         assert_eq!(count_bucket(0), "0");
-        assert_eq!(count_bucket(10), "1-10");
-        assert_eq!(count_bucket(11), "11-50");
-        assert_eq!(count_bucket(5000), "1000+");
-        assert_eq!(duration_bucket(Duration::from_millis(300)), "<1s");
-        assert_eq!(duration_bucket(Duration::from_secs(75)), "1-10m");
+        assert_eq!(count_bucket(9), "1-9");
+        assert_eq!(count_bucket(10), "10-99");
+        assert_eq!(count_bucket(42), "10-99");
+        assert_eq!(count_bucket(5000), "1000-9999");
+        assert_eq!(count_bucket(123_456), "10000+");
+        assert_eq!(duration_bucket(Duration::from_millis(300)), "lt_1s");
+        assert_eq!(duration_bucket(Duration::from_secs(5)), "1s_10s");
+        assert_eq!(duration_bucket(Duration::from_secs(30)), "10s_1m");
+        assert_eq!(duration_bucket(Duration::from_secs(75)), "1m_10m");
+        assert_eq!(duration_bucket(Duration::from_secs(3600)), "gt_10m");
     }
 
     #[test]
     fn sample_matches_the_documented_shape() {
-        let json = serde_json::to_value(sample_batch(uuid::Uuid::nil().to_string(), false)).unwrap();
-        let keys: Vec<&str> = json["events"][0].as_object().unwrap().keys().map(|k| k.as_str()).collect();
+        let json =
+            serde_json::to_value(sample_batch(uuid::Uuid::nil().to_string(), false)).unwrap();
+        let keys: Vec<&str> = json[0]
+            .as_object()
+            .unwrap()
+            .keys()
+            .map(|k| k.as_str())
+            .collect();
         let mut expected = vec![
-            "schema_version", "install_id", "kxn_version", "os", "arch", "command", "providers",
-            "rules_evaluated", "failures", "frameworks", "duration", "outcome", "ci",
+            "kind",
+            "schema",
+            "install_id",
+            "version",
+            "os",
+            "arch",
+            "ci",
+            "command",
+            "outcome",
+            "duration_bucket",
+            "rules_bucket",
+            "failures_bucket",
+            "providers",
+            "frameworks",
         ];
         expected.sort();
         let mut keys = keys;
