@@ -156,7 +156,7 @@ pub struct MonitorArgs {
     #[arg(short = 'l', long = "min-level")]
     pub min_level: Option<u8>,
 
-    /// Only rules mapped to this compliance framework (NIS2, SOC2, GDPR...)
+    /// Only rules mapped to this compliance framework (NIS2, SOC2, GDPR, ISO-27001...)
     #[arg(long = "framework", value_delimiter = ',')]
     pub frameworks: Vec<String>,
 
