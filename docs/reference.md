@@ -62,6 +62,7 @@ kxn k8s://my-context                         # 70 resource types, CIS K8s benchm
 kxn aws://eu-west-1                          # region is required
 kxn azure://<subscription-id>
 kxn gcp://my-project
+kxn paths aws://eu-west-1                    # attack paths: internet/principal -> admin, public data
 
 # Web / APIs
 kxn https://example.com                      # TLS, headers, OWASP

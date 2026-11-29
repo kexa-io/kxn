@@ -976,6 +976,7 @@ image: in a container, pass the environment variables.
 | `aws_iam_user` | IAM users: console password, MFA devices, access keys (age, last use), policies, admin grants |
 | `aws_iam_users` | IAM users (shape used by `aws-iam-cis`) |
 | `aws_iam_virtual_mfa_devices` | Virtual MFA devices |
+| `attack_path` | One resource per attack path of the account (`rules/aws-attack-paths.toml`); see [attack-paths.md](attack-paths.md) |
 | `aws_inspector2_region` | Amazon Inspector activation and EC2 / ECR / Lambda scanning for the account |
 | `aws_kms_key` | KMS keys: state, rotation, key policy (public, other accounts), multi-region |
 | `aws_macie_region` | One row per region: Macie status |
@@ -1069,6 +1070,7 @@ The collector lives in `crates/kxn-providers/src/native/aws/`:
 | one file per service | `iam.rs`, `ec2.rs`, `vpc.rs`, `autoscaling.rs`, `elb.rs`, `lambda.rs`, `ecs.rs`, `eks.rs`, `apigateway.rs`, `cloudfront.rs`, `route53.rs`, `s3.rs`, `rds.rs`, `kms.rs`, `cloudtrail.rs`, `ecr.rs`, `sns.rs`, `sqs.rs`, `cloudwatch.rs`, `dynamodb.rs`, `elasticache.rs`, `redshift.rs`, `opensearch.rs`, `efs.rs`, `backup.rs`, `config.rs`, `guardduty.rs`, `securityhub.rs`, `macie.rs`, `inspector2.rs` |
 | `scan_helpers.rs` | `fan_out` (bounded per-resource reads), resource-policy publicity, the secret heuristics |
 | `restjson.rs`, `respolicy.rs` | `rest_json` (REST-JSON calls), `is_aws_error` (documented "not configured" error codes); `policy_is_public`, `policy_denies_insecure_transport` for resource policies |
+| `paths.rs` | the inventory read by attack path analysis (`kxn paths`, object `attack_path`), with its own IAM, STS, EC2, Lambda, S3, Secrets Manager and KMS calls |
 
 1. **Create `<service>.rs`** (or extend the existing one) starting with
    `use super::prelude::*;` and declare what it serves:
