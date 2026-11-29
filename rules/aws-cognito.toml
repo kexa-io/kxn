@@ -1,0 +1,491 @@
+[metadata]
+version = "1.0.0"
+provider = "aws"
+description = "Amazon Cognito: user pools, app clients and identity pools (AWS FSBP and Prowler checks)"
+tags = ["aws", "cognito", "identity", "security"]
+
+# Amazon Cognito: user pool MFA, password policy, threat protection and deletion protection,
+# app client hardening, and identity pool guest access (AWS-FSBP Cognito.1 and Cognito.2, and
+# Prowler's Cognito checks).
+#
+# Objects: cognito_user_pool, cognito_user_pool_client (cognito-idp API), cognito_identity_pool
+# (cognito-identity API).
+#
+# Each rule carries its remediation as a comment: the AWS provider runs no remediation itself.
+
+
+[[rules]]
+name = "aws-cognito-user-pool-mfa-required"
+description = "Cognito user pools require MFA (MfaConfiguration ON)"
+level = 2
+object = "cognito_user_pool"
+tags = ["mfa", "cognito"]
+# Remediation: aws cognito-idp set-user-pool-mfa-config --user-pool-id <id> --mfa-configuration ON \
+#   --software-token-mfa-configuration Enabled=true
+
+  [[rules.conditions]]
+  property = "mfa_configuration"
+  condition = "EQUAL"
+  value = "ON"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.j"
+  section = "Multi-factor authentication"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+
+[[rules]]
+name = "aws-cognito-user-pool-password-length-14"
+description = "Cognito user pool passwords are at least 14 characters"
+level = 2
+object = "cognito_user_pool"
+tags = ["password", "cognito"]
+# Remediation: aws cognito-idp update-user-pool --user-pool-id <id> --policies 'PasswordPolicy={MinimumLength=14,...}' (the call replaces every unset setting).
+
+  [[rules.conditions]]
+  property = "password_minimum_length"
+  condition = "SUP_OR_EQUAL"
+  value = 14
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+
+[[rules]]
+name = "aws-cognito-user-pool-password-uppercase"
+description = "Cognito user pool passwords require an uppercase letter"
+level = 1
+object = "cognito_user_pool"
+tags = ["password", "cognito"]
+# Remediation: aws cognito-idp update-user-pool --user-pool-id <id> --policies 'PasswordPolicy={RequireUppercase=true,...}'
+
+  [[rules.conditions]]
+  property = "password_require_uppercase"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+
+[[rules]]
+name = "aws-cognito-user-pool-password-lowercase"
+description = "Cognito user pool passwords require a lowercase letter"
+level = 1
+object = "cognito_user_pool"
+tags = ["password", "cognito"]
+# Remediation: aws cognito-idp update-user-pool --user-pool-id <id> --policies 'PasswordPolicy={RequireLowercase=true,...}'
+
+  [[rules.conditions]]
+  property = "password_require_lowercase"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+
+[[rules]]
+name = "aws-cognito-user-pool-password-numbers"
+description = "Cognito user pool passwords require a number"
+level = 1
+object = "cognito_user_pool"
+tags = ["password", "cognito"]
+# Remediation: aws cognito-idp update-user-pool --user-pool-id <id> --policies 'PasswordPolicy={RequireNumbers=true,...}'
+
+  [[rules.conditions]]
+  property = "password_require_numbers"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+
+[[rules]]
+name = "aws-cognito-user-pool-password-symbols"
+description = "Cognito user pool passwords require a symbol"
+level = 1
+object = "cognito_user_pool"
+tags = ["password", "cognito"]
+# Remediation: aws cognito-idp update-user-pool --user-pool-id <id> --policies 'PasswordPolicy={RequireSymbols=true,...}'
+
+  [[rules.conditions]]
+  property = "password_require_symbols"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+
+[[rules]]
+name = "aws-cognito-user-pool-temporary-password-7"
+description = "Cognito temporary passwords (admin-created users) expire within 7 days"
+level = 1
+object = "cognito_user_pool"
+tags = ["password", "cognito"]
+# Remediation: aws cognito-idp update-user-pool --user-pool-id <id> --policies 'PasswordPolicy={TemporaryPasswordValidityDays=7,...}'
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.conditions]]
+  property = "temporary_password_validity_days"
+  condition = "INF_OR_EQUAL"
+  value = 7
+
+
+[[rules]]
+name = "aws-cognito-user-pool-threat-protection"
+description = "Cognito user pools enforce threat protection (advanced security ENFORCED: compromised credentials, adaptive authentication)"
+level = 2
+object = "cognito_user_pool"
+tags = ["threat-protection", "cognito"]
+# Remediation: aws cognito-idp update-user-pool --user-pool-id <id> --user-pool-add-ons AdvancedSecurityMode=ENFORCED (Plus feature plan).
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "Cognito.1"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "advanced_security_mode"
+  condition = "EQUAL"
+  value = "ENFORCED"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+
+[[rules]]
+name = "aws-cognito-user-pool-deletion-protection"
+description = "Cognito user pools have deletion protection enabled"
+level = 1
+object = "cognito_user_pool"
+tags = ["deletion-protection", "cognito"]
+# Remediation: aws cognito-idp update-user-pool --user-pool-id <id> --deletion-protection ACTIVE
+
+  [[rules.conditions]]
+  property = "deletion_protection"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+
+[[rules]]
+name = "aws-cognito-user-pool-self-signup-disabled"
+description = "Cognito user pools do not let anyone sign up (only administrators create users); informational when sign-up is intended"
+level = 0
+object = "cognito_user_pool"
+tags = ["signup", "cognito"]
+# Remediation: aws cognito-idp update-user-pool --user-pool-id <id> --admin-create-user-config AllowAdminCreateUserOnly=true
+
+  [[rules.conditions]]
+  property = "self_signup_enabled"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+
+[[rules]]
+name = "aws-cognito-client-prevent-user-existence-errors"
+description = "Cognito app clients do not reveal whether a user exists (PreventUserExistenceErrors ENABLED)"
+level = 1
+object = "cognito_user_pool_client"
+tags = ["enumeration", "cognito"]
+# Remediation: aws cognito-idp update-user-pool-client --user-pool-id <id> --client-id <client> \
+#   --prevent-user-existence-errors ENABLED (repeat the client's other settings: unset ones are reset).
+
+  [[rules.conditions]]
+  property = "prevent_user_existence_errors"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+
+[[rules]]
+name = "aws-cognito-client-token-revocation"
+description = "Cognito app clients have token revocation enabled (refresh tokens can be revoked)"
+level = 1
+object = "cognito_user_pool_client"
+tags = ["tokens", "cognito"]
+# Remediation: aws cognito-idp update-user-pool-client ... --enable-token-revocation
+
+  [[rules.conditions]]
+  property = "token_revocation_enabled"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+
+[[rules]]
+name = "aws-cognito-client-no-plain-password-auth"
+description = "Cognito app clients do not allow USER_PASSWORD_AUTH (the password is sent to the service instead of using SRP)"
+level = 1
+object = "cognito_user_pool_client"
+tags = ["authentication", "cognito"]
+# Remediation: aws cognito-idp update-user-pool-client ... --explicit-auth-flows ALLOW_USER_SRP_AUTH ALLOW_REFRESH_TOKEN_AUTH
+
+  [[rules.conditions]]
+  property = "allows_user_password_auth"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+
+[[rules]]
+name = "aws-cognito-client-no-implicit-flow"
+description = "Cognito app clients do not allow the OAuth implicit grant (tokens in the URL; use the authorization code flow with PKCE)"
+level = 1
+object = "cognito_user_pool_client"
+tags = ["oauth", "cognito"]
+# Remediation: aws cognito-idp update-user-pool-client ... --allowed-o-auth-flows code
+
+  [[rules.conditions]]
+  property = "allows_implicit_oauth_flow"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+
+[[rules]]
+name = "aws-cognito-identity-pool-no-guest-access"
+description = "Cognito identity pools do not issue AWS credentials to unauthenticated identities"
+level = 2
+object = "cognito_identity_pool"
+tags = ["unauthenticated", "cognito"]
+# Remediation: aws cognito-identity update-identity-pool --identity-pool-id <id> --identity-pool-name <name> \
+#   --no-allow-unauthenticated-identities
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "Cognito.2"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "allow_unauthenticated_identities"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+
+[[rules]]
+name = "aws-cognito-identity-pool-no-classic-flow"
+description = "Cognito identity pools do not allow the basic (classic) authentication flow"
+level = 1
+object = "cognito_identity_pool"
+tags = ["authentication", "cognito"]
+# Remediation: aws cognito-identity update-identity-pool ... --no-allow-classic-flow
+
+  [[rules.conditions]]
+  property = "allow_classic_flow"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"

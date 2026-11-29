@@ -876,10 +876,12 @@ Connects to Oracle Database. Behind the `oracle` build feature — not compiled 
 
 Native AWS provider, distinct from the Terraform `hashicorp/aws` bridge below.
 Resources are listed and read through the Cloud Control API (one protocol for
-every CloudFormation resource type); account-level IAM facts with no
-CloudFormation type (credential report, account summary, password policy,
-virtual MFA devices, server certificates) come from the IAM API. IAM calls use
-the global `aws` partition endpoint — `aws-cn` and `aws-us-gov` are not handled.
+every CloudFormation resource type) where its schema carries what the rules
+read, and through each service's own API otherwise: IAM (users, groups, roles
+and policies from `GetAccountAuthorizationDetails`, plus the account-level
+reports), STS, Organizations, Access Analyzer, KMS, Secrets Manager, ACM and
+Cognito. IAM and Organizations calls use the global `aws` partition endpoint —
+`aws-cn` and `aws-us-gov` are not handled.
 
 **URI scheme:** `aws://<region>`, e.g. `aws://eu-west-3`. The region is
 required: there is no fallback to `us-east-1`, because a scan of the wrong
@@ -918,26 +920,43 @@ image: in a container, pass the environment variables.
 
 | Type | Description |
 |------|-------------|
+| `acm_certificate` | ACM certificates: expiry, key algorithm, signature, Certificate Transparency logging |
+| `aws_accessanalyzer_analyzer` | IAM Access Analyzer analyzers of the region (type, status) |
+| `aws_accessanalyzer_region` | Active Access Analyzer counts of the region (external access, unused access) |
+| `aws_iam_account` | Root access keys, root MFA and hardware MFA, password policy existence |
 | `aws_iam_account_password_policy` | Account password policy (shape used by `aws-iam-cis`) |
 | `aws_iam_account_summary` | IAM account summary (root MFA, root access keys, …) |
 | `aws_iam_credential_report` | IAM credential report, one row per user |
-| `aws_iam_role` | IAM roles (shape used by `aws-iam-cis`) |
+| `aws_iam_group` | IAM groups: members, policies, admin grants |
+| `aws_iam_inline_policy` | Inline policies of users, groups and roles: admin, wildcards, privilege escalation, KMS decrypt grants |
+| `aws_iam_policy` | Customer-managed policies and the AWS-managed ones attached in the account, analyzed like inline policies |
+| `aws_iam_role` | IAM roles: trust policy (star principal, cross-account, service without source condition), admin grants, last use |
 | `aws_iam_server_certificate` | IAM server certificates and their expiry |
 | `aws_iam_support_role` | Whether a role carries `AWSSupportAccess` |
+| `aws_iam_user` | IAM users: console password, MFA devices, access keys (age, last use), policies, admin grants |
 | `aws_iam_users` | IAM users (shape used by `aws-iam-cis`) |
 | `aws_iam_virtual_mfa_devices` | Virtual MFA devices |
+| `aws_kms_key` | KMS keys: state, rotation, key policy (public, other accounts), multi-region |
+| `aws_organizations_organization` | Organizations membership and feature set |
+| `aws_organizations_policies` | SCPs, tag, AI opt-out and backup policies enabled and attached (management account or delegated administrator) |
+| `aws_sts_caller_identity` | The identity the scan runs as (account, ARN, root or not) |
 | `cloudtrail` | CloudTrail trails |
+| `cognito_identity_pool` | Cognito identity pools (guest access, classic flow) |
+| `cognito_user_pool` | Cognito user pools: MFA, password policy, threat protection, deletion protection, sign-up |
+| `cognito_user_pool_client` | Cognito app clients: user existence errors, token revocation, auth flows |
 | `ebs_volume` | EBS volumes |
 | `ecr_repository` | ECR repositories |
 | `eks_cluster` | EKS clusters |
 | `iam_account_password_policy` | Account password policy (shape used by `aws-cis`) |
 | `iam_role` | IAM roles (shape used by `aws-cis`) |
 | `iam_user` | IAM users (shape used by `aws-cis`) |
-| `kms_key` | KMS keys |
+| `kms_key` | Customer-managed symmetric KMS keys and their rotation (shape used by `aws-cis`) |
 | `metrics` | Latest CPU of every EC2 and RDS instance of the region (CloudWatch); read by `kxn top` and `kxn get`, not by scans |
 | `rds_cluster` | RDS / Aurora clusters |
 | `rds_instance` | RDS instances |
 | `s3_bucket` | S3 buckets |
+| `secrets_manager` | Secrets Manager secrets (shape used by `aws-cis`) |
+| `secretsmanager_secret` | Secrets Manager secrets: rotation, last rotation and access, KMS key, resource policy |
 | `security_group` | EC2 security groups |
 | `sns_topic` | SNS topics |
 | `sqs_queue` | SQS queues |
@@ -948,9 +967,8 @@ served, so the matching rules of `rules/aws-cis.toml` and
 `rules/aws-iam-cis.toml` are reported as *not evaluated*: `instance` (IMDSv2
 setting not exposed by Cloud Control), `security_group_rule` (no port on
 "all traffic" rules), `cloudwatch_log_group`, `load_balancer`,
-`lambda_function`, `secrets_manager`, `s3_account_public_access_block` and
-`ebs_encryption_by_default` (account-level settings), `aws_iam_policy` and
-`aws_accessanalyzer_analyzer`.
+`lambda_function`, `s3_account_public_access_block` and
+`ebs_encryption_by_default` (account-level settings).
 
 **Examples:**
 

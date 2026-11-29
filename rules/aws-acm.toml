@@ -1,0 +1,144 @@
+[metadata]
+version = "1.0.0"
+provider = "aws"
+description = "AWS Certificate Manager: certificate expiry, key length, signature and transparency logging (AWS FSBP)"
+tags = ["aws", "acm", "certificates", "security"]
+
+# AWS Certificate Manager: expiry, key length, signature and Certificate Transparency logging
+# (AWS-FSBP ACM.1 and ACM.2, and Prowler's ACM checks).
+#
+# Object: acm_certificate (native API: ListCertificates with every key type, DescribeCertificate).
+# Certificates still pending validation have no validity period and pass the expiry rule.
+#
+# Each rule carries its remediation as a comment: the AWS provider runs no remediation itself.
+
+
+[[rules]]
+name = "aws-acm-certificate-expiry-30"
+description = "ACM certificates are valid for more than 30 more days (renewal is failing or an imported certificate needs replacing)"
+level = 2
+object = "acm_certificate"
+tags = ["certificates", "expiry", "tls"]
+# Remediation: for an ACM-issued certificate, fix its DNS/email validation so managed renewal can run;
+# for an imported one, aws acm import-certificate --certificate-arn <arn> with the renewed certificate.
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "ACM.1"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "has_validity", condition = "EQUAL", value = false },
+    { property = "days_to_expiry", condition = "SUP", value = 30 },
+  ]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.7"
+  section = "Protection of data in transmission"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+
+[[rules]]
+name = "aws-acm-rsa-key-2048"
+description = "ACM certificates do not use a 1024-bit RSA key"
+level = 2
+object = "acm_certificate"
+tags = ["certificates", "key-length", "tls"]
+# Remediation: request or import a certificate with an RSA 2048+ or ECDSA P-256+ key, move the listeners to it,
+# then aws acm delete-certificate --certificate-arn <old-arn>.
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "ACM.2"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "key_algorithm"
+  condition = "DIFFERENT"
+  value = "RSA-1024"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.7"
+  section = "Protection of data in transmission"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+
+[[rules]]
+name = "aws-acm-transparency-logging"
+description = "Public ACM certificates are logged to Certificate Transparency (mis-issuance can be detected)"
+level = 1
+object = "acm_certificate"
+tags = ["certificates", "transparency", "tls"]
+# Remediation: aws acm update-certificate-options --certificate-arn <arn> \
+#   --options CertificateTransparencyLoggingPreference=ENABLED
+
+  [[rules.conditions]]
+  property = "transparency_logging"
+  condition = "DIFFERENT"
+  value = "DISABLED"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.7"
+  section = "Protection of data in transmission"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+
+[[rules]]
+name = "aws-acm-no-weak-signature"
+description = "ACM certificates are not signed with SHA-1 or MD5"
+level = 2
+object = "acm_certificate"
+tags = ["certificates", "signature", "tls"]
+# Remediation: reissue the certificate with a SHA-256 (or stronger) signature and import or request it again.
+
+  [[rules.conditions]]
+  property = "signature_algorithm"
+  condition = "NOT_REGEX"
+  value = "(?i)(sha1|md5)"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.7"
+  section = "Protection of data in transmission"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"

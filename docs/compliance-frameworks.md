@@ -15,13 +15,13 @@ lists them.
 
 ## Coverage
 
-Of the 1,569 rules in [`rules/`](../rules), on every provider:
+Of the 1,653 rules in [`rules/`](../rules), on every provider:
 
 | Framework | Rules mapped | Controls |
 |-----------|-------------:|----------|
-| NIS2, Directive (EU) 2022/2555, art. 21(2) | 1,311 | 21.2.b, c, d, e, f, g, h, i, j |
-| SOC 2, Trust Services Criteria (2017) | 1,315 | CC6.1, CC6.6, CC6.7, CC7.1, CC7.2, CC8.1, CC9.2, A1.2, C1.1 |
-| GDPR, Regulation (EU) 2016/679 | 1,293 | art. 25, 32(1)(a), 32(1)(b), 32(1)(c), 33, 44 |
+| NIS2, Directive (EU) 2022/2555, art. 21(2) | 1,395 | 21.2.b, c, d, e, f, g, h, i, j |
+| SOC 2, Trust Services Criteria (2017) | 1,399 | CC6.1, CC6.6, CC6.7, CC7.1, CC7.2, CC8.1, CC9.2, A1.2, C1.1 |
+| GDPR, Regulation (EU) 2016/679 | 1,377 | art. 25, 32(1)(a), 32(1)(b), 32(1)(c), 33, 44 |
 
 The rules left out are performance and capacity checks (CPU, connections,
 replication lag...), which are not security controls. DORA, CIS, CISA SCuBA,

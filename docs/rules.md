@@ -4,16 +4,21 @@ kxn uses TOML-based compliance rules to evaluate infrastructure resources. The p
 
 ## Rule Files
 
-67 rule files are included in the `rules/` directory (66 rule packs plus `compliance-mapping.toml`):
+74 rule files are included in the `rules/` directory (73 rule packs plus `compliance-mapping.toml`):
 
 | File | Domain |
 |------|--------|
 | `apache-cis.toml` | Apache HTTP Server CIS |
 | `api-monitoring.toml` | API health monitoring |
 | `api-security.toml` | API security (OWASP) |
+| `aws-acm.toml` | AWS Certificate Manager: expiry, key length, signature, transparency logging |
 | `aws-cis.toml` | AWS CIS Benchmark |
+| `aws-cognito.toml` | Amazon Cognito user pools, app clients and identity pools |
+| `aws-iam.toml` | AWS IAM, STS and Organizations in depth: CIS AWS Foundations v3.0.0 section 1, AWS FSBP, privilege escalation |
 | `aws-iam-cis.toml` | AWS IAM CIS |
+| `aws-kms.toml` | AWS KMS: rotation, deletion, key policies, decryption grants |
 | `aws-secrets-rotation.toml` | AWS Secrets Manager / KMS rotation (Terraform `hashicorp/aws`) |
+| `aws-secretsmanager.toml` | AWS Secrets Manager: rotation, unused secrets, encryption, resource policies |
 | `azure-cis.toml` | CIS Microsoft Azure Foundations Benchmark v6.0.0 |
 | `azure-cis-entra.toml` | CIS Azure v6.0.0 Entra ID controls (`microsoft.graph`) |
 | `azure-best-practices.toml` | Azure hardening beyond CIS (compute, databases, containers, RBAC) |
@@ -306,6 +311,7 @@ section = "Secure Authentication"
 - **SOC2** -- SOC 2 Trust Services Criteria
 - **GDPR** -- EU General Data Protection Regulation
 - **ISO-27001** -- Information Security Management
+- **AWS-FSBP** -- AWS Foundational Security Best Practices (Security Hub control ids such as `IAM.5`)
 - **OWASP-API** -- OWASP API Security Top 10
 - **HIPAA** -- Health Insurance Portability and Accountability Act
 
