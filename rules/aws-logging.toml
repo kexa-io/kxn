@@ -1,0 +1,1074 @@
+[metadata]
+version = "1.0.0"
+provider = "aws"
+description = "AWS logging and monitoring: CloudTrail, AWS Config, CloudWatch Logs and the CIS 4.x metric filters (native APIs)"
+tags = ["aws", "logging", "monitoring", "security"]
+
+# CIS AWS Foundations Benchmark v3.0.0 sections 3 (Logging) and 4
+# (Monitoring), and the AWS Foundational Security Best Practices (FSBP)
+# controls. Region-level objects (`aws_cloudtrail_region`,
+# `aws_config_recorder_region`, `aws_cloudwatch_cis_alarms`) have one row per
+# scanned region: scan every region to cover "in all regions".
+#
+# `aws_cloudwatch_cis_alarms` (CIS 4.1-4.15) is answered in the region of the
+# CloudTrail log group; elsewhere it has no row and its rules are not
+# evaluated. CIS also asks that the alarm's SNS topic has a subscriber; that
+# part is not checked. Each rule carries a `# Fix:` comment.
+
+
+# =============================================================================
+# CloudTrail
+# =============================================================================
+
+
+[[rules]]
+name = "aws-cloudtrail-multi-region-management-events"
+description = "CIS 3.1 - Ensure a multi-region CloudTrail trail is logging and records all read and write management events"
+level = 3
+object = "aws_cloudtrail_region"
+tags = ["cloudtrail", "logging", "critical"]
+  # Fix: aws cloudtrail create-trail --name <trail> --s3-bucket-name <bucket> --is-multi-region-trail && aws cloudtrail start-logging --name <trail>
+  #      (event selectors: ReadWriteType All, IncludeManagementEvents true)
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "3.1"
+  section = "Logging"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "CloudTrail.1"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "multi_region_trail_all_management_events"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+[[rules]]
+name = "aws-cloudtrail-trail-logging"
+description = "Ensure every CloudTrail trail is logging (not stopped)"
+level = 2
+object = "cloudtrail"
+tags = ["cloudtrail", "logging"]
+  # Fix: aws cloudtrail start-logging --name <trail>
+
+  [[rules.conditions]]
+  property = "is_logging"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+[[rules]]
+name = "aws-cloudtrail-log-file-validation"
+description = "CIS 3.2 - Ensure CloudTrail log file validation is enabled"
+level = 2
+object = "cloudtrail"
+tags = ["cloudtrail", "integrity"]
+  # Fix: aws cloudtrail update-trail --name <trail> --enable-log-file-validation
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "3.2"
+  section = "Logging"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "CloudTrail.4"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "enable_log_file_validation"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+[[rules]]
+name = "aws-cloudtrail-kms-encryption"
+description = "CIS 3.5 - Ensure CloudTrail logs are encrypted at rest using KMS keys"
+level = 2
+object = "cloudtrail"
+tags = ["cloudtrail", "encryption", "kms"]
+  # Fix: aws cloudtrail update-trail --name <trail> --kms-key-id <key-arn>  (the key policy must allow cloudtrail.amazonaws.com)
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "3.5"
+  section = "Logging"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "CloudTrail.2"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "kms_encrypted"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+[[rules]]
+name = "aws-cloudtrail-cloudwatch-logs"
+description = "Ensure CloudTrail trails deliver to CloudWatch Logs"
+level = 1
+object = "cloudtrail"
+tags = ["cloudtrail", "logging", "monitoring"]
+  # Fix: aws cloudtrail update-trail --name <trail> --cloud-watch-logs-log-group-arn <arn> --cloud-watch-logs-role-arn <role>
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "CloudTrail.5"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "cloud_watch_logs_group_arn"
+  condition = "DIFFERENT"
+  value = ""
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+[[rules]]
+name = "aws-cloudtrail-s3-object-writes"
+description = "CIS 3.8 - Ensure object-level logging for write events is enabled for all S3 buckets"
+level = 1
+object = "aws_cloudtrail_region"
+tags = ["cloudtrail", "s3", "logging"]
+  # Fix: aws cloudtrail put-event-selectors --trail-name <trail> --event-selectors
+  #       '[{"ReadWriteType":"WriteOnly","IncludeManagementEvents":true,"DataResources":[{"Type":"AWS::S3::Object","Values":["arn:aws:s3"]}]}]'
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "3.8"
+  section = "Logging"
+
+  [[rules.conditions]]
+  property = "s3_object_writes_all_buckets"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+[[rules]]
+name = "aws-cloudtrail-s3-object-reads"
+description = "CIS 3.9 - Ensure object-level logging for read events is enabled for all S3 buckets"
+level = 1
+object = "aws_cloudtrail_region"
+tags = ["cloudtrail", "s3", "logging"]
+  # Fix: aws cloudtrail put-event-selectors --trail-name <trail> --event-selectors
+  #       '[{"ReadWriteType":"ReadOnly","IncludeManagementEvents":true,"DataResources":[{"Type":"AWS::S3::Object","Values":["arn:aws:s3"]}]}]'
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "3.9"
+  section = "Logging"
+
+  [[rules.conditions]]
+  property = "s3_object_reads_all_buckets"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+[[rules]]
+name = "aws-cloudtrail-bucket-not-public"
+description = "Ensure the S3 bucket CloudTrail logs to is not publicly accessible"
+level = 3
+object = "aws_cloudtrail_bucket"
+tags = ["cloudtrail", "s3", "public-access", "critical"]
+  # Fix: remove public grants and statements from the trail bucket and enable Block Public Access on it
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "CloudTrail.6"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "is_public"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+[[rules]]
+name = "aws-cloudtrail-bucket-access-logging"
+description = "CIS 3.4 - Ensure S3 bucket access logging is enabled on the CloudTrail S3 bucket"
+level = 1
+object = "aws_cloudtrail_bucket"
+tags = ["cloudtrail", "s3", "logging"]
+  # Fix: aws s3api put-bucket-logging --bucket <trail-bucket> --bucket-logging-status '{"LoggingEnabled":{"TargetBucket":"<log-bucket>","TargetPrefix":"cloudtrail/"}}'
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "3.4"
+  section = "Logging"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "CloudTrail.7"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "logging_enabled"
+  condition = "EQUAL"
+  value = true
+
+# =============================================================================
+# AWS Config
+# =============================================================================
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+
+[[rules]]
+name = "aws-config-recorder-enabled"
+description = "CIS 3.3 - Ensure AWS Config is enabled in the region: a recorder is recording every supported resource type, global ones included"
+level = 2
+object = "aws_config_recorder_region"
+tags = ["config", "logging", "inventory"]
+  # Fix: aws configservice put-configuration-recorder --configuration-recorder name=default,roleARN=<role>
+  #       --recording-group allSupported=true,includeGlobalResourceTypes=true; put-delivery-channel; start-configuration-recorder
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "3.3"
+  section = "Logging"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "Config.1"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+  [[rules.conditions]]
+  property = "recording"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.conditions]]
+  property = "records_all_supported"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.conditions]]
+  property = "includes_global_resource_types"
+  condition = "EQUAL"
+  value = true
+
+# =============================================================================
+# CloudWatch Logs
+# =============================================================================
+
+
+[[rules]]
+name = "aws-cloudwatch-log-group-retention-1-year"
+description = "Ensure CloudWatch log groups keep their logs for at least 365 days (or never expire)"
+level = 1
+object = "aws_cloudwatch_log_group"
+tags = ["cloudwatch", "logging", "retention"]
+  # Fix: aws logs put-retention-policy --log-group-name <group> --retention-in-days 365
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "CloudWatch.16"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "never_expires", condition = "EQUAL", value = true },
+    { property = "retention_in_days", condition = "SUP_OR_EQUAL", value = 365 },
+  ]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+[[rules]]
+name = "aws-cloudwatch-log-group-kms"
+description = "Ensure CloudWatch log groups are encrypted with a KMS key"
+level = 1
+object = "aws_cloudwatch_log_group"
+tags = ["cloudwatch", "logging", "encryption", "kms"]
+  # Fix: aws logs associate-kms-key --log-group-name <group> --kms-key-id <key-arn>
+
+  [[rules.conditions]]
+  property = "kms_encrypted"
+  condition = "EQUAL"
+  value = true
+
+# =============================================================================
+# CIS 4.x metric filters and alarms
+# =============================================================================
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+
+[[rules]]
+name = "aws-cloudwatch-alarm-unauthorized-api-calls"
+description = "CIS 4.1 - Ensure unauthorized API calls are monitored: a metric filter on the CloudTrail log group and an alarm with an action"
+level = 2
+object = "aws_cloudwatch_cis_alarms"
+tags = ["cloudwatch", "monitoring", "alerting"]
+  # Fix: aws logs put-metric-filter --log-group-name <trail-group> --filter-name unauthorized_api_calls --metric-transformations
+  #       metricName=unauthorized_api_calls,metricNamespace=CISBenchmark,metricValue=1 --filter-pattern '<CIS 4.1 pattern>';
+  #       aws cloudwatch put-metric-alarm --alarm-name unauthorized_api_calls --metric-name unauthorized_api_calls --namespace CISBenchmark --statistic Sum
+  #       --period 300 --threshold 1 --comparison-operator GreaterThanOrEqualToThreshold --evaluation-periods 1 --alarm-actions <sns-topic-arn>
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "4.1"
+  section = "Monitoring"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "CloudWatch.2"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "unauthorized_api_calls"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+[[rules]]
+name = "aws-cloudwatch-alarm-console-signin-without-mfa"
+description = "CIS 4.2 - Ensure Management Console sign-in without MFA are monitored: a metric filter on the CloudTrail log group and an alarm with an action"
+level = 1
+object = "aws_cloudwatch_cis_alarms"
+tags = ["cloudwatch", "monitoring", "alerting"]
+  # Fix: aws logs put-metric-filter --log-group-name <trail-group> --filter-name console_signin_without_mfa --metric-transformations
+  #       metricName=console_signin_without_mfa,metricNamespace=CISBenchmark,metricValue=1 --filter-pattern '<CIS 4.2 pattern>';
+  #       aws cloudwatch put-metric-alarm --alarm-name console_signin_without_mfa --metric-name console_signin_without_mfa --namespace CISBenchmark --statistic Sum
+  #       --period 300 --threshold 1 --comparison-operator GreaterThanOrEqualToThreshold --evaluation-periods 1 --alarm-actions <sns-topic-arn>
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "4.2"
+  section = "Monitoring"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "CloudWatch.3"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "console_signin_without_mfa"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.j"
+  section = "Multi-factor authentication"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+[[rules]]
+name = "aws-cloudwatch-alarm-root-account-usage"
+description = "CIS 4.3 - Ensure usage of the root account are monitored: a metric filter on the CloudTrail log group and an alarm with an action"
+level = 2
+object = "aws_cloudwatch_cis_alarms"
+tags = ["cloudwatch", "monitoring", "alerting"]
+  # Fix: aws logs put-metric-filter --log-group-name <trail-group> --filter-name root_account_usage --metric-transformations
+  #       metricName=root_account_usage,metricNamespace=CISBenchmark,metricValue=1 --filter-pattern '<CIS 4.3 pattern>';
+  #       aws cloudwatch put-metric-alarm --alarm-name root_account_usage --metric-name root_account_usage --namespace CISBenchmark --statistic Sum
+  #       --period 300 --threshold 1 --comparison-operator GreaterThanOrEqualToThreshold --evaluation-periods 1 --alarm-actions <sns-topic-arn>
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "4.3"
+  section = "Monitoring"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "CloudWatch.1"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "root_account_usage"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+[[rules]]
+name = "aws-cloudwatch-alarm-iam-policy-changes"
+description = "CIS 4.4 - Ensure IAM policy changes are monitored: a metric filter on the CloudTrail log group and an alarm with an action"
+level = 1
+object = "aws_cloudwatch_cis_alarms"
+tags = ["cloudwatch", "monitoring", "alerting"]
+  # Fix: aws logs put-metric-filter --log-group-name <trail-group> --filter-name iam_policy_changes --metric-transformations
+  #       metricName=iam_policy_changes,metricNamespace=CISBenchmark,metricValue=1 --filter-pattern '<CIS 4.4 pattern>';
+  #       aws cloudwatch put-metric-alarm --alarm-name iam_policy_changes --metric-name iam_policy_changes --namespace CISBenchmark --statistic Sum
+  #       --period 300 --threshold 1 --comparison-operator GreaterThanOrEqualToThreshold --evaluation-periods 1 --alarm-actions <sns-topic-arn>
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "4.4"
+  section = "Monitoring"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "CloudWatch.4"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "iam_policy_changes"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+[[rules]]
+name = "aws-cloudwatch-alarm-cloudtrail-config-changes"
+description = "CIS 4.5 - Ensure CloudTrail configuration changes are monitored: a metric filter on the CloudTrail log group and an alarm with an action"
+level = 1
+object = "aws_cloudwatch_cis_alarms"
+tags = ["cloudwatch", "monitoring", "alerting"]
+  # Fix: aws logs put-metric-filter --log-group-name <trail-group> --filter-name cloudtrail_config_changes --metric-transformations
+  #       metricName=cloudtrail_config_changes,metricNamespace=CISBenchmark,metricValue=1 --filter-pattern '<CIS 4.5 pattern>';
+  #       aws cloudwatch put-metric-alarm --alarm-name cloudtrail_config_changes --metric-name cloudtrail_config_changes --namespace CISBenchmark --statistic Sum
+  #       --period 300 --threshold 1 --comparison-operator GreaterThanOrEqualToThreshold --evaluation-periods 1 --alarm-actions <sns-topic-arn>
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "4.5"
+  section = "Monitoring"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "CloudWatch.5"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "cloudtrail_config_changes"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+[[rules]]
+name = "aws-cloudwatch-alarm-console-authentication-failures"
+description = "CIS 4.6 - Ensure AWS Management Console authentication failures are monitored: a metric filter on the CloudTrail log group and an alarm with an action"
+level = 1
+object = "aws_cloudwatch_cis_alarms"
+tags = ["cloudwatch", "monitoring", "alerting"]
+  # Fix: aws logs put-metric-filter --log-group-name <trail-group> --filter-name console_authentication_failures --metric-transformations
+  #       metricName=console_authentication_failures,metricNamespace=CISBenchmark,metricValue=1 --filter-pattern '<CIS 4.6 pattern>';
+  #       aws cloudwatch put-metric-alarm --alarm-name console_authentication_failures --metric-name console_authentication_failures --namespace CISBenchmark --statistic Sum
+  #       --period 300 --threshold 1 --comparison-operator GreaterThanOrEqualToThreshold --evaluation-periods 1 --alarm-actions <sns-topic-arn>
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "4.6"
+  section = "Monitoring"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "CloudWatch.6"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "console_authentication_failures"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+[[rules]]
+name = "aws-cloudwatch-alarm-cmk-disable-or-deletion"
+description = "CIS 4.7 - Ensure disabling or scheduled deletion of customer created KMS keys are monitored: a metric filter on the CloudTrail log group and an alarm with an action"
+level = 1
+object = "aws_cloudwatch_cis_alarms"
+tags = ["cloudwatch", "monitoring", "alerting"]
+  # Fix: aws logs put-metric-filter --log-group-name <trail-group> --filter-name cmk_disable_or_deletion --metric-transformations
+  #       metricName=cmk_disable_or_deletion,metricNamespace=CISBenchmark,metricValue=1 --filter-pattern '<CIS 4.7 pattern>';
+  #       aws cloudwatch put-metric-alarm --alarm-name cmk_disable_or_deletion --metric-name cmk_disable_or_deletion --namespace CISBenchmark --statistic Sum
+  #       --period 300 --threshold 1 --comparison-operator GreaterThanOrEqualToThreshold --evaluation-periods 1 --alarm-actions <sns-topic-arn>
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "4.7"
+  section = "Monitoring"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "CloudWatch.7"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "cmk_disable_or_deletion"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+[[rules]]
+name = "aws-cloudwatch-alarm-s3-bucket-policy-changes"
+description = "CIS 4.8 - Ensure S3 bucket policy changes are monitored: a metric filter on the CloudTrail log group and an alarm with an action"
+level = 1
+object = "aws_cloudwatch_cis_alarms"
+tags = ["cloudwatch", "monitoring", "alerting"]
+  # Fix: aws logs put-metric-filter --log-group-name <trail-group> --filter-name s3_bucket_policy_changes --metric-transformations
+  #       metricName=s3_bucket_policy_changes,metricNamespace=CISBenchmark,metricValue=1 --filter-pattern '<CIS 4.8 pattern>';
+  #       aws cloudwatch put-metric-alarm --alarm-name s3_bucket_policy_changes --metric-name s3_bucket_policy_changes --namespace CISBenchmark --statistic Sum
+  #       --period 300 --threshold 1 --comparison-operator GreaterThanOrEqualToThreshold --evaluation-periods 1 --alarm-actions <sns-topic-arn>
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "4.8"
+  section = "Monitoring"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "CloudWatch.8"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "s3_bucket_policy_changes"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+[[rules]]
+name = "aws-cloudwatch-alarm-aws-config-changes"
+description = "CIS 4.9 - Ensure AWS Config configuration changes are monitored: a metric filter on the CloudTrail log group and an alarm with an action"
+level = 1
+object = "aws_cloudwatch_cis_alarms"
+tags = ["cloudwatch", "monitoring", "alerting"]
+  # Fix: aws logs put-metric-filter --log-group-name <trail-group> --filter-name aws_config_changes --metric-transformations
+  #       metricName=aws_config_changes,metricNamespace=CISBenchmark,metricValue=1 --filter-pattern '<CIS 4.9 pattern>';
+  #       aws cloudwatch put-metric-alarm --alarm-name aws_config_changes --metric-name aws_config_changes --namespace CISBenchmark --statistic Sum
+  #       --period 300 --threshold 1 --comparison-operator GreaterThanOrEqualToThreshold --evaluation-periods 1 --alarm-actions <sns-topic-arn>
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "4.9"
+  section = "Monitoring"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "CloudWatch.9"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "aws_config_changes"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+[[rules]]
+name = "aws-cloudwatch-alarm-security-group-changes"
+description = "CIS 4.10 - Ensure security group changes are monitored: a metric filter on the CloudTrail log group and an alarm with an action"
+level = 1
+object = "aws_cloudwatch_cis_alarms"
+tags = ["cloudwatch", "monitoring", "alerting"]
+  # Fix: aws logs put-metric-filter --log-group-name <trail-group> --filter-name security_group_changes --metric-transformations
+  #       metricName=security_group_changes,metricNamespace=CISBenchmark,metricValue=1 --filter-pattern '<CIS 4.10 pattern>';
+  #       aws cloudwatch put-metric-alarm --alarm-name security_group_changes --metric-name security_group_changes --namespace CISBenchmark --statistic Sum
+  #       --period 300 --threshold 1 --comparison-operator GreaterThanOrEqualToThreshold --evaluation-periods 1 --alarm-actions <sns-topic-arn>
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "4.10"
+  section = "Monitoring"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "CloudWatch.10"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "security_group_changes"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+[[rules]]
+name = "aws-cloudwatch-alarm-nacl-changes"
+description = "CIS 4.11 - Ensure changes to Network Access Control Lists (NACL) are monitored: a metric filter on the CloudTrail log group and an alarm with an action"
+level = 1
+object = "aws_cloudwatch_cis_alarms"
+tags = ["cloudwatch", "monitoring", "alerting"]
+  # Fix: aws logs put-metric-filter --log-group-name <trail-group> --filter-name nacl_changes --metric-transformations
+  #       metricName=nacl_changes,metricNamespace=CISBenchmark,metricValue=1 --filter-pattern '<CIS 4.11 pattern>';
+  #       aws cloudwatch put-metric-alarm --alarm-name nacl_changes --metric-name nacl_changes --namespace CISBenchmark --statistic Sum
+  #       --period 300 --threshold 1 --comparison-operator GreaterThanOrEqualToThreshold --evaluation-periods 1 --alarm-actions <sns-topic-arn>
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "4.11"
+  section = "Monitoring"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "CloudWatch.11"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "nacl_changes"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+[[rules]]
+name = "aws-cloudwatch-alarm-network-gateway-changes"
+description = "CIS 4.12 - Ensure changes to network gateways are monitored: a metric filter on the CloudTrail log group and an alarm with an action"
+level = 1
+object = "aws_cloudwatch_cis_alarms"
+tags = ["cloudwatch", "monitoring", "alerting"]
+  # Fix: aws logs put-metric-filter --log-group-name <trail-group> --filter-name network_gateway_changes --metric-transformations
+  #       metricName=network_gateway_changes,metricNamespace=CISBenchmark,metricValue=1 --filter-pattern '<CIS 4.12 pattern>';
+  #       aws cloudwatch put-metric-alarm --alarm-name network_gateway_changes --metric-name network_gateway_changes --namespace CISBenchmark --statistic Sum
+  #       --period 300 --threshold 1 --comparison-operator GreaterThanOrEqualToThreshold --evaluation-periods 1 --alarm-actions <sns-topic-arn>
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "4.12"
+  section = "Monitoring"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "CloudWatch.12"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "network_gateway_changes"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+[[rules]]
+name = "aws-cloudwatch-alarm-route-table-changes"
+description = "CIS 4.13 - Ensure route table changes are monitored: a metric filter on the CloudTrail log group and an alarm with an action"
+level = 1
+object = "aws_cloudwatch_cis_alarms"
+tags = ["cloudwatch", "monitoring", "alerting"]
+  # Fix: aws logs put-metric-filter --log-group-name <trail-group> --filter-name route_table_changes --metric-transformations
+  #       metricName=route_table_changes,metricNamespace=CISBenchmark,metricValue=1 --filter-pattern '<CIS 4.13 pattern>';
+  #       aws cloudwatch put-metric-alarm --alarm-name route_table_changes --metric-name route_table_changes --namespace CISBenchmark --statistic Sum
+  #       --period 300 --threshold 1 --comparison-operator GreaterThanOrEqualToThreshold --evaluation-periods 1 --alarm-actions <sns-topic-arn>
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "4.13"
+  section = "Monitoring"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "CloudWatch.13"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "route_table_changes"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+[[rules]]
+name = "aws-cloudwatch-alarm-vpc-changes"
+description = "CIS 4.14 - Ensure VPC changes are monitored: a metric filter on the CloudTrail log group and an alarm with an action"
+level = 1
+object = "aws_cloudwatch_cis_alarms"
+tags = ["cloudwatch", "monitoring", "alerting"]
+  # Fix: aws logs put-metric-filter --log-group-name <trail-group> --filter-name vpc_changes --metric-transformations
+  #       metricName=vpc_changes,metricNamespace=CISBenchmark,metricValue=1 --filter-pattern '<CIS 4.14 pattern>';
+  #       aws cloudwatch put-metric-alarm --alarm-name vpc_changes --metric-name vpc_changes --namespace CISBenchmark --statistic Sum
+  #       --period 300 --threshold 1 --comparison-operator GreaterThanOrEqualToThreshold --evaluation-periods 1 --alarm-actions <sns-topic-arn>
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "4.14"
+  section = "Monitoring"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "CloudWatch.14"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "vpc_changes"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+[[rules]]
+name = "aws-cloudwatch-alarm-organizations-changes"
+description = "CIS 4.15 - Ensure AWS Organizations changes are monitored: a metric filter on the CloudTrail log group and an alarm with an action"
+level = 1
+object = "aws_cloudwatch_cis_alarms"
+tags = ["cloudwatch", "monitoring", "alerting"]
+  # Fix: aws logs put-metric-filter --log-group-name <trail-group> --filter-name organizations_changes --metric-transformations
+  #       metricName=organizations_changes,metricNamespace=CISBenchmark,metricValue=1 --filter-pattern '<CIS 4.15 pattern>';
+  #       aws cloudwatch put-metric-alarm --alarm-name organizations_changes --metric-name organizations_changes --namespace CISBenchmark --statistic Sum
+  #       --period 300 --threshold 1 --comparison-operator GreaterThanOrEqualToThreshold --evaluation-periods 1 --alarm-actions <sns-topic-arn>
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "4.15"
+  section = "Monitoring"
+
+  [[rules.conditions]]
+  property = "organizations_changes"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
