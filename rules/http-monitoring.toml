@@ -111,6 +111,11 @@ framework = "GDPR"
 control = "32.1.a"
 section = "Pseudonymisation and encryption of personal data"
 
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
+
 [[rules]]
 name = "http-cert-not-expired"
 description = "TLS certificate should not be expired"
@@ -138,6 +143,11 @@ framework = "GDPR"
 control = "32.1.a"
 section = "Pseudonymisation and encryption of personal data"
 
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
+
 [[rules]]
 name = "http-cert-expiry-30-days"
 description = "TLS certificate should have more than 30 days before expiry"
@@ -164,6 +174,11 @@ section = "Protection of data in transmission"
 framework = "GDPR"
 control = "32.1.a"
 section = "Pseudonymisation and encryption of personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
 
 [[rules]]
 name = "http-cert-expiry-7-days"
@@ -193,6 +208,11 @@ section = "Protection of data in transmission"
 framework = "GDPR"
 control = "32.1.a"
 section = "Pseudonymisation and encryption of personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
 
 [[rules]]
 name = "http-dns-resolves"
@@ -285,6 +305,11 @@ framework = "GDPR"
 control = "32.1.a"
 section = "Pseudonymisation and encryption of personal data"
 
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
+
 [[rules]]
 name = "https-no-tls-1-1"
 description = "TLS 1.1 should not be used"
@@ -311,6 +336,11 @@ section = "Protection of data in transmission"
 framework = "GDPR"
 control = "32.1.a"
 section = "Pseudonymisation and encryption of personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
 
 [[rules]]
 name = "https-no-sslv3"
@@ -339,6 +369,11 @@ framework = "GDPR"
 control = "32.1.a"
 section = "Pseudonymisation and encryption of personal data"
 
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
+
 [[rules]]
 name = "https-cert-issuer-not-self-signed"
 description = "Certificate should not be self-signed in production"
@@ -365,6 +400,11 @@ section = "Protection of data in transmission"
 framework = "GDPR"
 control = "32.1.a"
 section = "Pseudonymisation and encryption of personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
 
 [[rules]]
 name = "https-cert-key-size"
@@ -397,6 +437,11 @@ framework = "GDPR"
 control = "32.1.a"
 section = "Pseudonymisation and encryption of personal data"
 
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
+
 [[rules]]
 name = "https-cert-sha256-signature"
 description = "Certificate should use SHA-256 or stronger signature"
@@ -423,6 +468,11 @@ section = "Protection of data in transmission"
 framework = "GDPR"
 control = "32.1.a"
 section = "Pseudonymisation and encryption of personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
 
 [[rules]]
 name = "https-cert-cn-matches"
@@ -451,6 +501,11 @@ framework = "GDPR"
 control = "32.1.a"
 section = "Pseudonymisation and encryption of personal data"
 
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
+
 [[rules]]
 name = "https-cert-chain-valid"
 description = "Certificate chain should be valid and complete"
@@ -477,6 +532,11 @@ section = "Protection of data in transmission"
 framework = "GDPR"
 control = "32.1.a"
 section = "Pseudonymisation and encryption of personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
 
 [[rules]]
 name = "https-cert-expiry-90-days"
@@ -505,6 +565,11 @@ framework = "GDPR"
 control = "32.1.a"
 section = "Pseudonymisation and encryption of personal data"
 
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
+
 [[rules]]
 name = "https-no-weak-cipher"
 description = "TLS cipher suite should not use RC4"
@@ -532,6 +597,11 @@ framework = "GDPR"
 control = "32.1.a"
 section = "Pseudonymisation and encryption of personal data"
 
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
+
 [[rules]]
 name = "https-no-null-cipher"
 description = "TLS cipher suite should not be NULL"
@@ -558,6 +628,11 @@ section = "Protection of data in transmission"
 framework = "GDPR"
 control = "32.1.a"
 section = "Pseudonymisation and encryption of personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
 
 [[rules]]
 name = "https-no-des-cipher"
@@ -587,6 +662,11 @@ section = "Protection of data in transmission"
 framework = "GDPR"
 control = "32.1.a"
 section = "Pseudonymisation and encryption of personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
 
 [[rules]]
 name = "http-content-type-present"

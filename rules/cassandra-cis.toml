@@ -44,6 +44,11 @@ object = "node"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "cassandra-cis-1.4-supported-version"
@@ -75,6 +80,11 @@ object = "node"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
 
 
 [[rules]]
@@ -113,6 +123,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 
 [[rules]]
 name = "cassandra-cis-2.2-authorization"
@@ -150,6 +165,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 
 [[rules]]
 name = "cassandra-cis-3.1-cassandra-role-not-superuser"
@@ -182,6 +202,11 @@ apply_to = "role=cassandra"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 
 
 [[rules]]
@@ -216,6 +241,11 @@ apply_to = "role=cassandra"
   control = "33"
   section = "Notification of a personal data breach (detection)"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
+
 
 [[rules]]
 name = "cassandra-cis-3.3-no-unnecessary-all-keyspaces-access"
@@ -249,6 +279,11 @@ apply_to = "is_superuser=false"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
 
 [[rules]]
 name = "cassandra-cis-3.5-listen-address"
@@ -280,6 +315,11 @@ object = "settings"
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
 
 
 [[rules]]
@@ -313,6 +353,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 
 [[rules]]
 name = "cassandra-cis-3.8-review-superusers"
@@ -344,6 +389,11 @@ object = "roles"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 
 
 [[rules]]
@@ -377,6 +427,11 @@ object = "settings"
   control = "33"
   section = "Notification of a personal data breach (detection)"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
+
 
 [[rules]]
 name = "cassandra-cis-5.1-internode-encryption"
@@ -408,6 +463,11 @@ object = "settings"
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 
 [[rules]]
@@ -445,3 +505,8 @@ object = "settings"
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"

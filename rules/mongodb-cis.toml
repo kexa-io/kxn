@@ -45,6 +45,11 @@ object = "cmdLineOpts"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
+
 
 [[rules]]
 name = "mongodb-cis-2.1-authentication"
@@ -77,6 +82,11 @@ object = "cmdLineOpts"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 
 [[rules]]
 name = "mongodb-cis-2.2-no-localhost-bypass"
@@ -108,6 +118,11 @@ object = "cmdLineOpts"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
 
 
 [[rules]]
@@ -152,6 +167,11 @@ apply_to = "in_sharded_cluster=true"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 
 [[rules]]
 name = "mongodb-cis-3.1-least-privilege-accounts"
@@ -183,6 +203,11 @@ object = "users"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 
 
 [[rules]]
@@ -216,6 +241,11 @@ object = "users"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
+
 
 [[rules]]
 name = "mongodb-cis-3.5-review-superuser-roles"
@@ -247,6 +277,11 @@ object = "users"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 
 
 [[rules]]
@@ -285,6 +320,11 @@ object = "cmdLineOpts"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 
 [[rules]]
 name = "mongodb-cis-4.2-weak-protocols-disabled"
@@ -322,6 +362,11 @@ object = "cmdLineOpts"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 
 [[rules]]
 name = "mongodb-cis-4.3-tls-required"
@@ -353,6 +398,11 @@ object = "cmdLineOpts"
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 
 [[rules]]
@@ -386,6 +436,11 @@ object = "cmdLineOpts"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 
 [[rules]]
 name = "mongodb-cis-4.5-encryption-at-rest"
@@ -417,6 +472,11 @@ object = "cmdLineOpts"
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 
 [[rules]]
@@ -450,6 +510,11 @@ object = "cmdLineOpts"
   control = "33"
   section = "Notification of a personal data breach (detection)"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
+
 
 [[rules]]
 name = "mongodb-cis-5.2-audit-filter"
@@ -482,6 +547,11 @@ object = "cmdLineOpts"
   control = "33"
   section = "Notification of a personal data breach (detection)"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
+
 
 [[rules]]
 name = "mongodb-cis-5.3-log-not-quiet"
@@ -513,6 +583,11 @@ object = "cmdLineOpts"
   framework = "GDPR"
   control = "33"
   section = "Notification of a personal data breach (detection)"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
 
 
 [[rules]]
@@ -547,6 +622,11 @@ apply_to = "systemLog_destination=file"
   control = "33"
   section = "Notification of a personal data breach (detection)"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
+
 
 [[rules]]
 name = "mongodb-cis-6.1-non-default-port"
@@ -579,6 +659,11 @@ object = "cmdLineOpts"
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
 
 [[rules]]
 name = "mongodb-cis-6.3-server-side-scripting-disabled"
@@ -610,3 +695,8 @@ object = "cmdLineOpts"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"

@@ -31,6 +31,11 @@ framework = "GDPR"
 control = "32.1.a"
 section = "Pseudonymisation and encryption of personal data"
 
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
+
 [[rules]]
 name = "sp-secret-expiring-7d"
 description = "Service principal secret expires in less than 7 days — rotate now"
@@ -58,6 +63,11 @@ framework = "GDPR"
 control = "32.1.a"
 section = "Pseudonymisation and encryption of personal data"
 
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
+
 [[rules]]
 name = "sp-secret-expiring-30d"
 description = "Service principal secret expires in less than 30 days — plan rotation"
@@ -84,3 +94,8 @@ section = "Logical access security and encryption"
 framework = "GDPR"
 control = "32.1.a"
 section = "Pseudonymisation and encryption of personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"

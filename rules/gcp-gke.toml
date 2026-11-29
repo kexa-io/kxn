@@ -36,6 +36,11 @@ object = "container_cluster"
   control = "33"
   section = "Notification of a personal data breach (detection)"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
+
 
 [[rules]]
 name = "gcp-gke-cloud-monitoring"
@@ -67,6 +72,11 @@ object = "container_cluster"
   framework = "GDPR"
   control = "33"
   section = "Notification of a personal data breach (detection)"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.16"
+  section = "Monitoring activities"
 
 
 [[rules]]
@@ -100,6 +110,11 @@ object = "container_cluster"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
+
 
 [[rules]]
 name = "gcp-gke-private-nodes"
@@ -131,6 +146,11 @@ object = "container_cluster"
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
 
 
 [[rules]]
@@ -164,6 +184,11 @@ object = "container_cluster"
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.22"
+  section = "Segregation of networks"
+
 
 [[rules]]
 name = "gcp-gke-master-authorized-networks"
@@ -196,6 +221,11 @@ object = "container_cluster"
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
 
 [[rules]]
 name = "gcp-gke-node-auto-upgrade"
@@ -227,3 +257,8 @@ object = "container_cluster"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"

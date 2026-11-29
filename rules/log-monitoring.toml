@@ -43,6 +43,11 @@ framework = "GDPR"
 control = "33"
 section = "Notification of a personal data breach (detection)"
 
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.15"
+section = "Logging"
+
 [[rules]]
 name = "dmesg-warnings"
 description = "Kernel dmesg warnings/errors should be minimal"

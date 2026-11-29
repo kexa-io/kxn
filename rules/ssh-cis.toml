@@ -22,7 +22,7 @@ object = "sshd_config"
   [[rules.compliance]]
   framework = "ISO-27001"
   control = "A.8.5"
-  section = "Secure Authentication"
+  section = "Secure authentication"
 
   [[rules.compliance]]
   framework = "NIST-800-53"
@@ -77,7 +77,7 @@ object = "sshd_config"
   [[rules.compliance]]
   framework = "ISO-27001"
   control = "A.8.5"
-  section = "Secure Authentication"
+  section = "Secure authentication"
 
   [[rules.compliance]]
   framework = "NIST-800-53"
@@ -134,7 +134,7 @@ object = "sshd_config"
   [[rules.compliance]]
   framework = "ISO-27001"
   control = "A.8.5"
-  section = "Secure Authentication"
+  section = "Secure authentication"
 
   [[rules.compliance]]
   framework = "NIST-800-53"
@@ -201,6 +201,11 @@ object = "sshd_config"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 [[rules]]
 name = "ssh-cis-5.2.6-idle-timeout"
 description = "CIS 5.2.6 - Ensure SSH idle timeout interval is configured"
@@ -238,6 +243,11 @@ object = "sshd_config"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 [[rules]]
 name = "ssh-cis-5.2.15-strong-ciphers"
 description = "CIS 5.2.15 - Ensure only strong ciphers are used"
@@ -255,7 +265,7 @@ object = "sshd_config"
   [[rules.compliance]]
   framework = "ISO-27001"
   control = "A.8.24"
-  section = "Cryptography"
+  section = "Use of cryptography"
 
   [[rules.compliance]]
   framework = "NIST-800-53"
@@ -310,7 +320,7 @@ object = "sshd_config"
   [[rules.compliance]]
   framework = "ISO-27001"
   control = "A.8.9"
-  section = "Configuration Management"
+  section = "Configuration management"
 
   [[rules.compliance]]
   framework = "NIST-800-53"
@@ -379,6 +389,11 @@ apply_to = "sshd_config"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
+
 [[rules]]
 name = "ssh-cis-5.2.2-loglevel"
 description = "CIS 5.2.2 - Ensure SSH LogLevel is set to INFO or VERBOSE"
@@ -415,6 +430,11 @@ object = "sshd_config"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 [[rules]]
 name = "ssh-cis-5.2.3-sshd-config-permissions"
@@ -453,6 +473,11 @@ apply_to = "sshd_config"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
+
 [[rules]]
 name = "ssh-cis-5.2.7-no-hostbased-auth"
 description = "CIS 5.2.7 - Ensure SSH HostbasedAuthentication is disabled"
@@ -487,6 +512,11 @@ object = "sshd_config"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
 
 [[rules]]
 name = "ssh-cis-5.2.9-ignore-rhosts"
@@ -523,6 +553,11 @@ object = "sshd_config"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 [[rules]]
 name = "ssh-cis-5.2.11-no-permit-user-environment"
 description = "CIS 5.2.11 - Ensure SSH PermitUserEnvironment is disabled"
@@ -557,6 +592,11 @@ object = "sshd_config"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
 
 [[rules]]
 name = "ssh-cis-5.2.12-strong-macs"
@@ -593,6 +633,11 @@ object = "sshd_config"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 [[rules]]
 name = "ssh-cis-5.2.13-strong-kex-algorithms"
 description = "CIS 5.2.13 - Ensure only strong Key Exchange algorithms are used"
@@ -627,6 +672,11 @@ object = "sshd_config"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 [[rules]]
 name = "ssh-cis-5.2.14-no-tcp-forwarding"
@@ -663,6 +713,11 @@ object = "sshd_config"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 [[rules]]
 name = "ssh-cis-5.2.16-banner-configured"
 description = "CIS 5.2.16 - Ensure SSH warning banner is configured"
@@ -697,6 +752,11 @@ object = "sshd_config"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 [[rules]]
 name = "ssh-cis-5.2.17-login-grace-time"
@@ -733,6 +793,11 @@ object = "sshd_config"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 [[rules]]
 name = "ssh-cis-5.2.18-maxstartups-restrictive"
 description = "CIS 5.2.18 - Ensure SSH MaxStartups is configured restrictively"
@@ -767,6 +832,11 @@ object = "sshd_config"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 [[rules]]
 name = "ssh-cis-5.2.20-use-pam"
@@ -803,6 +873,11 @@ object = "sshd_config"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 [[rules]]
 name = "ssh-cis-5.2.21-no-agent-forwarding"
 description = "CIS 5.2.21 - Ensure SSH AllowAgentForwarding is disabled"
@@ -837,6 +912,11 @@ object = "sshd_config"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 [[rules]]
 name = "ssh-cis-5.2.22-max-sessions"
@@ -873,6 +953,11 @@ object = "sshd_config"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 [[rules]]
 name = "ssh-cis-5.2.23-no-gateway-ports"
 description = "CIS 5.2.23 - Ensure SSH GatewayPorts is disabled"
@@ -907,6 +992,11 @@ object = "sshd_config"
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
 
 [[rules]]
 name = "ssh-cis-5.2.24-no-permit-tunnel"
@@ -943,6 +1033,11 @@ object = "sshd_config"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 [[rules]]
 name = "ssh-cis-5.2.25-strict-modes"
 description = "CIS 5.2.25 - Ensure SSH StrictModes is enabled"
@@ -977,6 +1072,11 @@ object = "sshd_config"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 [[rules]]
 name = "ssh-cis-5.2.26-compression"
@@ -1015,6 +1115,11 @@ object = "sshd_config"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 [[rules]]
 name = "ssh-cis-5.2.27-no-usedns"
 description = "CIS 5.2.27 - Ensure SSH UseDNS is disabled"
@@ -1049,3 +1154,8 @@ object = "sshd_config"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"

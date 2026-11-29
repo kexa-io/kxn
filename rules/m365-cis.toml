@@ -57,6 +57,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
 
 [[rules]]
 name = "m365-cis-1.1.3-two-to-four-global-admins"
@@ -96,6 +101,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
 
 [[rules]]
 name = "m365-cis-1.1.4-admin-accounts-reduced-license-footprint"
@@ -132,6 +142,11 @@ object = "tenant"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 
 
 [[rules]]
@@ -170,6 +185,11 @@ object = "groups"
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
 
 [[rules]]
 name = "m365-cis-1.2.2-shared-mailbox-sign-in-blocked"
@@ -207,6 +227,11 @@ object = "shared_mailboxes"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 
 [[rules]]
 name = "m365-cis-1.3.1-passwords-never-expire"
@@ -239,6 +264,11 @@ apply_to = "isVerified=true"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
 
 
 [[rules]]
@@ -279,6 +309,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.1"
+  section = "User endpoint devices"
+
 
 [[rules]]
 name = "m365-cis-1.3.3-external-calendar-sharing-disabled"
@@ -317,6 +352,11 @@ apply_to = "Default=true"
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
+
 
 [[rules]]
 name = "m365-cis-1.3.4-user-owned-apps-restricted"
@@ -351,6 +391,11 @@ object = "apps_and_services_settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
+
 
 [[rules]]
 name = "m365-cis-1.3.5-forms-phishing-protection"
@@ -382,6 +427,11 @@ object = "forms_settings"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 
 [[rules]]
@@ -420,6 +470,11 @@ object = "exchange_organization_config"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "m365-cis-1.3.7-third-party-storage-restricted"
@@ -451,6 +506,11 @@ object = "tenant"
   framework = "SOC2"
   control = "CC9.2"
   section = "Vendor and business partner risk"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.19"
+  section = "Information security in supplier relationships"
 
 
 [[rules]]
@@ -489,6 +549,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
+
 
 [[rules]]
 name = "m365-cis-2.1.1-safe-links-office-apps"
@@ -525,6 +590,11 @@ object = "tenant"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 
 [[rules]]
@@ -566,6 +636,11 @@ apply_to = "IsDefault=true"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.7"
+  section = "Protection against malware"
+
 
 [[rules]]
 name = "m365-cis-2.1.3-malware-internal-sender-notifications"
@@ -605,6 +680,11 @@ object = "exchange_malware_filter_policies"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.7"
+  section = "Protection against malware"
+
 
 [[rules]]
 name = "m365-cis-2.1.4-safe-attachments-policy"
@@ -641,6 +721,11 @@ object = "tenant"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 
 [[rules]]
@@ -682,6 +767,11 @@ object = "exchange_atp_policy"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "m365-cis-2.1.6-outbound-spam-notifications"
@@ -722,6 +812,11 @@ apply_to = "IsDefault=true"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
 
 [[rules]]
 name = "m365-cis-2.1.7-anti-phishing-policy"
@@ -758,6 +853,11 @@ object = "tenant"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 
 [[rules]]
@@ -796,6 +896,11 @@ apply_to = "initial=false"
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 
 [[rules]]
@@ -837,6 +942,11 @@ apply_to = "initial=false"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 
 [[rules]]
 name = "m365-cis-2.1.10-dmarc-records"
@@ -874,6 +984,11 @@ object = "mail_domains"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 
 [[rules]]
 name = "m365-cis-2.1.11-comprehensive-attachment-filter"
@@ -910,6 +1025,11 @@ object = "tenant"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 
 [[rules]]
@@ -949,6 +1069,11 @@ apply_to = "IsDefault=true"
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
 
 [[rules]]
 name = "m365-cis-2.1.13-connection-filter-safe-list-off"
@@ -987,6 +1112,11 @@ apply_to = "IsDefault=true"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "m365-cis-2.1.14-inbound-anti-spam-no-allowed-domains"
@@ -1023,6 +1153,11 @@ object = "exchange_content_filter_policies"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 
 [[rules]]
@@ -1070,6 +1205,11 @@ apply_to = "IsDefault=true"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "m365-cis-2.4.1-priority-account-protection"
@@ -1106,6 +1246,11 @@ object = "exchange_email_tenant_settings"
   framework = "GDPR"
   control = "33"
   section = "Notification of a personal data breach (detection)"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.16"
+  section = "Monitoring activities"
 
 
 [[rules]]
@@ -1144,6 +1289,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
+
 
 [[rules]]
 name = "m365-cis-2.4.4-zap-for-teams"
@@ -1180,6 +1330,11 @@ object = "exchange_teams_protection_policies"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 
 [[rules]]
@@ -1218,6 +1373,11 @@ object = "exchange_admin_audit_log_config"
   control = "33"
   section = "Notification of a personal data breach (detection)"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
+
 
 [[rules]]
 name = "m365-cis-4.1-no-compliance-policy-not-compliant"
@@ -1254,6 +1414,11 @@ object = "intune_settings"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.1"
+  section = "User endpoint devices"
 
 
 [[rules]]
@@ -1292,6 +1457,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.1"
+  section = "User endpoint devices"
+
 
 [[rules]]
 name = "m365-cis-5.1.2.2-users-cannot-register-apps"
@@ -1323,6 +1493,11 @@ object = "authorization_policy"
   framework = "SOC2"
   control = "CC9.2"
   section = "Vendor and business partner risk"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.19"
+  section = "Information security in supplier relationships"
 
 
 [[rules]]
@@ -1361,6 +1536,11 @@ object = "authorization_policy"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
 
 [[rules]]
 name = "m365-cis-5.1.3.1-users-cannot-create-security-groups"
@@ -1397,6 +1577,11 @@ object = "authorization_policy"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
 
 
 [[rules]]
@@ -1435,6 +1620,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
+
 
 [[rules]]
 name = "m365-cis-5.1.4.1-device-join-restricted"
@@ -1471,6 +1661,11 @@ object = "device_registration_policy"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.1"
+  section = "User endpoint devices"
 
 
 [[rules]]
@@ -1509,6 +1704,11 @@ object = "device_registration_policy"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.1"
+  section = "User endpoint devices"
+
 
 [[rules]]
 name = "m365-cis-5.1.4.3-global-admin-not-local-admin"
@@ -1545,6 +1745,11 @@ object = "device_registration_policy"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.1"
+  section = "User endpoint devices"
 
 
 [[rules]]
@@ -1583,6 +1788,11 @@ object = "device_registration_policy"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.1"
+  section = "User endpoint devices"
+
 
 [[rules]]
 name = "m365-cis-5.1.4.5-laps-enabled"
@@ -1619,6 +1829,11 @@ object = "device_registration_policy"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.1"
+  section = "User endpoint devices"
 
 
 [[rules]]
@@ -1657,6 +1872,11 @@ object = "authorization_policy"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 
 [[rules]]
 name = "m365-cis-5.1.5.1-user-consent-restricted"
@@ -1691,6 +1911,11 @@ object = "authorization_policy"
   control = "CC9.2"
   section = "Vendor and business partner risk"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.19"
+  section = "Information security in supplier relationships"
+
 
 [[rules]]
 name = "m365-cis-5.1.5.2-admin-consent-workflow"
@@ -1722,6 +1947,11 @@ object = "admin_consent_request_policy"
   framework = "SOC2"
   control = "CC9.2"
   section = "Vendor and business partner risk"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 
 
 [[rules]]
@@ -1760,6 +1990,11 @@ object = "tenant"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 
 [[rules]]
 name = "m365-cis-5.1.5.4-app-password-lifetime-limited"
@@ -1796,6 +2031,11 @@ object = "tenant"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
 
 
 [[rules]]
@@ -1834,6 +2074,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
+
 
 [[rules]]
 name = "m365-cis-5.1.5.6-app-certificate-lifetime-limited"
@@ -1870,6 +2115,11 @@ object = "tenant"
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 
 [[rules]]
@@ -1908,6 +2158,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "m365-cis-5.1.6.2-guest-access-restricted"
@@ -1944,6 +2199,11 @@ object = "authorization_policy"
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
 
 
 [[rules]]
@@ -1982,6 +2242,11 @@ object = "authorization_policy"
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
 
 [[rules]]
 name = "m365-cis-5.1.8.1-password-hash-sync"
@@ -2018,6 +2283,11 @@ object = "tenant"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
 
 
 [[rules]]
@@ -2056,6 +2326,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 
 [[rules]]
 name = "m365-cis-5.2.2.2-mfa-all-users"
@@ -2092,6 +2367,11 @@ object = "tenant"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
 
 
 [[rules]]
@@ -2130,6 +2410,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 
 [[rules]]
 name = "m365-cis-5.2.2.4-admin-sign-in-frequency"
@@ -2166,6 +2451,11 @@ object = "tenant"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 
 
 [[rules]]
@@ -2204,6 +2494,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 
 [[rules]]
 name = "m365-cis-5.2.2.6-user-risk-policy"
@@ -2240,6 +2535,11 @@ object = "tenant"
   framework = "GDPR"
   control = "33"
   section = "Notification of a personal data breach (detection)"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.16"
+  section = "Monitoring activities"
 
 
 [[rules]]
@@ -2278,6 +2578,11 @@ object = "tenant"
   control = "33"
   section = "Notification of a personal data breach (detection)"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.16"
+  section = "Monitoring activities"
+
 
 [[rules]]
 name = "m365-cis-5.2.2.8-block-medium-high-sign-in-risk"
@@ -2314,6 +2619,11 @@ object = "tenant"
   framework = "GDPR"
   control = "33"
   section = "Notification of a personal data breach (detection)"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.16"
+  section = "Monitoring activities"
 
 
 [[rules]]
@@ -2352,6 +2662,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.1"
+  section = "User endpoint devices"
+
 
 [[rules]]
 name = "m365-cis-5.2.2.10-managed-device-for-security-info"
@@ -2388,6 +2703,11 @@ object = "tenant"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.1"
+  section = "User endpoint devices"
 
 
 [[rules]]
@@ -2426,6 +2746,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.1"
+  section = "User endpoint devices"
+
 
 [[rules]]
 name = "m365-cis-5.2.2.12-block-device-code-flow"
@@ -2462,6 +2787,11 @@ object = "tenant"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.1"
+  section = "User endpoint devices"
 
 
 [[rules]]
@@ -2500,6 +2830,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 
 [[rules]]
 name = "m365-cis-5.2.2.15-block-untrusted-locations"
@@ -2536,6 +2871,11 @@ object = "tenant"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
 
 
 [[rules]]
@@ -2574,6 +2914,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
+
 
 [[rules]]
 name = "m365-cis-5.2.2.17-block-authentication-transfer"
@@ -2611,6 +2956,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 
 [[rules]]
 name = "m365-cis-5.2.2.14-trusted-named-location"
@@ -2647,6 +2997,11 @@ object = "tenant"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 
 [[rules]]
@@ -2691,6 +3046,11 @@ object = "authentication_methods_policy"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 
 [[rules]]
 name = "m365-cis-5.2.3.2-custom-banned-passwords"
@@ -2729,6 +3089,11 @@ object = "tenant"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
 
 
 [[rules]]
@@ -2770,6 +3135,11 @@ apply_to = "hybrid=true"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
+
 
 [[rules]]
 name = "m365-cis-5.2.3.4-members-mfa-capable"
@@ -2807,6 +3177,11 @@ apply_to = "userType=member"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
 
 
 [[rules]]
@@ -2847,6 +3222,11 @@ object = "authentication_methods_policy"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 
 [[rules]]
 name = "m365-cis-5.2.3.6-system-preferred-mfa"
@@ -2886,6 +3266,11 @@ object = "authentication_methods_policy"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 
 [[rules]]
 name = "m365-cis-5.2.3.7-email-otp-disabled"
@@ -2922,6 +3307,11 @@ object = "authentication_methods_policy"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
 
 
 [[rules]]
@@ -2960,6 +3350,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 
 [[rules]]
 name = "m365-cis-5.2.3.9-lockout-duration"
@@ -2996,6 +3391,11 @@ object = "tenant"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
 
 
 [[rules]]
@@ -3034,6 +3434,11 @@ object = "authentication_methods_policy"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 
 [[rules]]
 name = "m365-cis-5.3.1-privileged-roles-just-in-time"
@@ -3070,6 +3475,11 @@ object = "tenant"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 
 
 [[rules]]
@@ -3108,6 +3518,11 @@ object = "tenant"
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
 
 [[rules]]
 name = "m365-cis-5.3.3-privileged-role-access-reviews"
@@ -3144,6 +3559,11 @@ object = "tenant"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 
 
 [[rules]]
@@ -3182,6 +3602,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
 
 [[rules]]
 name = "m365-cis-5.3.5-privileged-role-admin-activation-approval"
@@ -3219,6 +3644,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
 
 [[rules]]
 name = "m365-cis-6.1.1-organization-mailbox-auditing"
@@ -3255,6 +3685,11 @@ object = "exchange_organization_config"
   framework = "GDPR"
   control = "33"
   section = "Notification of a personal data breach (detection)"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
 
 
 [[rules]]
@@ -3298,6 +3733,11 @@ apply_to = "RecipientTypeDetails=UserMailbox"
   control = "33"
   section = "Notification of a personal data breach (detection)"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
+
 
 [[rules]]
 name = "m365-cis-6.1.3-mailbox-audit-bypass-disabled"
@@ -3334,6 +3774,11 @@ object = "exchange_audit_bypass"
   framework = "GDPR"
   control = "33"
   section = "Notification of a personal data breach (detection)"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
 
 
 [[rules]]
@@ -3374,6 +3819,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "m365-cis-6.2.2-no-domain-whitelisting-transport-rules"
@@ -3411,6 +3861,11 @@ object = "exchange_transport_rules"
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
 
 [[rules]]
 name = "m365-cis-6.2.3-external-email-tagging"
@@ -3447,6 +3902,11 @@ object = "exchange_external_in_outlook"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 
 [[rules]]
@@ -3489,6 +3949,11 @@ apply_to = "IsDefault=true"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
+
 
 [[rules]]
 name = "m365-cis-6.3.2-owa-personal-accounts-disabled"
@@ -3529,6 +3994,11 @@ apply_to = "IsDefault=true"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
+
 
 [[rules]]
 name = "m365-cis-6.5.1-modern-authentication"
@@ -3566,6 +4036,11 @@ object = "exchange_organization_config"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 
 [[rules]]
 name = "m365-cis-6.5.2-mailtips-enabled"
@@ -3601,6 +4076,11 @@ object = "exchange_organization_config"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
 
 
 [[rules]]
@@ -3640,6 +4120,11 @@ apply_to = "IsDefault=true"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "m365-cis-6.5.4-smtp-auth-disabled"
@@ -3676,6 +4161,11 @@ object = "exchange_transport_config"
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 
 [[rules]]
@@ -3714,6 +4204,11 @@ object = "exchange_organization_config"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "m365-cis-7.2.1-modern-authentication-required"
@@ -3750,6 +4245,11 @@ object = "sharepoint_settings"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
 
 
 [[rules]]
@@ -3788,6 +4288,11 @@ object = "sharepoint_settings"
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
+
 
 [[rules]]
 name = "m365-cis-7.2.5-guests-cannot-reshare"
@@ -3824,6 +4329,11 @@ object = "sharepoint_settings"
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
 
 
 [[rules]]
@@ -3863,6 +4373,11 @@ object = "sharepoint_settings"
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
 
 
 [[rules]]
@@ -3907,6 +4422,11 @@ apply_to = "Identity=Global"
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
+
 
 [[rules]]
 name = "m365-cis-8.1.2-email-into-channel-disabled"
@@ -3945,6 +4465,11 @@ apply_to = "Identity=Global"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
+
 
 [[rules]]
 name = "m365-cis-8.2.1-external-domains-restricted"
@@ -3981,6 +4506,11 @@ object = "tenant"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 
 
 [[rules]]
@@ -4019,6 +4549,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
+
 
 [[rules]]
 name = "m365-cis-8.2.3-unmanaged-inbound-disabled"
@@ -4055,6 +4590,11 @@ object = "tenant"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
 
 
 [[rules]]
@@ -4094,6 +4634,11 @@ apply_to = "Identity=Global"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
+
 
 [[rules]]
 name = "m365-cis-8.5.1-anonymous-join-disabled"
@@ -4131,6 +4676,11 @@ apply_to = "Identity=Global"
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
 
 
 [[rules]]
@@ -4170,6 +4720,11 @@ apply_to = "Identity=Global"
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
+
 
 [[rules]]
 name = "m365-cis-8.5.3-lobby-bypass-restricted"
@@ -4207,6 +4762,11 @@ apply_to = "Identity=Global"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
 
 
 [[rules]]
@@ -4246,6 +4806,11 @@ apply_to = "Identity=Global"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
+
 
 [[rules]]
 name = "m365-cis-8.5.5-meeting-chat-no-anonymous"
@@ -4283,6 +4848,11 @@ apply_to = "Identity=Global"
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
 
 
 [[rules]]
@@ -4322,6 +4892,11 @@ apply_to = "Identity=Global"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
+
 
 [[rules]]
 name = "m365-cis-8.5.7-external-control-disabled"
@@ -4359,6 +4934,11 @@ apply_to = "Identity=Global"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 
 [[rules]]
@@ -4398,6 +4978,11 @@ apply_to = "Identity=Global"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "m365-cis-8.5.9-cloud-recording-off"
@@ -4436,6 +5021,11 @@ apply_to = "Identity=Global"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "m365-cis-8.6.1-user-reporting-enabled"
@@ -4472,3 +5062,8 @@ object = "tenant"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"

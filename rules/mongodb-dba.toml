@@ -142,6 +142,11 @@ section = "Backup and recovery infrastructure"
 framework = "GDPR"
 control = "32.1.c"
 section = "Ability to restore availability and access to personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.14"
+section = "Redundancy of information processing facilities"
 [[rules]]
 name = "mongodb-dba-repl-no-primary"
 description = "Replica set has no PRIMARY — write operations will fail"
@@ -171,6 +176,11 @@ section = "Backup and recovery infrastructure"
 framework = "GDPR"
 control = "32.1.c"
 section = "Ability to restore availability and access to personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.14"
+section = "Redundancy of information processing facilities"
 [[rules]]
 name = "mongodb-dba-repl-unhealthy-members"
 description = "Some replica set members are unhealthy — risk of reduced availability"
@@ -200,6 +210,11 @@ section = "Backup and recovery infrastructure"
 framework = "GDPR"
 control = "32.1.c"
 section = "Ability to restore availability and access to personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.14"
+section = "Redundancy of information processing facilities"
 [[rules]]
 name = "mongodb-dba-repl-single-member"
 description = "Replica set has only 1 member — no redundancy, defeats purpose of replication"
@@ -229,6 +244,11 @@ section = "Backup and recovery infrastructure"
 framework = "GDPR"
 control = "32.1.c"
 section = "Ability to restore availability and access to personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.14"
+section = "Redundancy of information processing facilities"
 [[rules]]
 name = "mongodb-dba-repl-min-three-members"
 description = "Replica set has fewer than 3 members — best practice is 3+ for quorum"
@@ -258,6 +278,11 @@ section = "Backup and recovery infrastructure"
 framework = "GDPR"
 control = "32.1.c"
 section = "Ability to restore availability and access to personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.14"
+section = "Redundancy of information processing facilities"
 [[rules]]
 name = "mongodb-dba-repl-odd-member-count"
 description = "Even number of replica set members — odd count recommended for clean elections"
@@ -291,6 +316,11 @@ section = "Backup and recovery infrastructure"
 framework = "GDPR"
 control = "32.1.c"
 section = "Ability to restore availability and access to personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.14"
+section = "Redundancy of information processing facilities"
 [[rules]]
 name = "mongodb-dba-shard-enabled"
 description = "Sharding is enabled on this cluster"
