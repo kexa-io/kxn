@@ -1,0 +1,329 @@
+[metadata]
+version = "1.0.0"
+provider = "aws"
+description = "AWS API Gateway security best practices: logging, WAF, TLS and authorization for REST, HTTP and WebSocket APIs (AWS Foundational Security Best Practices, Prowler-style checks)"
+tags = ["aws", "apigateway", "api", "security"]
+
+# Objects: aws_apigateway_rest_api, aws_apigateway_stage,
+# aws_apigateway_domain_name (API Gateway REST API) and aws_apigatewayv2_api,
+# aws_apigatewayv2_stage (API Gateway v2). Stage settings left out of an
+# answer take the documented defaults (logging OFF, cache not encrypted).
+
+# Remediation: aws apigateway update-stage --rest-api-id <id> --stage-name <s> --patch-operations op=replace,path=/*/*/logging/loglevel,value=ERROR
+[[rules]]
+name = "aws-apigateway-stage-execution-logging"
+description = "API Gateway REST API stages have execution logging enabled (INFO or ERROR)"
+level = 1
+object = "aws_apigateway_stage"
+tags = ["apigateway", "logging"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "APIGateway.1"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+  [[rules.conditions]]
+  property = "execution_logging_enabled"
+  condition = "EQUAL"
+  value = true
+
+# Remediation: aws apigateway update-stage --rest-api-id <id> --stage-name <s> --patch-operations op=replace,path=/accessLogSettings/destinationArn,value=<log-group-arn>
+[[rules]]
+name = "aws-apigateway-stage-access-logging"
+description = "API Gateway REST API stages have access logging to CloudWatch Logs or Firehose"
+level = 1
+object = "aws_apigateway_stage"
+tags = ["apigateway", "logging"]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+  [[rules.conditions]]
+  property = "access_logging_enabled"
+  condition = "EQUAL"
+  value = true
+
+# Remediation: aws apigateway update-stage --rest-api-id <id> --stage-name <s> --patch-operations op=replace,path=/tracingEnabled,value=true
+[[rules]]
+name = "aws-apigateway-stage-xray"
+description = "API Gateway REST API stages have AWS X-Ray tracing enabled"
+level = 0
+object = "aws_apigateway_stage"
+tags = ["apigateway", "monitoring"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "APIGateway.3"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+  [[rules.conditions]]
+  property = "tracing_enabled"
+  condition = "EQUAL"
+  value = true
+
+# Remediation: aws wafv2 associate-web-acl --web-acl-arn <acl-arn> --resource-arn arn:aws:apigateway:<region>::/restapis/<id>/stages/<s>
+[[rules]]
+name = "aws-apigateway-stage-waf"
+description = "API Gateway REST API stages are associated with an AWS WAF web ACL"
+level = 1
+object = "aws_apigateway_stage"
+tags = ["apigateway", "waf"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "APIGateway.4"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.conditions]]
+  property = "waf_enabled"
+  condition = "EQUAL"
+  value = true
+
+# Remediation: aws apigateway generate-client-certificate, then update-stage --patch-operations op=replace,path=/clientCertificateId,value=<id>
+[[rules]]
+name = "aws-apigateway-stage-backend-certificate"
+description = "API Gateway REST API stages present a client certificate so the backend can authenticate API Gateway"
+level = 1
+object = "aws_apigateway_stage"
+tags = ["apigateway", "tls"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "APIGateway.2"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.7"
+  section = "Protection of data in transmission"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.conditions]]
+  property = "client_certificate_id"
+  condition = "DIFFERENT"
+  value = ""
+
+# Remediation: aws apigateway update-stage --rest-api-id <id> --stage-name <s> --patch-operations op=replace,path=/*/*/caching/dataEncrypted,value=true
+[[rules]]
+name = "aws-apigateway-stage-cache-encrypted"
+description = "API Gateway REST API stages with a cache encrypt the cached data"
+level = 2
+object = "aws_apigateway_stage"
+tags = ["apigateway", "encryption"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "APIGateway.5"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "cache_cluster_enabled", condition = "EQUAL", value = false },
+    { property = "cache_data_encrypted", condition = "EQUAL", value = true },
+  ]
+
+# Remediation: aws apigateway update-method --rest-api-id <id> --resource-id <r> --http-method <m> --patch-operations op=replace,path=/authorizationType,value=AWS_IAM, then redeploy the stage
+[[rules]]
+name = "aws-apigateway-rest-api-methods-authenticated"
+description = "Methods of public API Gateway REST APIs require authorization (IAM, Cognito or a Lambda authorizer); CORS preflight excluded"
+level = 2
+object = "aws_apigateway_rest_api"
+tags = ["apigateway", "auth"]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "private", condition = "EQUAL", value = true },
+    { property = "unauthenticated_methods", condition = "COUNT", value = 0 },
+  ]
+
+# Remediation: aws apigateway update-domain-name --domain-name <d> --patch-operations op=replace,path=/securityPolicy,value=TLS_1_2
+[[rules]]
+name = "aws-apigateway-domain-tls12"
+description = "API Gateway custom domain names use the TLS 1.2 security policy"
+level = 2
+object = "aws_apigateway_domain_name"
+tags = ["apigateway", "tls"]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.7"
+  section = "Protection of data in transmission"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.conditions]]
+  property = "security_policy"
+  condition = "REGEX"
+  value = "(TLS_1_2|TLS13|TLS_1_3)"
+
+# Remediation: aws apigatewayv2 update-route --api-id <id> --route-id <r> --authorization-type JWT --authorizer-id <a> (or AWS_IAM / CUSTOM)
+[[rules]]
+name = "aws-apigatewayv2-routes-authorized"
+description = "API Gateway HTTP and WebSocket API routes specify an authorization type (CORS preflight excluded)"
+level = 2
+object = "aws_apigatewayv2_api"
+tags = ["apigateway", "auth"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "APIGateway.8"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.conditions]]
+  property = "unauthenticated_routes"
+  condition = "COUNT"
+  value = 0
+
+# Remediation: aws apigatewayv2 update-stage --api-id <id> --stage-name <s> --access-log-settings DestinationArn=<log-group-arn>,Format='$context.requestId'
+[[rules]]
+name = "aws-apigatewayv2-stage-access-logging"
+description = "API Gateway HTTP and WebSocket API stages have access logging enabled"
+level = 1
+object = "aws_apigatewayv2_stage"
+tags = ["apigateway", "logging"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "APIGateway.9"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+  [[rules.conditions]]
+  property = "access_logging_enabled"
+  condition = "EQUAL"
+  value = true

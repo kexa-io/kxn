@@ -1,0 +1,774 @@
+[metadata]
+version = "1.0.0"
+provider = "aws"
+description = "AWS EC2, EBS, AMI and Auto Scaling security best practices (AWS Foundational Security Best Practices, Prowler-style checks)"
+tags = ["aws", "ec2", "security"]
+
+# EC2 compute and storage checks beyond the CIS pack (rules/aws-cis.toml already
+# holds IMDSv2 on instances (2.8), public IPs on instances, EBS default
+# encryption (2.2.1) and encrypted volumes).
+#
+# Objects: instance, aws_ec2_stopped_instance, ebs_volume, aws_ec2_snapshot,
+# aws_ec2_image, aws_ec2_launch_template, aws_ec2_elastic_ip,
+# aws_autoscaling_group, aws_autoscaling_launch_configuration (native EC2 and
+# Auto Scaling Query APIs). "AWS-FSBP" names the AWS Security Hub control of
+# the AWS Foundational Security Best Practices standard.
+
+# Remediation: attach a role with only the permissions the workload needs: aws ec2 associate-iam-instance-profile --instance-id <id> --iam-instance-profile Name=<profile>
+[[rules]]
+name = "aws-ec2-instance-profile-attached"
+description = "EC2 instances use an IAM instance profile rather than long-lived credentials stored on the instance"
+level = 1
+object = "instance"
+tags = ["ec2", "iam"]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.conditions]]
+  property = "has_instance_profile"
+  condition = "EQUAL"
+  value = true
+
+# Remediation: aws ec2 monitor-instances --instance-ids <id>
+[[rules]]
+name = "aws-ec2-instance-detailed-monitoring"
+description = "EC2 instances have detailed (1-minute) CloudWatch monitoring enabled"
+level = 0
+object = "instance"
+tags = ["ec2", "monitoring"]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+  [[rules.conditions]]
+  property = "detailed_monitoring"
+  condition = "EQUAL"
+  value = true
+
+# Remediation: aws ec2 modify-instance-attribute --instance-id <id> --disable-api-termination
+[[rules]]
+name = "aws-ec2-instance-termination-protection"
+description = "EC2 instances have termination protection (DisableApiTermination) enabled"
+level = 1
+object = "instance"
+tags = ["ec2", "resilience"]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.conditions]]
+  property = "termination_protection"
+  condition = "EQUAL"
+  value = true
+
+# Remediation: move the secret to Secrets Manager or Parameter Store, read it at boot with the instance role, then replace the user data (instance stopped): aws ec2 modify-instance-attribute --instance-id <id> --user-data file://clean.txt; rotate the leaked credential
+[[rules]]
+name = "aws-ec2-instance-no-secrets-in-user-data"
+description = "EC2 instance user data contains no hard-coded credentials (access keys, private keys, password assignments)"
+level = 3
+object = "instance"
+tags = ["ec2", "secrets"]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.conditions]]
+  property = "user_data_has_secrets"
+  condition = "EQUAL"
+  value = false
+
+# Remediation: rebuild the workload from an HVM AMI on a current instance type
+[[rules]]
+name = "aws-ec2-instance-hvm-virtualization"
+description = "EC2 instances use HVM virtualization, not paravirtual (PV)"
+level = 1
+object = "instance"
+tags = ["ec2", "hardening"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "EC2.24"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.e"
+  section = "Security in acquisition, development and maintenance"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.1"
+  section = "Detection of configuration changes and vulnerabilities"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.conditions]]
+  property = "virtualization_type"
+  condition = "EQUAL"
+  value = "hvm"
+
+# Remediation: detach the extra interfaces that are not required: aws ec2 detach-network-interface --attachment-id <id>
+[[rules]]
+name = "aws-ec2-instance-single-network-interface"
+description = "EC2 instances have a single elastic network interface, so traffic cannot bypass the subnet's controls through a second one"
+level = 0
+object = "instance"
+tags = ["ec2", "network"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "EC2.17"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.conditions]]
+  property = "network_interface_count"
+  condition = "INF_OR_EQUAL"
+  value = 1
+
+# Remediation: aws ec2 modify-instance-metadata-options --instance-id <id> --http-put-response-hop-limit 1 (use 2 only for container hosts that need it)
+[[rules]]
+name = "aws-ec2-instance-imds-hop-limit"
+description = "EC2 instances with IMDSv2 keep the metadata response hop limit at 1, so containers on the host cannot reach the instance credentials"
+level = 1
+object = "instance"
+tags = ["ec2", "imds"]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "imdsv2_required", condition = "EQUAL", value = false },
+    { property = "metadata_options.0.http_put_response_hop_limit", condition = "INF_OR_EQUAL", value = 1 },
+  ]
+
+# Remediation: terminate the instance if it is no longer needed (snapshot its volumes first): aws ec2 terminate-instances --instance-ids <id>
+[[rules]]
+name = "aws-ec2-stopped-instance-removed"
+description = "EC2 instances are not left stopped for more than 30 days"
+level = 1
+object = "aws_ec2_stopped_instance"
+tags = ["ec2", "hygiene"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "EC2.4"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.e"
+  section = "Security in acquisition, development and maintenance"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.1"
+  section = "Detection of configuration changes and vulnerabilities"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.conditions]]
+  property = "stopped_days"
+  condition = "INF_OR_EQUAL"
+  value = 30
+
+# Remediation: snapshot the volume if its data is needed, then delete it: aws ec2 delete-volume --volume-id <id>
+[[rules]]
+name = "aws-ec2-ebs-volume-attached"
+description = "EBS volumes are attached to an instance; an unattached volume is unmanaged data"
+level = 0
+object = "ebs_volume"
+tags = ["ebs", "hygiene"]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.e"
+  section = "Security in acquisition, development and maintenance"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.1"
+  section = "Detection of configuration changes and vulnerabilities"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.conditions]]
+  property = "attached"
+  condition = "EQUAL"
+  value = true
+
+# Remediation: protect the volume with an AWS Backup plan or Data Lifecycle Manager policy, or: aws ec2 create-snapshot --volume-id <id>
+[[rules]]
+name = "aws-ec2-ebs-volume-has-snapshot"
+description = "EBS volumes have at least one snapshot (backup)"
+level = 1
+object = "ebs_volume"
+tags = ["ebs", "backup"]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.conditions]]
+  property = "has_snapshot"
+  condition = "EQUAL"
+  value = true
+
+# Remediation: aws ec2 modify-snapshot-attribute --snapshot-id <id> --attribute createVolumePermission --operation-type remove --group-names all; enable block public access: aws ec2 enable-snapshot-block-public-access --state block-all-sharing
+[[rules]]
+name = "aws-ec2-ebs-snapshot-not-public"
+description = "EBS snapshots are not shared publicly (createVolumePermission group all)"
+level = 3
+object = "aws_ec2_snapshot"
+tags = ["ebs", "public"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "EC2.1"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.conditions]]
+  property = "public"
+  condition = "EQUAL"
+  value = false
+
+# Remediation: copy the snapshot with encryption and delete the plaintext one: aws ec2 copy-snapshot --source-snapshot-id <id> --source-region <region> --encrypted --kms-key-id <key>
+[[rules]]
+name = "aws-ec2-ebs-snapshot-encrypted"
+description = "EBS snapshots are encrypted"
+level = 2
+object = "aws_ec2_snapshot"
+tags = ["ebs", "encryption"]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.conditions]]
+  property = "encrypted"
+  condition = "EQUAL"
+  value = true
+
+# Remediation: review the accounts and remove those that should not restore it: aws ec2 modify-snapshot-attribute --snapshot-id <id> --attribute createVolumePermission --operation-type remove --user-ids <account>
+[[rules]]
+name = "aws-ec2-ebs-snapshot-not-shared-externally"
+description = "EBS snapshots are not shared with other AWS accounts"
+level = 0
+object = "aws_ec2_snapshot"
+tags = ["ebs", "sharing"]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.conditions]]
+  property = "shared_with_accounts"
+  condition = "COUNT"
+  value = 0
+
+# Remediation: aws ec2 modify-image-attribute --image-id <id> --launch-permission "Remove=[{Group=all}]"; enable block public access for AMIs: aws ec2 enable-image-block-public-access --image-block-public-access-state block-new-sharing
+[[rules]]
+name = "aws-ec2-ami-not-public"
+description = "AMIs owned by the account are not public"
+level = 3
+object = "aws_ec2_image"
+tags = ["ec2", "public"]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.conditions]]
+  property = "public"
+  condition = "EQUAL"
+  value = false
+
+# Remediation: aws ec2 copy-image --source-image-id <id> --source-region <region> --name <name> --encrypted --kms-key-id <key>, then deregister the unencrypted AMI
+[[rules]]
+name = "aws-ec2-ami-encrypted"
+description = "AMIs owned by the account are backed by encrypted EBS snapshots"
+level = 1
+object = "aws_ec2_image"
+tags = ["ec2", "encryption"]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.conditions]]
+  property = "unencrypted_ebs_snapshot_count"
+  condition = "EQUAL"
+  value = 0
+
+# Remediation: aws ec2 create-launch-template-version --launch-template-id <id> --source-version <v> --launch-template-data '{"MetadataOptions":{"HttpTokens":"required"}}', then make it the default version
+[[rules]]
+name = "aws-ec2-launch-template-imdsv2"
+description = "EC2 launch templates (default version) require IMDSv2 (HttpTokens required)"
+level = 2
+object = "aws_ec2_launch_template"
+tags = ["ec2", "imds"]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.conditions]]
+  property = "imdsv2_required"
+  condition = "EQUAL"
+  value = true
+
+# Remediation: create a launch template version whose network interfaces set AssociatePublicIpAddress=false and make it the default
+[[rules]]
+name = "aws-ec2-launch-template-no-public-ip"
+description = "EC2 launch templates do not assign public IP addresses to network interfaces"
+level = 2
+object = "aws_ec2_launch_template"
+tags = ["ec2", "public"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "EC2.25"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.conditions]]
+  property = "associate_public_ip_address"
+  condition = "EQUAL"
+  value = false
+
+# Remediation: create a launch template version without the secret (read it from Secrets Manager at boot), make it the default, delete the old versions and rotate the credential
+[[rules]]
+name = "aws-ec2-launch-template-no-secrets-in-user-data"
+description = "EC2 launch template user data contains no hard-coded credentials"
+level = 3
+object = "aws_ec2_launch_template"
+tags = ["ec2", "secrets"]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.conditions]]
+  property = "user_data_has_secrets"
+  condition = "EQUAL"
+  value = false
+
+# Remediation: aws ec2 release-address --allocation-id <id>
+[[rules]]
+name = "aws-ec2-elastic-ip-in-use"
+description = "Elastic IP addresses are associated with a resource; unused ones are released"
+level = 0
+object = "aws_ec2_elastic_ip"
+tags = ["ec2", "hygiene"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "EC2.12"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.e"
+  section = "Security in acquisition, development and maintenance"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.1"
+  section = "Detection of configuration changes and vulnerabilities"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.conditions]]
+  property = "associated"
+  condition = "EQUAL"
+  value = true
+
+# Remediation: aws autoscaling update-auto-scaling-group --auto-scaling-group-name <name> --vpc-zone-identifier "<subnet-az1>,<subnet-az2>"
+[[rules]]
+name = "aws-autoscaling-group-multi-az"
+description = "Auto Scaling groups span at least two Availability Zones"
+level = 1
+object = "aws_autoscaling_group"
+tags = ["autoscaling", "resilience"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "AutoScaling.2"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.conditions]]
+  property = "az_count"
+  condition = "SUP_OR_EQUAL"
+  value = 2
+
+# Remediation: aws autoscaling update-auto-scaling-group --auto-scaling-group-name <name> --health-check-type ELB --health-check-grace-period 300
+[[rules]]
+name = "aws-autoscaling-group-elb-health-check"
+description = "Auto Scaling groups attached to a load balancer use ELB health checks"
+level = 1
+object = "aws_autoscaling_group"
+tags = ["autoscaling", "resilience"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "AutoScaling.1"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "load_balancer_count", condition = "EQUAL", value = 0 },
+    { property = "health_check_type", condition = "EQUAL", value = "ELB" },
+  ]
+
+# Remediation: create a launch template from the configuration and switch the group: aws autoscaling update-auto-scaling-group --auto-scaling-group-name <name> --launch-template LaunchTemplateId=<id>,Version='$Default'
+[[rules]]
+name = "aws-autoscaling-group-launch-template"
+description = "Auto Scaling groups use a launch template rather than a launch configuration"
+level = 1
+object = "aws_autoscaling_group"
+tags = ["autoscaling", "hardening"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "AutoScaling.9"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.e"
+  section = "Security in acquisition, development and maintenance"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.1"
+  section = "Detection of configuration changes and vulnerabilities"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.conditions]]
+  property = "uses_launch_template"
+  condition = "EQUAL"
+  value = true
+
+# Remediation: launch configurations cannot be edited: create a launch template with MetadataOptions HttpTokens=required and move the group to it
+[[rules]]
+name = "aws-autoscaling-launch-config-imdsv2"
+description = "Auto Scaling launch configurations require IMDSv2 (HttpTokens required)"
+level = 2
+object = "aws_autoscaling_launch_configuration"
+tags = ["autoscaling", "imds"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "AutoScaling.3"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.conditions]]
+  property = "imdsv2_required"
+  condition = "EQUAL"
+  value = true
+
+# Remediation: create a launch template without a public IP association and move the group to it
+[[rules]]
+name = "aws-autoscaling-launch-config-no-public-ip"
+description = "Auto Scaling launch configurations do not assign public IP addresses"
+level = 2
+object = "aws_autoscaling_launch_configuration"
+tags = ["autoscaling", "public"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "AutoScaling.5"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.conditions]]
+  property = "associate_public_ip_address"
+  condition = "EQUAL"
+  value = false
+
+# Remediation: move the group to a launch template whose user data reads the secret from Secrets Manager, delete the launch configuration and rotate the credential
+[[rules]]
+name = "aws-autoscaling-launch-config-no-secrets-in-user-data"
+description = "Auto Scaling launch configuration user data contains no hard-coded credentials"
+level = 3
+object = "aws_autoscaling_launch_configuration"
+tags = ["autoscaling", "secrets"]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.conditions]]
+  property = "user_data_has_secrets"
+  condition = "EQUAL"
+  value = false

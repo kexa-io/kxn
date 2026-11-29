@@ -1,0 +1,249 @@
+[metadata]
+version = "1.0.0"
+provider = "aws"
+description = "AWS Lambda security best practices: runtimes, function URLs, secrets, network and observability (AWS Foundational Security Best Practices, Prowler-style checks)"
+tags = ["aws", "lambda", "serverless", "security"]
+
+# Object: lambda_function (ListFunctions, GetPolicy, GetFunctionUrlConfig of the
+# unqualified function; URLs of aliases are not read).
+# rules/aws-cis.toml already checks that the resource policy is not public.
+# The deprecated runtime list follows
+# https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-deprecated
+# as of November 2026; update it when AWS deprecates the next runtimes.
+# Secret detection is a heuristic: credential-shaped values, or variables named
+# like a credential holding a literal of 8 characters or more (references to
+# Secrets Manager, Parameter Store or paths are not reported).
+
+# Remediation: aws lambda update-function-configuration --function-name <name> --runtime <supported runtime>, after testing the code on it
+[[rules]]
+name = "aws-lambda-supported-runtime"
+description = "Lambda functions do not use a deprecated runtime (no more security patches)"
+level = 2
+object = "lambda_function"
+tags = ["lambda", "patching"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "Lambda.2"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.e"
+  section = "Security in acquisition, development and maintenance"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.1"
+  section = "Detection of configuration changes and vulnerabilities"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.conditions]]
+  property = "runtime"
+  condition = "NOT_IN"
+  value = ["nodejs", "nodejs4.3", "nodejs4.3-edge", "nodejs6.10", "nodejs8.10", "nodejs10.x", "nodejs12.x", "nodejs14.x", "nodejs16.x", "nodejs18.x", "nodejs20.x", "python2.7", "python3.6", "python3.7", "python3.8", "python3.9", "ruby2.5", "ruby2.7", "ruby3.2", "java8", "go1.x", "provided", "dotnetcore1.0", "dotnetcore2.0", "dotnetcore2.1", "dotnetcore3.1", "dotnet5.0", "dotnet6", "dotnet7"]
+
+# Remediation: aws lambda update-function-url-config --function-name <name> --auth-type AWS_IAM (or delete-function-url-config)
+[[rules]]
+name = "aws-lambda-url-requires-auth"
+description = "Lambda function URLs require IAM authentication (AuthType AWS_IAM, not NONE)"
+level = 3
+object = "lambda_function"
+tags = ["lambda", "public"]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.conditions]]
+  property = "has_public_url"
+  condition = "EQUAL"
+  value = false
+
+# Remediation: aws lambda update-function-url-config --function-name <name> --cors 'AllowOrigins=["https://app.example.com"]'
+[[rules]]
+name = "aws-lambda-url-cors-restricted"
+description = "Lambda function URLs do not allow cross-origin requests from any origin (*)"
+level = 1
+object = "lambda_function"
+tags = ["lambda", "cors"]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.conditions]]
+  property = "url_cors_allows_any_origin"
+  condition = "EQUAL"
+  value = false
+
+# Remediation: store the value in Secrets Manager or Parameter Store and read it at runtime (or with the Parameters and Secrets Lambda extension), remove the variable and rotate the credential
+[[rules]]
+name = "aws-lambda-no-secrets-in-environment"
+description = "Lambda environment variables contain no hard-coded credentials"
+level = 3
+object = "lambda_function"
+tags = ["lambda", "secrets"]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.conditions]]
+  property = "env_secret_variables"
+  condition = "COUNT"
+  value = 0
+
+# Remediation: aws lambda update-function-configuration --function-name <name> --kms-key-arn <key-arn>
+[[rules]]
+name = "aws-lambda-environment-cmk"
+description = "Lambda environment variables are encrypted with a customer managed KMS key"
+level = 0
+object = "lambda_function"
+tags = ["lambda", "encryption"]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.conditions]]
+  property = "env_encrypted_with_cmk"
+  condition = "EQUAL"
+  value = true
+
+# Remediation: aws lambda update-function-configuration --function-name <name> --vpc-config SubnetIds=<a>,<b>,SecurityGroupIds=<sg>
+[[rules]]
+name = "aws-lambda-in-vpc"
+description = "Lambda functions run in a VPC, so their network access is governed by security groups"
+level = 0
+object = "lambda_function"
+tags = ["lambda", "network"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "Lambda.3"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.conditions]]
+  property = "in_vpc"
+  condition = "EQUAL"
+  value = true
+
+# Remediation: aws lambda update-function-configuration --function-name <name> --tracing-config Mode=Active
+[[rules]]
+name = "aws-lambda-tracing"
+description = "Lambda functions have AWS X-Ray active tracing enabled"
+level = 0
+object = "lambda_function"
+tags = ["lambda", "monitoring"]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+  [[rules.conditions]]
+  property = "tracing_active"
+  condition = "EQUAL"
+  value = true
+
+# Remediation: aws lambda update-function-configuration --function-name <name> --dead-letter-config TargetArn=<sqs-or-sns-arn>
+[[rules]]
+name = "aws-lambda-dead-letter-queue"
+description = "Lambda functions have a dead-letter queue for failed asynchronous invocations"
+level = 0
+object = "lambda_function"
+tags = ["lambda", "resilience"]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.conditions]]
+  property = "has_dead_letter_queue"
+  condition = "EQUAL"
+  value = true

@@ -1,0 +1,509 @@
+[metadata]
+version = "1.0.0"
+provider = "aws"
+description = "AWS Elastic Load Balancing security best practices: ALB, NLB, GWLB and Classic Load Balancers (AWS Foundational Security Best Practices, Prowler-style checks)"
+tags = ["aws", "elb", "security"]
+
+# Objects: aws_elbv2_load_balancer (with its listeners and attributes),
+# aws_elbv2_web_acl (WAFv2 GetWebACLForResource for each Application Load
+# Balancer), aws_elb_classic_load_balancer. Attributes left out of an answer
+# take the default the ELB API reference documents (deletion protection, access
+# logs and invalid-header dropping off, desync mitigation "defensive").
+# TLS 1.2+ policies: ELBSecurityPolicy-TLS13-1-2-*, -TLS13-1-3-*, -TLS-1-2-*
+# and -FS-1-2-* (https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html).
+
+# Remediation: aws elbv2 modify-listener --listener-arn <arn> --default-actions Type=redirect,RedirectConfig='{Protocol=HTTPS,Port=443,StatusCode=HTTP_301}'
+[[rules]]
+name = "aws-elb-alb-http-redirects-to-https"
+description = "Application Load Balancers redirect every HTTP listener to HTTPS"
+level = 2
+object = "aws_elbv2_load_balancer"
+tags = ["elb", "tls"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "ELB.1"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.7"
+  section = "Protection of data in transmission"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.conditions]]
+  property = "http_listeners_without_https_redirect"
+  condition = "EQUAL"
+  value = 0
+
+# Remediation: aws elbv2 modify-listener --listener-arn <arn> --ssl-policy ELBSecurityPolicy-TLS13-1-2-2021-06
+[[rules]]
+name = "aws-elb-v2-tls-policy-tls12"
+description = "HTTPS and TLS listeners of Application and Network Load Balancers use a security policy that allows only TLS 1.2 or later"
+level = 2
+object = "aws_elbv2_load_balancer"
+tags = ["elb", "tls"]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.7"
+  section = "Protection of data in transmission"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.conditions]]
+  property = "tls_policies"
+  condition = "ALL"
+  value = [{ property = ".", condition = "REGEX", value = "^ELBSecurityPolicy-(TLS13-1-[23]|TLS-1-2|FS-1-2)" }]
+
+# Remediation: aws elbv2 modify-load-balancer-attributes --load-balancer-arn <arn> --attributes Key=access_logs.s3.enabled,Value=true Key=access_logs.s3.bucket,Value=<bucket>
+[[rules]]
+name = "aws-elb-v2-access-logs"
+description = "Application and Network Load Balancers have access logging enabled"
+level = 1
+object = "aws_elbv2_load_balancer"
+tags = ["elb", "logging"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "ELB.5"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "type", condition = "EQUAL", value = "gateway" },
+    { property = "access_logs_enabled", condition = "EQUAL", value = true },
+  ]
+
+# Remediation: aws elbv2 modify-load-balancer-attributes --load-balancer-arn <arn> --attributes Key=deletion_protection.enabled,Value=true
+[[rules]]
+name = "aws-elb-v2-deletion-protection"
+description = "Application, Network and Gateway Load Balancers have deletion protection enabled"
+level = 1
+object = "aws_elbv2_load_balancer"
+tags = ["elb", "resilience"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "ELB.6"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.conditions]]
+  property = "deletion_protection"
+  condition = "EQUAL"
+  value = true
+
+# Remediation: aws elbv2 modify-load-balancer-attributes --load-balancer-arn <arn> --attributes Key=routing.http.drop_invalid_header_fields.enabled,Value=true
+[[rules]]
+name = "aws-elb-alb-drop-invalid-headers"
+description = "Application Load Balancers drop HTTP headers with invalid names"
+level = 2
+object = "aws_elbv2_load_balancer"
+tags = ["elb", "hardening"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "ELB.4"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.e"
+  section = "Security in acquisition, development and maintenance"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.1"
+  section = "Detection of configuration changes and vulnerabilities"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "type", condition = "DIFFERENT", value = "application" },
+    { property = "drop_invalid_header_fields", condition = "EQUAL", value = true },
+  ]
+
+# Remediation: aws elbv2 modify-load-balancer-attributes --load-balancer-arn <arn> --attributes Key=routing.http.desync_mitigation_mode,Value=defensive
+[[rules]]
+name = "aws-elb-alb-desync-mitigation"
+description = "Application Load Balancers use the defensive or strictest HTTP desync mitigation mode"
+level = 1
+object = "aws_elbv2_load_balancer"
+tags = ["elb", "hardening"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "ELB.12"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.e"
+  section = "Security in acquisition, development and maintenance"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.1"
+  section = "Detection of configuration changes and vulnerabilities"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "type", condition = "DIFFERENT", value = "application" },
+    { property = "desync_mitigation_mode", condition = "IN", value = ["defensive", "strictest"] },
+  ]
+
+# Remediation: aws elbv2 set-subnets --load-balancer-arn <arn> --subnets <subnet-az1> <subnet-az2>
+[[rules]]
+name = "aws-elb-v2-multi-az"
+description = "Application, Network and Gateway Load Balancers span at least two Availability Zones"
+level = 1
+object = "aws_elbv2_load_balancer"
+tags = ["elb", "resilience"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "ELB.13"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.conditions]]
+  property = "az_count"
+  condition = "SUP_OR_EQUAL"
+  value = 2
+
+# Remediation: aws wafv2 associate-web-acl --web-acl-arn <acl-arn> --resource-arn <alb-arn>
+[[rules]]
+name = "aws-elb-alb-waf"
+description = "Application Load Balancers are protected by an AWS WAF web ACL"
+level = 1
+object = "aws_elbv2_web_acl"
+tags = ["elb", "waf"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "ELB.16"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.conditions]]
+  property = "protected"
+  condition = "EQUAL"
+  value = true
+
+# Remediation: aws elb create-load-balancer-listeners --load-balancer-name <name> --listeners Protocol=HTTPS,LoadBalancerPort=443,InstanceProtocol=HTTP,InstancePort=80,SSLCertificateId=<acm-arn>; delete the HTTP/TCP listeners, or migrate to an Application Load Balancer
+[[rules]]
+name = "aws-elb-classic-https-listeners"
+description = "Classic Load Balancers terminate every listener with HTTPS or SSL/TLS"
+level = 2
+object = "aws_elb_classic_load_balancer"
+tags = ["elb", "tls"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "ELB.3"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.7"
+  section = "Protection of data in transmission"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.conditions]]
+  property = "insecure_listener_count"
+  condition = "EQUAL"
+  value = 0
+
+# Remediation: aws elb create-load-balancer-policy --load-balancer-name <name> --policy-name tls12 --policy-type-name SSLNegotiationPolicyType --policy-attributes AttributeName=Reference-Security-Policy,AttributeValue=ELBSecurityPolicy-TLS-1-2-2017-01; aws elb set-load-balancer-policies-of-listener --load-balancer-name <name> --load-balancer-port 443 --policy-names tls12
+[[rules]]
+name = "aws-elb-classic-strong-tls-policy"
+description = "HTTPS/SSL listeners of Classic Load Balancers use the predefined ELBSecurityPolicy-TLS-1-2-2017-01 policy"
+level = 2
+object = "aws_elb_classic_load_balancer"
+tags = ["elb", "tls"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "ELB.8"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.7"
+  section = "Protection of data in transmission"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.conditions]]
+  property = "ssl_listener_policies"
+  condition = "ALL"
+  value = [{ property = ".", condition = "EQUAL", value = "ELBSecurityPolicy-TLS-1-2-2017-01" }]
+
+# Remediation: aws elb modify-load-balancer-attributes --load-balancer-name <name> --load-balancer-attributes '{"AccessLog":{"Enabled":true,"S3BucketName":"<bucket>","EmitInterval":60}}'
+[[rules]]
+name = "aws-elb-classic-access-logs"
+description = "Classic Load Balancers have access logging enabled"
+level = 1
+object = "aws_elb_classic_load_balancer"
+tags = ["elb", "logging"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "ELB.5"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+  [[rules.conditions]]
+  property = "access_logs_enabled"
+  condition = "EQUAL"
+  value = true
+
+# Remediation: aws elb modify-load-balancer-attributes --load-balancer-name <name> --load-balancer-attributes '{"ConnectionDraining":{"Enabled":true,"Timeout":300}}'
+[[rules]]
+name = "aws-elb-classic-connection-draining"
+description = "Classic Load Balancers have connection draining enabled"
+level = 0
+object = "aws_elb_classic_load_balancer"
+tags = ["elb", "resilience"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "ELB.7"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.conditions]]
+  property = "connection_draining_enabled"
+  condition = "EQUAL"
+  value = true
+
+# Remediation: aws elb modify-load-balancer-attributes --load-balancer-name <name> --load-balancer-attributes '{"CrossZoneLoadBalancing":{"Enabled":true}}'
+[[rules]]
+name = "aws-elb-classic-cross-zone"
+description = "Classic Load Balancers have cross-zone load balancing enabled"
+level = 0
+object = "aws_elb_classic_load_balancer"
+tags = ["elb", "resilience"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "ELB.9"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.conditions]]
+  property = "cross_zone_enabled"
+  condition = "EQUAL"
+  value = true
+
+# Remediation: aws elb enable-availability-zones-for-load-balancer --load-balancer-name <name> --availability-zones <az2> (or attach-load-balancer-to-subnets in a VPC)
+[[rules]]
+name = "aws-elb-classic-multi-az"
+description = "Classic Load Balancers span at least two Availability Zones"
+level = 1
+object = "aws_elb_classic_load_balancer"
+tags = ["elb", "resilience"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "ELB.10"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.conditions]]
+  property = "az_count"
+  condition = "SUP_OR_EQUAL"
+  value = 2
+
+# Remediation: aws elb modify-load-balancer-attributes --load-balancer-name <name> --load-balancer-attributes '{"AdditionalAttributes":[{"Key":"elb.http.desyncmitigationmode","Value":"defensive"}]}'
+[[rules]]
+name = "aws-elb-classic-desync-mitigation"
+description = "Classic Load Balancers use the defensive or strictest HTTP desync mitigation mode"
+level = 1
+object = "aws_elb_classic_load_balancer"
+tags = ["elb", "hardening"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "ELB.14"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.e"
+  section = "Security in acquisition, development and maintenance"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.1"
+  section = "Detection of configuration changes and vulnerabilities"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.conditions]]
+  property = "desync_mitigation_mode"
+  condition = "IN"
+  value = ["defensive", "strictest"]

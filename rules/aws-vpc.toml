@@ -1,0 +1,541 @@
+[metadata]
+version = "1.0.0"
+provider = "aws"
+description = "AWS VPC network security: security groups, network ACLs, subnets, default VPC, peering and endpoints (CIS AWS Foundations 3.0 section 5, AWS Foundational Security Best Practices)"
+tags = ["aws", "vpc", "network", "security"]
+
+# Network exposure is computed by the collector (protocol -1, port ranges, NACL
+# rule order) and the rules test the resulting port lists: an "all traffic"
+# rule has no port in the AWS API and is the worst case, so it is counted as
+# opening every port.
+#
+# Objects: security_group, aws_ec2_network_acl, aws_ec2_subnet, vpc,
+# aws_vpc_peering_connection, aws_vpc_endpoint (native EC2 Query API).
+# rules/aws-cis.toml keeps CIS 5.4 (default security group inbound) and VPC
+# flow logs.
+
+# Remediation: aws ec2 revoke-security-group-ingress --group-id <id> --ip-permissions IpProtocol=tcp,FromPort=22,ToPort=22,IpRanges=[{CidrIp=0.0.0.0/0}]; reach instances through SSM Session Manager or a bastion restricted to known ranges
+[[rules]]
+name = "aws-vpc-sg-no-admin-ports-from-ipv4-internet"
+description = "CIS 5.2 - No security group allows ingress from 0.0.0.0/0 to remote server administration ports (22, 3389), including all-traffic rules"
+level = 3
+object = "security_group"
+tags = ["vpc", "network", "critical"]
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "5.2"
+  section = "Networking"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "EC2.13"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.conditions]]
+  property = "ipv4_open_admin_ports"
+  condition = "COUNT"
+  value = 0
+
+# Remediation: aws ec2 revoke-security-group-ingress --group-id <id> --ip-permissions IpProtocol=tcp,FromPort=22,ToPort=22,Ipv6Ranges=[{CidrIpv6=::/0}]
+[[rules]]
+name = "aws-vpc-sg-no-admin-ports-from-ipv6-internet"
+description = "CIS 5.3 - No security group allows ingress from ::/0 to remote server administration ports (22, 3389), including all-traffic rules"
+level = 3
+object = "security_group"
+tags = ["vpc", "network", "critical"]
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "5.3"
+  section = "Networking"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.conditions]]
+  property = "ipv6_open_admin_ports"
+  condition = "COUNT"
+  value = 0
+
+# Remediation: replace the all-traffic rule with rules for the ports the workload serves: aws ec2 revoke-security-group-ingress --group-id <id> --ip-permissions IpProtocol=-1,IpRanges=[{CidrIp=0.0.0.0/0}]
+[[rules]]
+name = "aws-vpc-sg-no-all-traffic-from-internet"
+description = "No security group allows all traffic (every protocol, or every port) from 0.0.0.0/0 or ::/0"
+level = 3
+object = "security_group"
+tags = ["vpc", "network", "critical"]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.conditions]]
+  property = "all_traffic_from_internet"
+  condition = "EQUAL"
+  value = false
+
+# Remediation: restrict the source of those rules to known CIDRs or security groups: aws ec2 revoke-security-group-ingress --group-id <id> --ip-permissions ...
+[[rules]]
+name = "aws-vpc-sg-no-high-risk-ports-from-internet"
+description = "No security group allows unrestricted Internet access to high-risk ports (20, 21, 22, 23, 25, 110, 135, 143, 445, 1433, 1434, 3000, 3306, 3389, 4333, 5000, 5432, 5500, 5601, 8080, 8088, 8888, 9200, 9300)"
+level = 3
+object = "security_group"
+tags = ["vpc", "network"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "EC2.19"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.conditions]]
+  property = "internet_open_high_risk_ports"
+  condition = "COUNT"
+  value = 0
+
+# Remediation: allow the database port only from the application's security group: aws ec2 revoke-security-group-ingress ... then authorize-security-group-ingress --source-group <app-sg>
+[[rules]]
+name = "aws-vpc-sg-no-data-ports-from-internet"
+description = "No security group exposes database or data-store ports (SQL Server, Oracle, MySQL, PostgreSQL, Redis, Cassandra, Kafka, Elasticsearch, Memcached, MongoDB) to the Internet"
+level = 3
+object = "security_group"
+tags = ["vpc", "network", "database"]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.conditions]]
+  property = "internet_open_data_ports"
+  condition = "COUNT"
+  value = 0
+
+# Remediation: restrict every Internet-facing rule other than TCP 80/443 to known source ranges
+[[rules]]
+name = "aws-vpc-sg-only-web-ports-from-internet"
+description = "Security groups allow unrestricted inbound traffic only on ports 80 and 443"
+level = 1
+object = "security_group"
+tags = ["vpc", "network"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "EC2.18"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.conditions]]
+  property = "non_web_ports_from_internet"
+  condition = "EQUAL"
+  value = false
+
+# Remediation: aws ec2 revoke-security-group-egress --group-id <default-sg> --ip-permissions IpProtocol=-1,IpRanges=[{CidrIp=0.0.0.0/0}]; use dedicated security groups
+[[rules]]
+name = "aws-vpc-default-sg-no-outbound"
+description = "CIS 5.4 - The default security group of every VPC has no outbound rule (the inbound side is aws-cis-5.4-no-open-all-traffic)"
+level = 2
+object = "security_group"
+tags = ["vpc", "network"]
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "5.4"
+  section = "Networking"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "EC2.2"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "is_default", condition = "EQUAL", value = false },
+    { property = "egress_rules_count", condition = "EQUAL", value = 0 },
+  ]
+
+# Remediation: aws ec2 delete-security-group --group-id <id>
+[[rules]]
+name = "aws-vpc-sg-in-use"
+description = "Non-default security groups are attached to at least one network interface"
+level = 0
+object = "security_group"
+tags = ["vpc", "hygiene"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "EC2.22"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.e"
+  section = "Security in acquisition, development and maintenance"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.1"
+  section = "Detection of configuration changes and vulnerabilities"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "is_default", condition = "EQUAL", value = true },
+    { property = "attached_eni_count", condition = "SUP", value = 0 },
+  ]
+
+# Remediation: split the group by role, or replace CIDR lists with managed prefix lists
+[[rules]]
+name = "aws-vpc-sg-rule-count-manageable"
+description = "Security groups keep 50 rules or fewer, so they can still be reviewed"
+level = 0
+object = "security_group"
+tags = ["vpc", "hygiene"]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.e"
+  section = "Security in acquisition, development and maintenance"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.1"
+  section = "Detection of configuration changes and vulnerabilities"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.conditions]]
+  property = "ingress_rules_count"
+  condition = "INF_OR_EQUAL"
+  value = 50
+
+  [[rules.conditions]]
+  property = "egress_rules_count"
+  condition = "INF_OR_EQUAL"
+  value = 50
+
+# Remediation: add a lower-numbered DENY entry for 0.0.0.0/0 on ports 22 and 3389, or narrow the ALLOW entry: aws ec2 create-network-acl-entry --network-acl-id <id> --ingress --rule-number 50 --protocol tcp --port-range From=22,To=22 --cidr-block 0.0.0.0/0 --rule-action deny
+[[rules]]
+name = "aws-vpc-nacl-no-admin-ports-from-ipv4-internet"
+description = "CIS 5.1 - No network ACL allows ingress from 0.0.0.0/0 to remote server administration ports (22, 3389)"
+level = 2
+object = "aws_ec2_network_acl"
+tags = ["vpc", "network"]
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "5.1"
+  section = "Networking"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "EC2.21"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.conditions]]
+  property = "ipv4_open_admin_ports"
+  condition = "COUNT"
+  value = 0
+
+# Remediation: aws ec2 create-network-acl-entry --network-acl-id <id> --ingress --rule-number 51 --protocol tcp --port-range From=22,To=22 --ipv6-cidr-block ::/0 --rule-action deny
+[[rules]]
+name = "aws-vpc-nacl-no-admin-ports-from-ipv6-internet"
+description = "No network ACL allows ingress from ::/0 to remote server administration ports (22, 3389)"
+level = 2
+object = "aws_ec2_network_acl"
+tags = ["vpc", "network"]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.conditions]]
+  property = "ipv6_open_admin_ports"
+  condition = "COUNT"
+  value = 0
+
+# Remediation: aws ec2 delete-network-acl --network-acl-id <id>
+[[rules]]
+name = "aws-vpc-nacl-in-use"
+description = "Non-default network ACLs are associated with at least one subnet"
+level = 0
+object = "aws_ec2_network_acl"
+tags = ["vpc", "hygiene"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "EC2.16"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.e"
+  section = "Security in acquisition, development and maintenance"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.1"
+  section = "Detection of configuration changes and vulnerabilities"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "is_default", condition = "EQUAL", value = true },
+    { property = "subnet_count", condition = "SUP", value = 0 },
+  ]
+
+# Remediation: aws ec2 modify-subnet-attribute --subnet-id <id> --no-map-public-ip-on-launch
+[[rules]]
+name = "aws-vpc-subnet-no-auto-public-ip"
+description = "Subnets do not assign public IPv4 addresses to instances on launch"
+level = 1
+object = "aws_ec2_subnet"
+tags = ["vpc", "public"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "EC2.15"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.conditions]]
+  property = "map_public_ip_on_launch"
+  condition = "EQUAL"
+  value = false
+
+# Remediation: move the workloads to a purpose-built VPC, then delete the default VPC: aws ec2 delete-vpc --vpc-id <id>
+[[rules]]
+name = "aws-vpc-default-vpc-unused"
+description = "The default VPC holds no network interface: workloads run in VPCs designed for them"
+level = 1
+object = "vpc"
+tags = ["vpc", "network"]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "is_default", condition = "EQUAL", value = false },
+    { property = "network_interface_count", condition = "EQUAL", value = 0 },
+  ]
+
+# Remediation: replace the route with routes to the specific subnets that must talk: aws ec2 delete-route --route-table-id <rtb> --destination-cidr-block <cidr>; aws ec2 create-route --route-table-id <rtb> --destination-cidr-block <subnet-cidr> --vpc-peering-connection-id <pcx>
+[[rules]]
+name = "aws-vpc-peering-least-access-routes"
+description = "CIS 5.5 - Routing tables for VPC peering are least access: no route sends the whole peer VPC CIDR (or 0.0.0.0/0) through the peering"
+level = 2
+object = "aws_vpc_peering_connection"
+tags = ["vpc", "network"]
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "5.5"
+  section = "Networking"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.conditions]]
+  property = "routes_to_whole_peer"
+  condition = "COUNT"
+  value = 0
+
+# Remediation: aws ec2 modify-vpc-endpoint --vpc-endpoint-id <id> --policy-document file://policy.json with principals or aws:PrincipalOrgID / aws:ResourceAccount conditions
+[[rules]]
+name = "aws-vpc-endpoint-policy-not-full-access"
+description = "VPC endpoint policies do not grant access to any principal without a condition (the default full-access policy)"
+level = 1
+object = "aws_vpc_endpoint"
+tags = ["vpc", "least-privilege"]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.conditions]]
+  property = "policy_allows_everyone"
+  condition = "EQUAL"
+  value = false

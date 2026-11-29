@@ -1,0 +1,73 @@
+[metadata]
+version = "1.0.0"
+provider = "aws"
+description = "AWS Route 53 hosted zone security: DNS query logging and DNSSEC"
+tags = ["aws", "route53", "dns", "security"]
+
+# Object: aws_route53_hosted_zone (ListHostedZones, ListQueryLoggingConfigs,
+# GetDNSSEC for public zones, on the global Route 53 endpoint).
+
+# Remediation: aws route53 create-query-logging-config --hosted-zone-id <id> --cloud-watch-logs-log-group-arn arn:aws:logs:us-east-1:<account>:log-group:/aws/route53/<zone>
+[[rules]]
+name = "aws-route53-public-zone-query-logging"
+description = "Route 53 public hosted zones log DNS queries to CloudWatch Logs"
+level = 1
+object = "aws_route53_hosted_zone"
+tags = ["route53", "dns", "logging"]
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "Route53.2"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "private_zone", condition = "EQUAL", value = true },
+    { property = "query_logging_enabled", condition = "EQUAL", value = true },
+  ]
+
+# Remediation: create a key-signing key backed by an asymmetric KMS key in us-east-1 (aws route53 create-key-signing-key), aws route53 enable-hosted-zone-dnssec --hosted-zone-id <id>, then add the DS record at the parent zone
+[[rules]]
+name = "aws-route53-public-zone-dnssec"
+description = "Route 53 public hosted zones have DNSSEC signing enabled"
+level = 1
+object = "aws_route53_hosted_zone"
+tags = ["route53", "dns"]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.7"
+  section = "Protection of data in transmission"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "private_zone", condition = "EQUAL", value = true },
+    { property = "dnssec_signing", condition = "EQUAL", value = true },
+  ]
