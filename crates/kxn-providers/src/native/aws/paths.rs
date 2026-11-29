@@ -42,11 +42,6 @@ const IAM: Service = Service {
         signing_region: "us-east-1",
     },
 };
-const STS: Service = Service {
-    env_id: "STS",
-    signing_name: "sts",
-    host: Host::Regional("sts"),
-};
 const EC2: Service = Service {
     env_id: "EC2",
     signing_name: "ec2",
@@ -353,17 +348,6 @@ impl AwsProvider {
             cloud_control: Default::default(),
             memo: Default::default(),
         }
-    }
-
-    async fn account_id(&self) -> Result<String, ProviderError> {
-        let doc = self
-            .query_call(&STS, "2011-06-15", "GetCallerIdentity", &[])
-            .await?;
-        doc.pointer("/GetCallerIdentityResult/Account")
-            .and_then(|v| v.as_str())
-            .filter(|s| !s.is_empty())
-            .map(String::from)
-            .ok_or_else(|| ProviderError::Api("GetCallerIdentity: no Account".into()))
     }
 
     async fn read_iam(&self, inv: &mut Inventory) -> Result<(), ProviderError> {

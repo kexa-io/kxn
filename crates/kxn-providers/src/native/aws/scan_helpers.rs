@@ -129,74 +129,9 @@ pub(super) fn user_data_holds_secret(base64: &str) -> bool {
         .unwrap_or(false)
 }
 
-/// Condition keys that pin a `"Principal": "*"` statement to known callers.
-const RESTRICTING_CONDITION_KEYS: &[&str] = &[
-    "aws:sourceaccount",
-    "aws:sourcearn",
-    "aws:sourceowner",
-    "aws:sourceorgid",
-    "aws:sourceorgpaths",
-    "aws:sourcevpc",
-    "aws:sourcevpce",
-    "aws:sourceip",
-    "aws:principalaccount",
-    "aws:principalarn",
-    "aws:principalorgid",
-    "aws:principalorgpaths",
-    "aws:resourceaccount",
-    "aws:resourceorgid",
-    "aws:userid",
-];
-
-fn principal_is_everyone(principal: Option<&Value>) -> bool {
-    let star = |v: &Value| match v {
-        Value::String(s) => s == "*",
-        Value::Array(items) => items.iter().any(|i| i.as_str() == Some("*")),
-        _ => false,
-    };
-    match principal {
-        Some(Value::String(s)) => s == "*",
-        Some(Value::Object(map)) => map.get("AWS").is_some_and(star),
-        _ => false,
-    }
-}
-
-fn condition_restricts_caller(condition: Option<&Value>) -> bool {
-    let Some(Value::Object(operators)) = condition else {
-        return false;
-    };
-    operators.values().any(|keys| {
-        keys.as_object().is_some_and(|keys| {
-            keys.keys().any(|k| {
-                RESTRICTING_CONDITION_KEYS
-                    .iter()
-                    .any(|r| k.eq_ignore_ascii_case(r))
-            })
-        })
-    })
-}
-
-/// Whether a resource policy (already parsed) lets anyone in: an `Allow`
-/// statement whose principal is `*` (or `{"AWS": "*"}`) with no condition
-/// pinning the caller's account, organization, network or source resource.
-pub(super) fn policy_allows_everyone(doc: &Value) -> bool {
-    let statements: Vec<&Value> = match doc.get("Statement") {
-        Some(Value::Array(items)) => items.iter().collect(),
-        Some(single @ Value::Object(_)) => vec![single],
-        _ => Vec::new(),
-    };
-    statements.into_iter().any(|stmt| {
-        stmt.get("Effect").and_then(|v| v.as_str()) == Some("Allow")
-            && principal_is_everyone(stmt.get("Principal"))
-            && !condition_restricts_caller(stmt.get("Condition"))
-    })
-}
-
-/// A policy delivered as a JSON string (Lambda `GetPolicy`, EC2
-/// `policyDocument`). An unparseable document is `None`, never "private".
-pub(super) fn parse_policy(raw: &str) -> Option<Value> {
-    serde_json::from_str(raw).ok()
-}
+/// Resource-policy publicity and policy parsing are shared with the data
+/// services: one implementation, in [`super::respolicy`].
+pub(super) use super::respolicy::{parse_policy, policy_is_public as policy_allows_everyone};
 
 #[cfg(test)]
 mod tests {

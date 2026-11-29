@@ -231,56 +231,12 @@ pub(super) fn privilege_escalation_paths(doc: &Value) -> Vec<String> {
         .collect()
 }
 
-/// Condition keys that tie a resource policy statement to known callers. A
-/// statement with `Principal: "*"` and one of these (with a value other than
-/// `*`) is scoped, not public.
-const RESTRICTING_CONDITION_KEYS: &[&str] = &[
-    "aws:sourceaccount",
-    "aws:sourceowner",
-    "aws:sourcearn",
-    "aws:sourcevpc",
-    "aws:sourcevpce",
-    "aws:sourceorgid",
-    "aws:sourceorgpaths",
-    "aws:sourceip",
-    "aws:principalaccount",
-    "aws:principalarn",
-    "aws:principalorgid",
-    "aws:principalorgpaths",
-    "aws:userid",
-    "kms:calleraccount",
-];
-
-fn principal_is_star(stmt: &Value) -> bool {
-    match stmt.get("Principal") {
-        Some(Value::String(s)) => s == "*",
-        Some(p @ Value::Object(_)) => string_list(p.get("AWS")).contains(&"*"),
-        _ => false,
-    }
-}
-
-fn condition_restricts_caller(condition: Option<&Value>) -> bool {
-    let Some(Value::Object(operators)) = condition else {
-        return false;
-    };
-    operators.values().any(|keys| match keys {
-        Value::Object(map) => map.iter().any(|(k, v)| {
-            RESTRICTING_CONDITION_KEYS.contains(&k.to_ascii_lowercase().as_str())
-                && !string_list(Some(v)).iter().all(|x| *x == "*")
-        }),
-        _ => false,
-    })
-}
-
 /// A resource policy that lets anyone (`Principal: "*"`) in, with no condition
 /// that narrows the caller to an account, an organization, a network or a
-/// source resource.
+/// source resource. One test for every AWS resource policy: see
+/// [`super::respolicy::policy_is_public`].
 pub(super) fn is_public(doc: &Value) -> bool {
-    statements(doc).iter().any(|stmt| {
-        is_allow(stmt)
-            && principal_is_star(stmt)
-            && !condition_restricts_caller(stmt.get("Condition"))
-    })
+    super::respolicy::policy_is_public(doc)
 }
 
 pub(super) fn twelve_digit_account(s: &str) -> Option<String> {
