@@ -2,6 +2,8 @@
 
 kxn supports 23 native providers (`docker` is Unix-only; `oracle` is an optional build feature, so the default build has 22) and 3000+ Terraform providers via gRPC bridge.
 
+A Pulumi program can also be scanned before deployment, with the AWS, Azure, GCP and Kubernetes rules of these providers: `kxn pulumi://./infra` — see [Pulumi programs](pulumi.md).
+
 ## Native Providers
 
 ### ssh

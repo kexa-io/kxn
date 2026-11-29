@@ -28,6 +28,7 @@
   <a href="docs/providers.md"><img src="https://img.shields.io/badge/MySQL-555?logo=mysql&logoColor=white" alt="MySQL"></a>
   <a href="docs/providers.md"><img src="https://img.shields.io/badge/MongoDB-555?logo=mongodb&logoColor=white" alt="MongoDB"></a>
   <a href="docs/providers.md"><img src="https://img.shields.io/badge/Websites_%26_APIs-555?logo=letsencrypt&logoColor=white" alt="Websites and APIs"></a>
+  <a href="docs/pulumi.md"><img src="https://img.shields.io/badge/Pulumi-555?logo=pulumi&logoColor=white" alt="Pulumi"></a>
   <br>
   <a href="docs/providers.md"><img src="https://img.shields.io/badge/GitHub-555?logo=github&logoColor=white" alt="GitHub"></a>
   <a href="docs/providers.md"><img src="https://img.shields.io/badge/GitLab-555?logo=gitlab&logoColor=white" alt="GitLab"></a>
@@ -98,6 +99,7 @@ Give kxn a target; it loads every rule pack for that kind of target.
 | GitLab | `kxn gitlab://gitlab.example.com` (uses `GITLAB_TOKEN`, scope `read_api`) | Version, sign-up, 2FA for every user, token lifetime |
 | GitHub organization | `kxn github://my-org` (uses `GITHUB_TOKEN` or your `gh` login) | 2FA, branch protection, Dependabot, secret scanning, Actions |
 | Docker, Forgejo, Google Workspace | `kxn docker://`, `kxn forgejo://git.example.com/owner/repo`, `kxn googleworkspace://example.com` | Container, CI and identity checks |
+| Pulumi program, before deployment | `kxn pulumi://./infra` (runs `pulumi preview` on a throwaway local stack with fake credentials), or `--preview-file preview.json` | The AWS, Azure, GCP and Kubernetes rules above, on the resources the program would create, pointing at their URN and source line ([how it works](docs/pulumi.md)) |
 | 3000+ Terraform providers | `kxn gather -p hashicorp/<name> -t <data source>` | Raw resources as JSON, to check with rules |
 
 ### Cloud and SaaS benchmarks, one command each
