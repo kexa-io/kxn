@@ -100,10 +100,11 @@ Quick-scan formats: `text`, `json`, `csv`, `toml`, `html`, `minimal`, `quiet`, `
 kxn ssh://root@server --framework nis2            # NIS2 rules only, then a table per NIS2 measure
 kxn azure://<subscription> --framework gdpr,soc2  # several frameworks (rgpd = gdpr)
 kxn list-rules -R rules --framework soc2          # the rules that count for SOC 2
+kxn k8s://prod --framework iso                    # ISO 27001:2022, a table per Annex A control
 ```
 
-Every security rule maps to NIS2 (art. 21(2)), SOC 2 and GDPR, on every
-provider. See [Compliance frameworks](compliance-frameworks.md).
+Every security rule maps to NIS2 (art. 21(2)), SOC 2, GDPR and ISO/IEC
+27001:2022 Annex A, on every provider. See [Compliance frameworks](compliance-frameworks.md).
 
 ## Fix violations
 
@@ -292,7 +293,7 @@ Full list at runtime: `kxn list-providers` — see [docs/providers.md](providers
 
 ## Rules
 
-1,500+ TOML rules covering CIS benchmarks, OWASP API Top 10, CVE detection, IAM, TLS, monitoring, each security rule mapped to NIS2, SOC 2 and GDPR.
+1,500+ TOML rules covering CIS benchmarks, OWASP API Top 10, CVE detection, IAM, TLS, monitoring, each security rule mapped to NIS2, SOC 2, GDPR and ISO 27001.
 
 ```toml
 [[rules]]

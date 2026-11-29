@@ -69,7 +69,7 @@ min_level = 0          # Minimum severity: 0=info, 1=warning, 2=error, 3=fatal
 # include = ["ssh-cis-*"]      # Glob patterns: keep only these rule names
 # exclude = ["*-deprecated"]   # Glob patterns to exclude rules by name
 # tags = ["cis"]               # Keep only rules carrying all of these tags
-# frameworks = ["NIS2", "GDPR"] # Keep only rules mapped to one of these frameworks
+# frameworks = ["NIS2", "GDPR", "ISO-27001"] # Keep only rules mapped to one of these frameworks
 # source = "https://github.com/kexa-io/kxn-rules/archive/refs/heads/main.tar.gz"
 # refresh = "24h"              # How often downloaded rules are checked for changes
 ```

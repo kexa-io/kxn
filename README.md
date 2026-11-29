@@ -106,8 +106,8 @@ Give kxn a target; it loads every rule pack for that kind of target.
 written for that provider; add `--rules` with one pack to run a single
 benchmark (pulled packs live in `~/.cache/kxn/rules/<provider>/`),
 `--compliance` for a table per control of every framework, `--framework nis2`
-(or `soc2`, `gdpr`...) to keep one framework, `-o json`, `-o csv` or `-o html`
-for a report. Every security rule maps to NIS2, SOC 2 and GDPR
+(or `soc2`, `gdpr`, `iso27001`...) to keep one framework, `-o json`, `-o csv` or `-o html`
+for a report. Every security rule maps to NIS2, SOC 2, GDPR and ISO 27001:2022
 ([compliance frameworks](docs/compliance-frameworks.md)).
 
 | Platform | Command | Benchmarks run | Credentials (read-only) |

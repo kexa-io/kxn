@@ -308,7 +308,7 @@ control = "2.2.4"
 [[rules.compliance]]
 framework = "ISO-27001"
 control = "A.8.5"
-section = "Secure Authentication"
+section = "Secure authentication"
 ```
 
 ### Frameworks used by the shipped packs
@@ -324,14 +324,14 @@ section = "Secure Authentication"
 - **PCI-DSS** -- Payment Card Industry Data Security Standard
 - **SOC2** -- SOC 2 Trust Services Criteria
 - **GDPR** -- EU General Data Protection Regulation
-- **ISO-27001** -- Information Security Management
+- **ISO-27001** -- ISO/IEC 27001:2022 Annex A (2022 numbering: A.5 to A.8)
 - **AWS-FSBP** -- AWS Foundational Security Best Practices (AWS Security Hub control ids such as `IAM.5` or `EC2.19`)
 - **OWASP-API** -- OWASP API Security Top 10
 - **HIPAA** -- Health Insurance Portability and Accountability Act
 
 A few packs also use `gRPC-Security`, `NIST-SP-800-57`, `CIS-Controls-v8` and `CISA`.
 
-Every security rule carries a NIS2, a SOC 2 and a GDPR control, written by
+Every security rule carries a NIS2, a SOC 2, a GDPR and an ISO 27001 control, written by
 `scripts/map-compliance.py`; `--framework` filters a scan on one of them. See
 [Compliance frameworks](compliance-frameworks.md).
 
