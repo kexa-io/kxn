@@ -78,27 +78,36 @@
 
 mod cloud_control;
 mod policy;
+mod scan_helpers;
 mod transport;
 mod util;
 mod xml;
 
 mod accessanalyzer;
 mod acm;
+mod apigateway;
+mod autoscaling;
+mod cloudfront;
 mod cloudtrail;
 mod cloudwatch;
 mod cognito;
 mod ec2;
 mod ecr;
+mod ecs;
 mod eks;
+mod elb;
 mod iam;
 mod kms;
+mod lambda;
 mod organizations;
 mod rds;
+mod route53;
 mod s3;
 mod secretsmanager;
 mod sns;
 mod sqs;
 mod sts;
+mod vpc;
 
 use std::any::Any;
 use std::collections::HashMap;
@@ -139,21 +148,29 @@ mod prelude {
 const REGISTRY: &[&[AwsObject]] = &[
     accessanalyzer::OBJECTS,
     acm::OBJECTS,
+    apigateway::OBJECTS,
+    autoscaling::OBJECTS,
+    cloudfront::OBJECTS,
     cloudtrail::OBJECTS,
     cloudwatch::OBJECTS,
     cognito::OBJECTS,
     ec2::OBJECTS,
     ecr::OBJECTS,
+    ecs::OBJECTS,
     eks::OBJECTS,
+    elb::OBJECTS,
     iam::OBJECTS,
     kms::OBJECTS,
+    lambda::OBJECTS,
     organizations::OBJECTS,
     rds::OBJECTS,
+    route53::OBJECTS,
     s3::OBJECTS,
     secretsmanager::OBJECTS,
     sns::OBJECTS,
     sqs::OBJECTS,
     sts::OBJECTS,
+    vpc::OBJECTS,
 ];
 
 /// The future a native gatherer returns.
@@ -230,27 +247,22 @@ fn normalize(object: &str, props: &Value) -> Option<Value> {
 ///
 /// Deliberately absent, with the reason in each case:
 ///
-/// * `instance` — CIS 2.8 reads `metadata_options.0.http_tokens`.
-///   `AWS::EC2::Instance` has no `MetadataOptions` property in CloudFormation
-///   at all (IMDSv2 is only configurable through a launch template), so Cloud
-///   Control cannot answer it and every instance would be reported as IMDSv1.
 /// * `security_group_rule` — CIS 5.2/5.3 read a scalar `from_port`. An
 ///   "all traffic" ingress (`IpProtocol: -1`) has no `FromPort` in any AWS API,
 ///   and it is precisely the worst case. Any number written there is invented,
 ///   and leaving it out makes the two rules pass silently on a wide-open group.
+///   `security_group` carries the computed exposure instead
+///   (`ipv4_open_admin_ports`…), read by `rules/aws-vpc.toml`.
 /// * `cloudwatch_log_group` — the two rules require `retention_in_days > 0` and
 ///   `<= 365`. A log group with no retention never expires, which satisfies the
 ///   intent and fails both rules under every encoding available.
 /// * `load_balancer` — `listener_protocol` is a property of a listener, not of
 ///   a load balancer; no load balancer payload can carry it, so
 ///   `aws-cis-elb-https-listener` would fire on every ALB in the account.
-/// * `lambda_function` — `policy_is_public` needs the function's
-///   resource-based policy. `AWS::Lambda::Function` has no policy property and
-///   `AWS::Lambda::Permission` cannot be listed without knowing the statement
-///   ids.
-/// * `s3_account_public_access_block` and `ebs_encryption_by_default` — both are
-///   account-level settings (`s3control:GetPublicAccessBlock`,
-///   `ec2:GetEbsEncryptionByDefault`) with no CloudFormation resource type.
+///   `aws_elbv2_load_balancer` summarizes its listeners instead
+///   (`http_listeners_without_https_redirect`, `tls_policies`).
+/// * `s3_account_public_access_block` — an account-level setting
+///   (`s3control:GetPublicAccessBlock`) with no CloudFormation resource type.
 ///
 /// Derived from [`REGISTRY`], sorted.
 pub(crate) static RESOURCE_TYPES: LazyLock<Vec<&'static str>> = LazyLock::new(|| {
@@ -491,13 +503,10 @@ mod tests {
     #[test]
     fn knowingly_unanswerable_objects_stay_out() {
         for object in [
-            "instance",
             "security_group_rule",
             "cloudwatch_log_group",
             "load_balancer",
-            "lambda_function",
             "s3_account_public_access_block",
-            "ebs_encryption_by_default",
         ] {
             assert!(
                 !RESOURCE_TYPES.contains(&object),

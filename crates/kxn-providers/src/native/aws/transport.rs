@@ -372,6 +372,13 @@ async fn send_signed(
         .map_err(|e| ProviderError::Connection(format!("{what}: {e}")))?;
 
     let status = response.status();
+    // REST-JSON services (Lambda, API Gateway, EKS) name the error in this
+    // header rather than in the body.
+    let header_code = response
+        .headers()
+        .get("x-amzn-errortype")
+        .and_then(|v| v.to_str().ok())
+        .map(|v| v.split(':').next().unwrap_or(v).to_string());
     let text = response
         .text()
         .await
@@ -380,18 +387,39 @@ async fn send_signed(
     if status.is_success() {
         return Ok(text);
     }
-    Err(classify_error(status, &text, what))
+    Err(classify_error_with(
+        status,
+        header_code.as_deref(),
+        &text,
+        what,
+    ))
 }
 
 /// Map an AWS error response onto the provider's error taxonomy so callers can
 /// tell "you may not read this" from "this does not exist" from "slow down".
+#[cfg(test)]
 fn classify_error(status: reqwest::StatusCode, body: &str, what: &str) -> ProviderError {
-    let code = error_code(body);
+    classify_error_with(status, None, body, what)
+}
+
+/// The same, given the `x-amzn-errortype` header, which wins over the body
+/// when present.
+fn classify_error_with(
+    status: reqwest::StatusCode,
+    header_code: Option<&str>,
+    body: &str,
+    what: &str,
+) -> ProviderError {
+    let code = match header_code.filter(|c| !c.is_empty()) {
+        Some(c) => c.to_string(),
+        None => error_code(body),
+    };
     let message = format!("{what} ({status}) {code}: {}", body.trim());
     match code.as_str() {
-        "NoSuchEntity" | "ResourceNotFoundException" | "TypeNotFoundException" => {
-            ProviderError::NotFound(message)
-        }
+        "NoSuchEntity"
+        | "ResourceNotFoundException"
+        | "TypeNotFoundException"
+        | "NotFoundException" => ProviderError::NotFound(message),
         "AccessDenied"
         | "AccessDeniedException"
         | "UnauthorizedOperation"
@@ -470,6 +498,27 @@ mod tests {
             ),
             ProviderError::Auth(_)
         ));
+    }
+
+    /// Lambda and API Gateway put the error code in `x-amzn-ErrorType` and
+    /// answer a body without `__type`; a missing function policy must still
+    /// read as NotFound.
+    #[test]
+    fn the_error_type_header_wins_over_the_body() {
+        let e = classify_error_with(
+            reqwest::StatusCode::NOT_FOUND,
+            Some("ResourceNotFoundException"),
+            r#"{"Type":"User","Message":"The resource you requested does not exist."}"#,
+            "GetPolicy",
+        );
+        assert!(matches!(e, ProviderError::NotFound(_)));
+        let e = classify_error_with(
+            reqwest::StatusCode::NOT_FOUND,
+            Some("NotFoundException"),
+            r#"{"message":"Invalid stage identifier specified"}"#,
+            "GetStage",
+        );
+        assert!(matches!(e, ProviderError::NotFound(_)));
     }
 
     fn overrides(vars: &[(&str, &str)], config: Option<&str>) -> EndpointOverrides {
