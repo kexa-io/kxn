@@ -6,7 +6,7 @@
 
 <p align="center"><strong>Find what's misconfigured or vulnerable in your servers, databases, Kubernetes, cloud and websites — with one command.</strong></p>
 
-<p align="center">One Rust binary. No agent to install. 1000+ rules (CIS, OWASP, CVEs). Open source, MIT.</p>
+<p align="center">One Rust binary. No agent to install. 1,800+ rules (CIS, OWASP, CVEs). Open source, MIT.</p>
 
 <p align="center">
   <a href="https://github.com/kexa-io/kxn/releases/latest"><img src="https://img.shields.io/github/v/release/kexa-io/kxn?sort=semver" alt="Latest release"></a>
@@ -116,7 +116,7 @@ for a report. Every security rule maps to NIS2, SOC 2, GDPR and ISO 27001:2022
 | Microsoft Azure | `kxn azure://<subscription-id>` | CIS Azure v6.0.0, best practices, Key Vault rotation | `az login`, or a service principal (`AZURE_TENANT_ID` / `AZURE_CLIENT_ID` / `AZURE_CLIENT_SECRET`) with Reader and Security Reader |
 | Microsoft 365 | `kxn m365://` | CIS Microsoft 365 v7.0.0, CISA SCuBA (ScubaGear), Intune devices | An app registration: Graph read permissions, `Exchange.ManageAsApp`, Global Reader ([setup](docs/providers.md#m365)) — `AZURE_TENANT_ID` / `AZURE_CLIENT_ID` / `AZURE_CLIENT_SECRET` |
 | Google Workspace | `kxn googleworkspace://example.com` | CIS Google Workspace v1.4.0, CISA SCuBA (ScubaGoggles), Workspace audit | A super admin through an *Internal* OAuth client, or a service account with domain-wide delegation ([setup](docs/google-workspace.md)) |
-| AWS | `kxn aws://eu-west-1` | CIS AWS, IAM in depth, KMS, Secrets Manager, ACM, Cognito, Organizations | `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`, or the AWS CLI's login (e.g. the `SecurityAudit` policy) |
+| AWS | `kxn aws://eu-west-1` | CIS AWS and AWS Foundational Security Best Practices: IAM in depth, KMS, Secrets Manager, ACM, Cognito, Organizations, EC2, VPC, ELB, Lambda, ECS/EKS, API Gateway, CloudFront, Route 53, S3, databases, logging, threat detection; attack paths with `kxn paths` | `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`, or the AWS CLI's login (e.g. the `SecurityAudit` policy) |
 
 ```bash
 kxn rules pull

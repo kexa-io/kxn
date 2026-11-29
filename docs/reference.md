@@ -293,7 +293,7 @@ Full list at runtime: `kxn list-providers` — see [docs/providers.md](providers
 
 ## Rules
 
-1,500+ TOML rules covering CIS benchmarks, OWASP API Top 10, CVE detection, IAM, TLS, monitoring, each security rule mapped to NIS2, SOC 2, GDPR and ISO 27001.
+1,800+ TOML rules covering CIS benchmarks, OWASP API Top 10, CVE detection, IAM, TLS, monitoring, each security rule mapped to NIS2, SOC 2, GDPR and ISO 27001.
 
 ```toml
 [[rules]]

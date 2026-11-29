@@ -4,7 +4,7 @@ kxn uses TOML-based compliance rules to evaluate infrastructure resources. The p
 
 ## Rule Files
 
-77 rule files are included in the `rules/` directory (76 rule packs plus `compliance-mapping.toml`):
+89 rule files are included in the `rules/` directory (88 rule packs plus `compliance-mapping.toml`):
 
 | File | Domain |
 |------|--------|
@@ -13,6 +13,7 @@ kxn uses TOML-based compliance rules to evaluate infrastructure resources. The p
 | `api-security.toml` | API security (OWASP) |
 | `aws-acm.toml` | AWS Certificate Manager: expiry, key length, signature, transparency logging |
 | `aws-apigateway.toml` | AWS API Gateway: logging, WAF, TLS, authorization (REST, HTTP, WebSocket) |
+| `aws-attack-paths.toml` | AWS attack paths: internet or principal to administrator access or public data ([attack-paths.md](attack-paths.md)) |
 | `aws-cis.toml` | AWS CIS Benchmark |
 | `aws-cloudfront.toml` | AWS CloudFront: viewer/origin TLS, WAF, logging, origin access control |
 | `aws-cognito.toml` | Amazon Cognito user pools, app clients and identity pools |
@@ -36,6 +37,7 @@ kxn uses TOML-based compliance rules to evaluate infrastructure resources. The p
 | `azure-cis.toml` | CIS Microsoft Azure Foundations Benchmark v6.0.0 |
 | `azure-cis-entra.toml` | CIS Azure v6.0.0 Entra ID controls (`microsoft.graph`) |
 | `azure-best-practices.toml` | Azure hardening beyond CIS (compute, databases, containers, RBAC) |
+| `azure-data-residency.toml` | Data residency (GDPR art. 44): Azure resources that hold data in an EU or EEA region |
 | `azure-secrets-rotation.toml` | Azure Key Vault key and secret rotation |
 | `azure-sp-expiry.toml` | Azure service principal secret expiry (`microsoft.graph`) |
 | `compliance-mapping.toml` | Cross-framework compliance mappings |
@@ -44,6 +46,7 @@ kxn uses TOML-based compliance rules to evaluate infrastructure resources. The p
 | `docker-cis.toml` | Docker CIS Benchmark |
 | `gcp-cis.toml` | CIS Google Cloud Platform Foundations Benchmark v3.0.0 |
 | `gcp-best-practices.toml` | GCP hardening beyond CIS (IAM, storage, disks) |
+| `gcp-data-residency.toml` | Data residency (GDPR art. 44): every Google Cloud resource in an EU or EEA location |
 | `gcp-gke.toml` | GKE cluster hardening |
 | `gcp-sa-key-expiry.toml` | GCP service account key rotation |
 | `gcp-secrets-rotation.toml` | GCP Secret Manager rotation |

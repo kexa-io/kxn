@@ -16,14 +16,14 @@ lists them.
 
 ## Coverage
 
-Of the 1,653 rules in [`rules/`](../rules), on every provider:
+Of the 1,881 rules in [`rules/`](../rules), on every provider:
 
 | Framework | Rules mapped | Controls |
 |-----------|-------------:|----------|
-| NIS2, Directive (EU) 2022/2555, art. 21(2) | 1,311 | 21.2.b, c, d, e, f, g, h, i, j |
-| SOC 2, Trust Services Criteria (2017) | 1,315 | CC6.1, CC6.6, CC6.7, CC7.1, CC7.2, CC8.1, CC9.2, A1.2, C1.1 |
-| GDPR, Regulation (EU) 2016/679 | 1,293 | art. 25, 32(1)(a), 32(1)(b), 32(1)(c), 33, 44 |
-| ISO/IEC 27001:2022, Annex A | 1,315 | 22 controls of A.5 and A.8, [below](#isoiec-270012022-annex-a) |
+| NIS2, Directive (EU) 2022/2555, art. 21(2) | 1,623 | 21.2.b, c, d, e, f, g, h, i, j |
+| SOC 2, Trust Services Criteria (2017) | 1,627 | CC6.1, CC6.6, CC6.7, CC7.1, CC7.2, CC8.1, CC9.2, A1.2, C1.1 |
+| GDPR, Regulation (EU) 2016/679 | 1,605 | art. 25, 32(1)(a), 32(1)(b), 32(1)(c), 33, 44 |
+| ISO/IEC 27001:2022, Annex A | 1,627 | 22 controls of A.5 and A.8, [below](#isoiec-270012022-annex-a) |
 
 The rules left out are performance and capacity checks (CPU, connections,
 replication lag...), which are not security controls. DORA, CIS, CISA SCuBA,
@@ -87,39 +87,39 @@ printed with the text output; with `-o json` every violation carries its
 | Measure | What the rules check | Rules |
 |---------|----------------------|------:|
 | 21.2.a Risk analysis and security policies | Process: not checked | 0 |
-| 21.2.b Incident handling | Audit logs on, kept and exported; alerts on security events; failed logins | 150 |
-| 21.2.c Business continuity | Backups, point-in-time recovery, versioning, soft delete, replication | 40 |
-| 21.2.d Supply chain security | Third-party apps and consent, marketplace apps, cross-tenant access | 7 |
-| 21.2.e Secure acquisition, development and maintenance | Hardening (CIS), patches and CVEs, branch protection and reviews | 342 |
+| 21.2.b Incident handling | Audit logs on, kept and exported; alerts on security events; failed logins | 197 |
+| 21.2.c Business continuity | Backups, point-in-time recovery, versioning, soft delete, replication | 80 |
+| 21.2.d Supply chain security | Third-party apps and consent, marketplace apps, cross-tenant access | 8 |
+| 21.2.e Secure acquisition, development and maintenance | Hardening (CIS), patches and CVEs, branch protection and reviews | 367 |
 | 21.2.f Effectiveness assessment | The scans themselves, with history in a [save backend](alerting-and-saving.md) | 1 |
 | 21.2.g Cyber hygiene and training | Password and key hygiene (the training part is a process) | 24 |
-| 21.2.h Cryptography | TLS versions and ciphers, encryption at rest, KMS keys and their rotation | 177 |
-| 21.2.i Access control and asset management | Least privilege, admin accounts, public exposure, inventory, data residency | 561 |
-| 21.2.j Multi-factor authentication | MFA enforced, phishing-resistant methods | 10 |
+| 21.2.h Cryptography | TLS versions and ciphers, encryption at rest, KMS keys and their rotation | 242 |
+| 21.2.i Access control and asset management | Least privilege, admin accounts, public exposure, inventory, data residency | 687 |
+| 21.2.j Multi-factor authentication | MFA enforced, phishing-resistant methods | 18 |
 
 ## SOC 2
 
 | Criterion | What the rules check | Rules |
 |-----------|----------------------|------:|
-| CC6.1 Logical access security and encryption | Accounts, roles, MFA, keys, encryption at rest | 512 |
-| CC6.6 Protection against threats from outside system boundaries | Public endpoints, firewalls, network policies, open ports | 138 |
-| CC6.7 Protection of data in transmission | TLS, HSTS, certificates, mail authentication (SPF, DKIM, DMARC) | 121 |
-| CC7.1 Detection of configuration changes and vulnerabilities | Hardening baselines, CVEs, patches, vulnerability scanning | 333 |
-| CC7.2 Monitoring of system components for anomalies | Audit logs, alerting, log retention | 138 |
+| CC6.1 Logical access security and encryption | Accounts, roles, MFA, keys, encryption at rest | 639 |
+| CC6.6 Protection against threats from outside system boundaries | Public endpoints, firewalls, network policies, open ports | 185 |
+| CC6.7 Protection of data in transmission | TLS, HSTS, certificates, mail authentication (SPF, DKIM, DMARC) | 146 |
+| CC7.1 Detection of configuration changes and vulnerabilities | Hardening baselines, CVEs, patches, vulnerability scanning | 358 |
+| CC7.2 Monitoring of system components for anomalies | Audit logs, alerting, log retention | 185 |
 | CC8.1 Change management | Branch protection, required reviews and status checks, signed commits | 8 |
-| CC9.2 Vendor and business partner risk | Third-party apps, consent, external collaborators | 10 |
-| A1.2 Backup and recovery infrastructure | Backups, recovery, replication | 41 |
+| CC9.2 Vendor and business partner risk | Third-party apps, consent, external collaborators | 11 |
+| A1.2 Backup and recovery infrastructure | Backups, recovery, replication | 81 |
 | C1.1 Confidential information | Data residency | 14 |
 
 ## GDPR
 
 | Article | What the rules check | Rules |
 |---------|----------------------|------:|
-| 25 Data protection by design and by default | Nothing public by default: buckets, databases, sharing, anonymous access | 139 |
-| 32(1)(a) Pseudonymisation and encryption | Encryption at rest and in transit, key management | 200 |
-| 32(1)(b) Confidentiality, integrity, availability and resilience | Access control, MFA, hardening, patching | 762 |
-| 32(1)(c) Restore availability and access | Backups and recovery | 41 |
-| 33 Personal data breach notification | Detection: audit logs and alerts, without which a breach cannot be reported within 72 hours | 137 |
+| 25 Data protection by design and by default | Nothing public by default: buckets, databases, sharing, anonymous access | 187 |
+| 32(1)(a) Pseudonymisation and encryption | Encryption at rest and in transit, key management | 264 |
+| 32(1)(b) Confidentiality, integrity, availability and resilience | Access control, MFA, hardening, patching | 875 |
+| 32(1)(c) Restore availability and access | Backups and recovery | 81 |
+| 33 Personal data breach notification | Detection: audit logs and alerts, without which a breach cannot be reported within 72 hours | 184 |
 | 44 Transfers to third countries | Data residency, see below | 14 |
 
 ## ISO/IEC 27001:2022 Annex A
@@ -141,27 +141,27 @@ which is what they measure.
 
 | Control | What the rules check | Rules |
 |---------|----------------------|------:|
-| A.5.15 Access control | Roles, grants, conditional access, IAM policies | 38 |
-| A.5.16 Identity management | Users, guests, service accounts, who may create them | 72 |
-| A.5.17 Authentication information | Password length, age, reuse, lockout; key and token hygiene | 65 |
-| A.5.18 Access rights | Inactive accounts and stale access keys removed | 4 |
-| A.5.19 Information security in supplier relationships | Third-party and marketplace apps, outside collaborators | 7 |
+| A.5.15 Access control | Roles, grants, conditional access, IAM policies | 57 |
+| A.5.16 Identity management | Users, guests, service accounts, who may create them | 79 |
+| A.5.17 Authentication information | Password length, age, reuse, lockout; key and token hygiene | 86 |
+| A.5.18 Access rights | Inactive accounts and stale access keys removed | 8 |
+| A.5.19 Information security in supplier relationships | Third-party and marketplace apps, outside collaborators | 8 |
 | A.5.34 Privacy and protection of PII | Data residency in the EU ([below](#data-residency-gdpr-art-44)) | 14 |
 | A.8.1 User endpoint devices | Managed, compliant and enrolled devices (Intune, Chrome OS) | 19 |
-| A.8.2 Privileged access rights | Admin and root accounts, privileged containers, wildcard roles | 107 |
-| A.8.3 Information access restriction | Public buckets and datasets, external sharing, anonymous access, file permissions | 104 |
-| A.8.5 Secure authentication | MFA, SSH and database authentication, sign-in frequency | 88 |
+| A.8.2 Privileged access rights | Admin and root accounts, privileged containers, wildcard roles | 130 |
+| A.8.3 Information access restriction | Public buckets and datasets, external sharing, anonymous access, file permissions | 113 |
+| A.8.5 Secure authentication | MFA, SSH and database authentication, sign-in frequency | 100 |
 | A.8.6 Capacity management | CPU, memory and disk saturation (the `monitoring` pack) | 4 |
 | A.8.7 Protection against malware | Anti-malware, attachment and link scanning, Defender plans | 8 |
-| A.8.8 Management of technical vulnerabilities | CVEs, CISA KEV, patches, end-of-life versions, vulnerability scanning | 53 |
-| A.8.9 Configuration management | CIS hardening baselines, HTTP security headers | 270 |
-| A.8.13 Information backup | Backups, point-in-time recovery, versioning, soft delete | 19 |
-| A.8.14 Redundancy of information processing facilities | Replicas, Multi-AZ, geo-redundant storage | 21 |
-| A.8.15 Logging | Audit logs on, kept and exported; CloudTrail, flow logs, log settings | 103 |
-| A.8.16 Monitoring activities | Alerts on security events, risk policies, threat detection | 35 |
-| A.8.20 Networks security | Firewalls, open ports, authorized networks, WAF | 74 |
-| A.8.22 Segregation of networks | Network policies, isolation | 3 |
-| A.8.24 Use of cryptography | TLS, ciphers, certificates, HSTS, encryption at rest, KMS keys and rotation | 199 |
+| A.8.8 Management of technical vulnerabilities | CVEs, CISA KEV, patches, end-of-life versions, vulnerability scanning | 62 |
+| A.8.9 Configuration management | CIS hardening baselines, HTTP security headers | 282 |
+| A.8.13 Information backup | Backups, point-in-time recovery, versioning, soft delete | 51 |
+| A.8.14 Redundancy of information processing facilities | Replicas, Multi-AZ, geo-redundant storage | 33 |
+| A.8.15 Logging | Audit logs on, kept and exported; CloudTrail, flow logs, log settings | 133 |
+| A.8.16 Monitoring activities | Alerts on security events, risk policies, threat detection | 52 |
+| A.8.20 Networks security | Firewalls, open ports, authorized networks, WAF | 112 |
+| A.8.22 Segregation of networks | Network policies, isolation | 4 |
+| A.8.24 Use of cryptography | TLS, ciphers, certificates, HSTS, encryption at rest, KMS keys and rotation | 264 |
 | A.8.32 Change management | Branch protection, required reviews and status checks | 8 |
 
 A.8.17 Clock synchronization is mapped when a rule checks a time source (NTP,
@@ -170,7 +170,7 @@ chrony); no shipped rule does today. Coverage per provider (rules with an ISO
 
 | Platform | Rules | | Platform | Rules |
 |----------|------:|-|----------|------:|
-| AWS | 81 / 81 | | Microsoft 365, Intune | 189 / 189 |
+| AWS | 393 / 393 | | Microsoft 365, Intune | 189 / 189 |
 | Azure, Entra ID | 128 / 128 | | Google Workspace | 175 / 175 |
 | Google Cloud | 104 / 104 | | GitHub, GitLab | 26 / 26 |
 | Kubernetes | 106 / 126 | | Docker | 31 / 31 |
@@ -226,7 +226,10 @@ properties, and writes the NIS2, SOC 2, GDPR and ISO 27001 blocks of that
 category into the rule file. A block a rule already has for a framework is
 never replaced, so a hand-written mapping always wins; the only rewrite of an
 existing block is the ISO 27001 normalization above (name, 2022 id, title).
-Since the mapping follows the category, a new pack is mapped by running the
+A rule no category matches but whose author wrote its NIS2 and SOC 2 blocks
+by hand (GuardDuty enabled, an unattached volume) takes the category those
+two controls give, and gets the ISO 27001 block of that category. Since the
+mapping follows the category, a new pack is mapped by running the
 script again. CI runs the script with `--check`: a new security rule
 without its mappings fails the build.
 
