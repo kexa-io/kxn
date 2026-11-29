@@ -77,21 +77,28 @@
 //! `docs/providers.md` ("Adding an AWS service") has the full procedure.
 
 mod cloud_control;
+mod policy;
 mod transport;
 mod util;
 mod xml;
 
+mod accessanalyzer;
+mod acm;
 mod cloudtrail;
 mod cloudwatch;
+mod cognito;
 mod ec2;
 mod ecr;
 mod eks;
 mod iam;
 mod kms;
+mod organizations;
 mod rds;
 mod s3;
+mod secretsmanager;
 mod sns;
 mod sqs;
+mod sts;
 
 use std::any::Any;
 use std::collections::HashMap;
@@ -130,17 +137,23 @@ mod prelude {
 /// Every service module's objects. **One line per module**, nothing else to
 /// edit: [`RESOURCE_TYPES`] and [`AwsProvider::gather`] are derived from it.
 const REGISTRY: &[&[AwsObject]] = &[
+    accessanalyzer::OBJECTS,
+    acm::OBJECTS,
     cloudtrail::OBJECTS,
     cloudwatch::OBJECTS,
+    cognito::OBJECTS,
     ec2::OBJECTS,
     ecr::OBJECTS,
     eks::OBJECTS,
     iam::OBJECTS,
     kms::OBJECTS,
+    organizations::OBJECTS,
     rds::OBJECTS,
     s3::OBJECTS,
+    secretsmanager::OBJECTS,
     sns::OBJECTS,
     sqs::OBJECTS,
+    sts::OBJECTS,
 ];
 
 /// The future a native gatherer returns.
@@ -235,20 +248,9 @@ fn normalize(object: &str, props: &Value) -> Option<Value> {
 ///   resource-based policy. `AWS::Lambda::Function` has no policy property and
 ///   `AWS::Lambda::Permission` cannot be listed without knowing the statement
 ///   ids.
-/// * `secrets_manager` — rotation lives on `AWS::SecretsManager::RotationSchedule`;
-///   `AWS::SecretsManager::Secret` has no rotation field, so `rotation_enabled`
-///   is unanswerable from the secret.
 /// * `s3_account_public_access_block` and `ebs_encryption_by_default` — both are
 ///   account-level settings (`s3control:GetPublicAccessBlock`,
 ///   `ec2:GetEbsEncryptionByDefault`) with no CloudFormation resource type.
-/// * `aws_iam_policy` — CIS 1.22 looks for the AWS-managed
-///   `AWSCloudShellFullAccess`. Cloud Control's `AWS::IAM::ManagedPolicy` lists
-///   customer-managed policies only, so `allows_cloudshell_full_access` would
-///   be `false` in every account: a guaranteed false negative. It needs
-///   `iam:ListPolicies(OnlyAttached)` + `iam:GetPolicyVersion`.
-/// * `aws_accessanalyzer_analyzer` — the rule reads `status`, which is not in
-///   the `AWS::AccessAnalyzer::Analyzer` schema. It needs the Access Analyzer
-///   REST API (`GET /analyzer`), a third protocol.
 ///
 /// Derived from [`REGISTRY`], sorted.
 pub(crate) static RESOURCE_TYPES: LazyLock<Vec<&'static str>> = LazyLock::new(|| {
@@ -494,11 +496,8 @@ mod tests {
             "cloudwatch_log_group",
             "load_balancer",
             "lambda_function",
-            "secrets_manager",
             "s3_account_public_access_block",
             "ebs_encryption_by_default",
-            "aws_iam_policy",
-            "aws_accessanalyzer_analyzer",
         ] {
             assert!(
                 !RESOURCE_TYPES.contains(&object),

@@ -1,19 +1,35 @@
-//! IAM: account-level reports (credential report, account summary, password
-//! policy, virtual MFA devices, server certificates) through the IAM Query API,
-//! and users and roles through Cloud Control (`AWS::IAM::User`,
-//! `AWS::IAM::Role`), which carries their inline policies.
+//! IAM, entirely through the IAM Query API: account-level reports (credential
+//! report, account summary, password policy, virtual MFA devices, server
+//! certificates), and users, groups, roles and policies from
+//! `GetAccountAuthorizationDetails`, completed per user with the console
+//! password, MFA devices and access keys, and with the documents of the
+//! AWS-managed policies attached in the account.
 
+use super::policy::{
+    account_id_from_arn, allows, allows_decrypt_on_all_kms_keys, allows_full_service,
+    grants_full_admin, has_wildcard_resource, is_allow, policy_document,
+    privilege_escalation_paths, service_wildcard_actions, statements, string_list,
+    twelve_digit_account,
+};
 use super::prelude::*;
 
 pub(super) const OBJECTS: &[AwsObject] = &[
     AwsObject::native("aws_iam_account_password_policy", |p, o| {
         Box::pin(p.gather_password_policy(o))
     }),
+    AwsObject::native("aws_iam_account", |p, _| Box::pin(p.gather_account())),
     AwsObject::native("aws_iam_account_summary", |p, _| {
         Box::pin(p.gather_account_summary())
     }),
     AwsObject::native("aws_iam_credential_report", |p, _| {
         Box::pin(p.gather_credential_report())
+    }),
+    AwsObject::native("aws_iam_group", |p, _| Box::pin(p.gather_groups())),
+    AwsObject::native("aws_iam_inline_policy", |p, _| {
+        Box::pin(p.gather_inline_policies())
+    }),
+    AwsObject::native("aws_iam_policy", |p, _| {
+        Box::pin(p.gather_managed_policies())
     }),
     AwsObject::native("aws_iam_role", |p, o| Box::pin(p.gather_roles(o))),
     AwsObject::native("aws_iam_server_certificate", |p, _| {
@@ -22,6 +38,7 @@ pub(super) const OBJECTS: &[AwsObject] = &[
     AwsObject::native("aws_iam_support_role", |p, _| {
         Box::pin(p.gather_support_role())
     }),
+    AwsObject::native("aws_iam_user", |p, _| Box::pin(p.gather_user_details())),
     AwsObject::native("aws_iam_users", |p, _| {
         Box::pin(p.gather_iam_users_object())
     }),
@@ -51,6 +68,7 @@ const IAM: Service = Service {
 
 const ADMINISTRATOR_ACCESS_ARN: &str = "arn:aws:iam::aws:policy/AdministratorAccess";
 const SUPPORT_ACCESS_ARN: &str = "arn:aws:iam::aws:policy/AWSSupportAccess";
+const CLOUDSHELL_FULL_ACCESS_ARN: &str = "arn:aws:iam::aws:policy/AWSCloudShellFullAccess";
 
 /// The single account-level `aws_iam_users` object: `iam_user_count` is a
 /// scalar on it and `users` is the array the `NOT_ANY` conditions walk.
@@ -165,28 +183,85 @@ fn credential_report_object(
     Ok(json!({ "root_last_used_days": root_last_used_days, "users": users }))
 }
 
-fn normalize_role(object: &str, p: &Value) -> Option<Value> {
+/// Managed policy documents by ARN: every customer-managed policy and every
+/// AWS-managed policy attached somewhere in the account.
+type PolicyDocs = HashMap<String, Value>;
+
+/// True when this entity's own policies (inline and attached) grant `*:*`.
+/// `AdministratorAccess` is recognised by ARN even when its document was not
+/// read.
+fn entity_grants_admin(props: &Value, docs: &PolicyDocs) -> bool {
+    inline_policies(props).iter().any(grants_full_admin)
+        || managed_policy_arns(Some(props)).iter().any(|arn| {
+            *arn == ADMINISTRATOR_ACCESS_ARN || docs.get(*arn).is_some_and(grants_full_admin)
+        })
+}
+
+fn entity_has_managed_policy(props: &Value, arn: &str) -> bool {
+    managed_policy_arns(Some(props)).contains(&arn)
+}
+
+fn normalize_role(object: &str, p: &Value, docs: &PolicyDocs, now: DateTime<Utc>) -> Option<Value> {
     let arn = p.get("Arn").and_then(|v| v.as_str())?;
     let trust = policy_document(p.get("AssumeRolePolicyDocument")?)?;
     let own_account = account_id_from_arn(arn)?;
+    let has_admin = entity_grants_admin(p, docs);
 
     match object {
-        "aws_iam_role" => Some(json!({
+        "aws_iam_role" => {
+            let service_linked = p
+                .get("Path")
+                .and_then(|v| v.as_str())
+                .is_some_and(|path| path.starts_with("/aws-service-role/"));
+            let mut obj = Map::new();
+            obj.insert(
+                "name".into(),
+                p.get("RoleName").cloned().unwrap_or(Value::Null),
+            );
+            obj.insert("arn".into(), json!(arn));
+            obj.insert(
+                "has_star_principal".into(),
+                json!(trust_has_star_principal(&trust)),
+            );
+            obj.insert(
+                "cross_account_without_external_id".into(),
+                json!(trust_is_cross_account_without_external_id(
+                    &trust,
+                    &own_account
+                )),
+            );
+            obj.insert("is_service_linked".into(), json!(service_linked));
+            obj.insert("has_admin_policy".into(), json!(has_admin));
+            obj.insert(
+                "service_trust_without_source_condition".into(),
+                json!(trust_lets_a_service_in_without_source_condition(&trust)),
+            );
+            obj.insert(
+                "has_cloudshell_full_access".into(),
+                json!(entity_has_managed_policy(p, CLOUDSHELL_FULL_ACCESS_ARN)),
+            );
+            // IAM states the last use when there was one in its tracking
+            // window; a role it has never seen used has been unused since it
+            // was created, which is the creation date IAM also states.
+            let last_activity = p
+                .get("RoleLastUsed")
+                .and_then(|v| v.as_str())
+                .and_then(parse_aws_timestamp)
+                .or_else(|| {
+                    p.get("CreateDate")
+                        .and_then(|v| v.as_str())
+                        .and_then(parse_aws_timestamp)
+                });
+            if let Some(at) = last_activity {
+                obj.insert("unused_days".into(), json!(days_between(at, now)));
+            }
+            Some(Value::Object(obj))
+        }
+        "iam_role" => Some(json!({
             "name": p.get("RoleName").cloned().unwrap_or(Value::Null),
             "arn": arn,
-            "has_star_principal": trust_has_star_principal(&trust),
-            "cross_account_without_external_id":
-                trust_is_cross_account_without_external_id(&trust, &own_account),
+            "has_admin_policy": has_admin,
         })),
-        "iam_role" => {
-            let managed = managed_policy_arns(Some(p));
-            let inline_admin = inline_policies(p).iter().any(policy_grants_full_admin);
-            Some(json!({
-                "name": p.get("RoleName").cloned().unwrap_or(Value::Null),
-                "arn": arn,
-                "has_admin_policy": managed.contains(&ADMINISTRATOR_ACCESS_ARN) || inline_admin,
-            }))
-        }
         _ => None,
     }
 }
@@ -233,49 +308,6 @@ fn normalize_password_policy(object: &str, p: &Value) -> Option<Value> {
     }
 
     Some(Value::Object(obj))
-}
-
-/// A policy document as CloudFormation may hand it over: already an object, or
-/// a JSON string, or a percent-encoded JSON string (the IAM Query API's form).
-fn policy_document(raw: &Value) -> Option<Value> {
-    match raw {
-        Value::Object(_) => Some(raw.clone()),
-        Value::String(s) => serde_json::from_str(s)
-            .ok()
-            .or_else(|| serde_json::from_str(&percent_decode(s)).ok()),
-        _ => None,
-    }
-}
-
-fn statements(doc: &Value) -> Vec<&Value> {
-    match doc.get("Statement") {
-        Some(Value::Array(a)) => a.iter().collect(),
-        Some(single @ Value::Object(_)) => vec![single],
-        _ => Vec::new(),
-    }
-}
-
-/// A JSON field that AWS renders as either a scalar or a list.
-fn string_list(v: Option<&Value>) -> Vec<&str> {
-    match v {
-        Some(Value::String(s)) => vec![s.as_str()],
-        Some(Value::Array(a)) => a.iter().filter_map(|x| x.as_str()).collect(),
-        _ => Vec::new(),
-    }
-}
-
-fn is_allow(stmt: &Value) -> bool {
-    stmt.get("Effect").and_then(|v| v.as_str()) == Some("Allow")
-}
-
-/// `Action: "*"` on `Resource: "*"` in a single Allow — the `*:*` grant CIS 1.16
-/// is about.
-fn policy_grants_full_admin(doc: &Value) -> bool {
-    statements(doc).iter().any(|stmt| {
-        is_allow(stmt)
-            && string_list(stmt.get("Action")).contains(&"*")
-            && string_list(stmt.get("Resource")).contains(&"*")
-    })
 }
 
 fn trust_has_star_principal(doc: &Value) -> bool {
@@ -331,13 +363,55 @@ fn condition_pins_caller(condition: Option<&Value>) -> bool {
     })
 }
 
-fn account_id_from_arn(arn: &str) -> Option<String> {
-    let account = arn.split(':').nth(4)?;
-    twelve_digit_account(account)
-}
+/// Services that assume a role as the workload's own identity (an instance
+/// profile, a function or task execution role) rather than on behalf of a
+/// caller, where no other account can steer them: the confused-deputy
+/// conditions do not apply to them.
+const EXECUTION_ROLE_SERVICES: &[&str] = &[
+    "ec2.amazonaws.com",
+    "lambda.amazonaws.com",
+    "edgelambda.amazonaws.com",
+    "ecs-tasks.amazonaws.com",
+    "eks.amazonaws.com",
+    "eks-fargate-pods.amazonaws.com",
+    "pods.eks.amazonaws.com",
+];
 
-fn twelve_digit_account(s: &str) -> Option<String> {
-    (s.len() == 12 && s.bytes().all(|b| b.is_ascii_digit())).then(|| s.to_string())
+/// A trust policy that lets an AWS service assume the role on behalf of any
+/// account: no `aws:SourceAccount`, `aws:SourceArn`, `aws:SourceOrgID` or
+/// `aws:SourceOrgPaths` condition (the cross-service confused deputy, see
+/// https://docs.aws.amazon.com/IAM/latest/UserGuide/confused-deputy.html).
+fn trust_lets_a_service_in_without_source_condition(doc: &Value) -> bool {
+    statements(doc).iter().any(|stmt| {
+        if !is_allow(stmt) {
+            return false;
+        }
+        let services: Vec<&str> = match stmt.get("Principal") {
+            Some(p @ Value::Object(_)) => string_list(p.get("Service"))
+                .into_iter()
+                .filter(|s| !EXECUTION_ROLE_SERVICES.contains(s))
+                .collect(),
+            _ => return false,
+        };
+        if services.is_empty() {
+            return false;
+        }
+        let Some(Value::Object(operators)) = stmt.get("Condition") else {
+            return true;
+        };
+        !operators.values().any(|keys| match keys {
+            Value::Object(map) => map.keys().any(|k| {
+                matches!(
+                    k.to_ascii_lowercase().as_str(),
+                    "aws:sourceaccount"
+                        | "aws:sourcearn"
+                        | "aws:sourceorgid"
+                        | "aws:sourceorgpaths"
+                )
+            }),
+            _ => false,
+        })
+    })
 }
 
 /// CloudFormation omits `ManagedPolicyArns` when nothing is attached.
@@ -607,32 +681,36 @@ impl AwsProvider {
         Ok(parse_credential_report(&csv))
     }
 
-    /// IAM users read through Cloud Control, which answers JSON and already
-    /// carries the inline policies and the permissions boundary — the two
-    /// things `iam:ListUsers` does not return.
+    /// IAM users as [`AuthorizationDetails`] carries them: the inline
+    /// policies, attached policies, groups and permissions boundary that
+    /// `iam:ListUsers` does not return.
     async fn iam_users(&self) -> Result<Arc<Vec<Value>>, ProviderError> {
-        self.cloud_control_resources("AWS::IAM::User").await
+        Ok(Arc::new(self.authorization_details().await?.users.clone()))
     }
 
     async fn gather_roles(&self, object: &str) -> Result<Vec<Value>, ProviderError> {
-        let roles = self.cloud_control_resources("AWS::IAM::Role").await?;
-        Ok(roles
+        let details = self.authorization_details().await?;
+        let docs = self.managed_policy_documents().await?;
+        let now = Utc::now();
+        Ok(details
+            .roles
             .iter()
-            .filter_map(|r| normalize_role(object, r.get("Properties")?))
+            .filter_map(|r| normalize_role(object, r.get("Properties")?, &docs, now))
             .collect())
     }
 
-    /// CIS 1.18 asks whether *the account* has a support role — one fact, one
+    /// CIS 1.17 asks whether *the account* has a support role — one fact, one
     /// verdict. Stamping it on every role object instead meant an account with
     /// fifty roles reported the same finding fifty times.
     ///
     /// It gets its own object rather than joining the account summary so that a
-    /// Cloud Control listing failure costs only this check: the answer is only
-    /// meaningful on a complete listing, and an incomplete one returns Err
-    /// before reaching here.
+    /// failed role listing costs only this check: the answer is only meaningful
+    /// on a complete listing, and an incomplete one returns Err before reaching
+    /// here.
     async fn gather_support_role(&self) -> Result<Vec<Value>, ProviderError> {
-        let roles = self.cloud_control_resources("AWS::IAM::Role").await?;
-        let exists = roles
+        let details = self.authorization_details().await?;
+        let exists = details
+            .roles
             .iter()
             .any(|r| managed_policy_arns(r.pointer("/Properties")).contains(&SUPPORT_ACCESS_ARN));
         Ok(vec![json!({ "support_role_exists": exists })])
@@ -671,7 +749,9 @@ impl AwsProvider {
         Ok(vec![credential_report_object(&report, Utc::now())?])
     }
 
-    async fn gather_account_summary(&self) -> Result<Vec<Value>, ProviderError> {
+    /// `AccountAccessKeysPresent` and `AccountMFAEnabled` from the account
+    /// summary.
+    async fn account_summary_counts(&self) -> Result<(i64, i64), ProviderError> {
         let doc = self.iam_call("GetAccountSummary", &[]).await?;
         let map = doc
             .pointer("/GetAccountSummaryResult/SummaryMap")
@@ -690,6 +770,11 @@ impl AwsProvider {
             ));
         };
 
+        Ok((keys, mfa))
+    }
+
+    async fn gather_account_summary(&self) -> Result<Vec<Value>, ProviderError> {
+        let (keys, mfa) = self.account_summary_counts().await?;
         Ok(vec![json!({
             "account_access_keys_present": keys,
             "account_mfa_enabled": mfa,
@@ -715,6 +800,12 @@ impl AwsProvider {
     }
 
     async fn gather_virtual_mfa_devices(&self) -> Result<Vec<Value>, ProviderError> {
+        let root_virtual_mfa = self.root_has_virtual_mfa().await?;
+        Ok(vec![json!({ "root_virtual_mfa": root_virtual_mfa })])
+    }
+
+    /// Whether a virtual MFA device is assigned to the root user.
+    async fn root_has_virtual_mfa(&self) -> Result<bool, ProviderError> {
         let mut root_virtual_mfa = false;
         let mut marker: Option<String> = None;
         loop {
@@ -744,7 +835,7 @@ impl AwsProvider {
                 break;
             }
         }
-        Ok(vec![json!({ "root_virtual_mfa": root_virtual_mfa })])
+        Ok(root_virtual_mfa)
     }
 
     async fn gather_server_certificates(&self) -> Result<Vec<Value>, ProviderError> {
@@ -790,6 +881,770 @@ impl AwsProvider {
     }
 }
 
+// ─────────────── authorization details: users, groups, roles, policies ───────────────
+
+/// `iam:GetAccountAuthorizationDetails`, every page merged, with each entity
+/// reshaped to the CloudFormation property names (`UserName`, `Policies`,
+/// `ManagedPolicyArns`…) the normalizers above were first written against.
+///
+/// One paginated call answers what Cloud Control needed one `GetResource` per
+/// user and per role for, and it is the call AWS documents for exactly this
+/// purpose (an IAM snapshot for audit).
+#[derive(Debug, Default)]
+pub(crate) struct AuthorizationDetails {
+    pub users: Vec<Value>,
+    pub groups: Vec<Value>,
+    pub roles: Vec<Value>,
+    /// Customer-managed policies: `PolicyName`, `Arn`, `AttachmentCount`,
+    /// `Document` (the default version, parsed).
+    pub policies: Vec<Value>,
+}
+
+/// `<member><PolicyName/><PolicyDocument/></member>` lists → CloudFormation's
+/// `Policies: [{PolicyName, PolicyDocument}]`.
+fn inline_list(entity: &Value, key: &str) -> Value {
+    Value::Array(
+        members(entity.get(key))
+            .into_iter()
+            .map(|m| {
+                json!({
+                    "PolicyName": m.get("PolicyName").cloned().unwrap_or(Value::Null),
+                    "PolicyDocument": m.get("PolicyDocument").cloned().unwrap_or(Value::Null),
+                })
+            })
+            .collect(),
+    )
+}
+
+fn attached_arns(entity: &Value) -> Value {
+    Value::Array(
+        members(entity.get("AttachedManagedPolicies"))
+            .into_iter()
+            .filter_map(|m| m.get("PolicyArn").cloned())
+            .collect(),
+    )
+}
+
+fn text<'a>(entity: &'a Value, key: &str) -> Option<&'a str> {
+    entity
+        .get(key)
+        .and_then(|v| v.as_str())
+        .filter(|s| !s.is_empty())
+}
+
+/// Copy the scalar fields that are present; an absent one stays absent.
+fn copy_fields(entity: &Value, keys: &[&str], into: &mut Map<String, Value>) {
+    for key in keys {
+        if let Some(v) = text(entity, key) {
+            into.insert((*key).to_string(), json!(v));
+        }
+    }
+}
+
+fn boundary_arn(entity: &Value) -> Option<&str> {
+    entity
+        .pointer("/PermissionsBoundary/PermissionsBoundaryArn")
+        .and_then(|v| v.as_str())
+        .filter(|s| !s.is_empty())
+}
+
+impl AuthorizationDetails {
+    /// Merge one `GetAccountAuthorizationDetailsResult` page.
+    fn merge_page(&mut self, result: &Value) {
+        for u in members(result.get("UserDetailList")) {
+            let Some(name) = text(u, "UserName") else {
+                continue;
+            };
+            let mut p = Map::new();
+            copy_fields(u, &["UserName", "Arn", "Path", "CreateDate"], &mut p);
+            p.insert("Policies".into(), inline_list(u, "UserPolicyList"));
+            p.insert("ManagedPolicyArns".into(), attached_arns(u));
+            p.insert(
+                "Groups".into(),
+                Value::Array(members(u.get("GroupList")).into_iter().cloned().collect()),
+            );
+            if let Some(b) = boundary_arn(u) {
+                p.insert("PermissionsBoundary".into(), json!(b));
+            }
+            self.users
+                .push(json!({ "Identifier": name, "Properties": Value::Object(p) }));
+        }
+        for g in members(result.get("GroupDetailList")) {
+            if text(g, "GroupName").is_none() {
+                continue;
+            }
+            let mut p = Map::new();
+            copy_fields(g, &["GroupName", "Arn", "Path", "CreateDate"], &mut p);
+            p.insert("Policies".into(), inline_list(g, "GroupPolicyList"));
+            p.insert("ManagedPolicyArns".into(), attached_arns(g));
+            self.groups.push(json!({ "Properties": Value::Object(p) }));
+        }
+        for r in members(result.get("RoleDetailList")) {
+            if text(r, "RoleName").is_none() {
+                continue;
+            }
+            let mut p = Map::new();
+            copy_fields(
+                r,
+                &[
+                    "RoleName",
+                    "Arn",
+                    "Path",
+                    "CreateDate",
+                    "AssumeRolePolicyDocument",
+                ],
+                &mut p,
+            );
+            p.insert("Policies".into(), inline_list(r, "RolePolicyList"));
+            p.insert("ManagedPolicyArns".into(), attached_arns(r));
+            if let Some(used) = r
+                .pointer("/RoleLastUsed/LastUsedDate")
+                .and_then(|v| v.as_str())
+            {
+                if !used.is_empty() {
+                    p.insert("RoleLastUsed".into(), json!(used));
+                }
+            }
+            if let Some(b) = boundary_arn(r) {
+                p.insert("PermissionsBoundary".into(), json!(b));
+            }
+            self.roles.push(json!({ "Properties": Value::Object(p) }));
+        }
+        for pol in members(result.get("Policies")) {
+            let Some(arn) = text(pol, "Arn") else {
+                continue;
+            };
+            let document = members(pol.get("PolicyVersionList"))
+                .into_iter()
+                .find(|v| v.get("IsDefaultVersion").and_then(as_bool) == Some(true))
+                .and_then(|v| v.get("Document"))
+                .and_then(policy_document);
+            // A managed policy whose default version cannot be read cannot be
+            // judged; it is left out rather than scored as harmless.
+            let Some(document) = document else {
+                tracing::warn!(
+                    arn,
+                    "AWS: managed policy without a readable default version; skipped"
+                );
+                continue;
+            };
+            self.policies.push(json!({
+                "PolicyName": text(pol, "PolicyName"),
+                "Arn": arn,
+                "AttachmentCount": pol.get("AttachmentCount").and_then(as_u64).unwrap_or(0),
+                "Document": document,
+                "IsAwsManaged": false,
+            }));
+        }
+    }
+}
+
+/// What a policy document grants, as the rules read it. Shared by managed and
+/// inline policies.
+fn policy_facts(doc: &Value, into: &mut Map<String, Value>) {
+    let service_wildcards = service_wildcard_actions(doc);
+    into.insert("has_admin_access".into(), json!(grants_full_admin(doc)));
+    into.insert(
+        "has_wildcard_action".into(),
+        json!(!service_wildcards.is_empty()),
+    );
+    into.insert("service_wildcard_actions".into(), json!(service_wildcards));
+    into.insert(
+        "has_wildcard_resource".into(),
+        json!(has_wildcard_resource(doc)),
+    );
+    into.insert(
+        "allows_decrypt_on_all_kms_keys".into(),
+        json!(allows_decrypt_on_all_kms_keys(doc)),
+    );
+    into.insert(
+        "privilege_escalation_paths".into(),
+        json!(privilege_escalation_paths(doc)),
+    );
+    into.insert(
+        "allows_full_kms_access".into(),
+        json!(allows_full_service(doc, "kms")),
+    );
+    into.insert(
+        "allows_full_cloudtrail_access".into(),
+        json!(allows_full_service(doc, "cloudtrail")),
+    );
+    into.insert(
+        "allows_assume_any_role".into(),
+        json!(allows(doc, "sts:AssumeRole", true)),
+    );
+}
+
+/// How many users, groups and roles of the snapshot attach each managed
+/// policy. Counted from the entities rather than read from `AttachmentCount`,
+/// so the answer is consistent with the entity listing it was read with (and
+/// an emulator's stale counter cannot make an unattached policy look
+/// attached).
+fn attachment_counts(details: &AuthorizationDetails) -> HashMap<String, u64> {
+    let mut counts: HashMap<String, u64> = HashMap::new();
+    for entity in details
+        .users
+        .iter()
+        .chain(&details.groups)
+        .chain(&details.roles)
+    {
+        for arn in managed_policy_arns(entity.get("Properties")) {
+            *counts.entry(arn.to_string()).or_default() += 1;
+        }
+    }
+    counts
+}
+
+/// One `aws_iam_policy` per managed policy (customer-managed, and AWS-managed
+/// ones attached in the account), `attachments` being its attachment count.
+fn managed_policy_object(policy: &Value, attachments: u64) -> Option<Value> {
+    let arn = policy.get("Arn")?.as_str()?;
+    let doc = policy.get("Document")?;
+    let mut obj = Map::new();
+    obj.insert(
+        "name".into(),
+        policy.get("PolicyName").cloned().unwrap_or(Value::Null),
+    );
+    obj.insert("arn".into(), json!(arn));
+    obj.insert(
+        "is_aws_managed".into(),
+        json!(policy
+            .get("IsAwsManaged")
+            .and_then(as_bool)
+            .unwrap_or(false)),
+    );
+    obj.insert("attachment_count".into(), json!(attachments));
+    obj.insert("is_attached".into(), json!(attachments > 0));
+    // CIS 1.22 is about this one AWS-managed policy being attached at all.
+    obj.insert(
+        "allows_cloudshell_full_access".into(),
+        json!(arn == CLOUDSHELL_FULL_ACCESS_ARN && attachments > 0),
+    );
+    policy_facts(doc, &mut obj);
+    Some(Value::Object(obj))
+}
+
+/// One `aws_iam_inline_policy` per inline policy of a user, group or role.
+fn inline_policy_objects(details: &AuthorizationDetails) -> Vec<Value> {
+    let mut out = Vec::new();
+    for (kind, list, name_key) in [
+        ("user", &details.users, "UserName"),
+        ("group", &details.groups, "GroupName"),
+        ("role", &details.roles, "RoleName"),
+    ] {
+        for entity in list {
+            let Some(props) = entity.get("Properties") else {
+                continue;
+            };
+            for policy in props
+                .get("Policies")
+                .and_then(|v| v.as_array())
+                .into_iter()
+                .flatten()
+            {
+                let name = policy.get("PolicyName").cloned().unwrap_or(Value::Null);
+                let Some(doc) = policy.get("PolicyDocument").and_then(policy_document) else {
+                    tracing::warn!(%kind, policy = %name, "AWS: unreadable inline policy; skipped");
+                    continue;
+                };
+                let mut obj = Map::new();
+                obj.insert("name".into(), name);
+                obj.insert("principal_type".into(), json!(kind));
+                obj.insert(
+                    "principal_name".into(),
+                    props.get(name_key).cloned().unwrap_or(Value::Null),
+                );
+                obj.insert(
+                    "principal_arn".into(),
+                    props.get("Arn").cloned().unwrap_or(Value::Null),
+                );
+                policy_facts(&doc, &mut obj);
+                out.push(Value::Object(obj));
+            }
+        }
+    }
+    out
+}
+
+fn groups_by_name(details: &AuthorizationDetails) -> HashMap<&str, &Value> {
+    details
+        .groups
+        .iter()
+        .filter_map(|g| {
+            let props = g.get("Properties")?;
+            Some((props.get("GroupName")?.as_str()?, props))
+        })
+        .collect()
+}
+
+fn user_group_names(props: &Value) -> Vec<&str> {
+    string_list(props.get("Groups"))
+}
+
+/// One `aws_iam_group` per group.
+fn group_objects(details: &AuthorizationDetails, docs: &PolicyDocs) -> Vec<Value> {
+    details
+        .groups
+        .iter()
+        .filter_map(|g| {
+            let props = g.get("Properties")?;
+            let name = props.get("GroupName")?.as_str()?;
+            let members = details
+                .users
+                .iter()
+                .filter(|u| {
+                    u.get("Properties")
+                        .is_some_and(|p| user_group_names(p).contains(&name))
+                })
+                .count();
+            Some(json!({
+                "name": name,
+                "arn": props.get("Arn").cloned().unwrap_or(Value::Null),
+                "users_count": members,
+                "inline_policies_count": inline_policy_count(props),
+                "attached_policies_count": managed_policy_arns(Some(props)).len(),
+                "has_admin_access": entity_grants_admin(props, docs),
+                "has_cloudshell_full_access":
+                    entity_has_managed_policy(props, CLOUDSHELL_FULL_ACCESS_ARN),
+            }))
+        })
+        .collect()
+}
+
+/// What IAM says about one user's sign-in credentials, read user by user.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct UserCredentials {
+    /// `GetLoginProfile`: present when the user has a console password.
+    pub login_profile_created: Option<DateTime<Utc>>,
+    pub has_login_profile: bool,
+    /// `ListUsers` `PasswordLastUsed`: absent when the password was never used.
+    pub password_last_used: Option<DateTime<Utc>>,
+    /// `ListMFADevices` serial numbers.
+    pub mfa_serials: Vec<String>,
+    pub keys: Vec<UserAccessKey>,
+}
+
+#[derive(Debug, Clone)]
+pub(crate) struct UserAccessKey {
+    pub id: String,
+    pub active: bool,
+    pub created: Option<DateTime<Utc>>,
+    pub last_used: Option<DateTime<Utc>>,
+}
+
+/// A virtual MFA device's serial number is its ARN (`arn:aws:iam::…:mfa/…`);
+/// a hardware TOTP token has the vendor serial (`GAHT12345678`) and a FIDO
+/// security key an `…:u2f/…` ARN.
+fn is_virtual_mfa(serial: &str) -> bool {
+    serial.starts_with("arn:") && serial.contains(":mfa/")
+}
+
+/// One `aws_iam_user`, or `None` when the user has no name.
+fn user_detail_object(
+    props: &Value,
+    creds: &UserCredentials,
+    groups: &HashMap<&str, &Value>,
+    docs: &PolicyDocs,
+    now: DateTime<Utc>,
+) -> Option<Value> {
+    let name = props.get("UserName")?.as_str()?;
+    let created = props
+        .get("CreateDate")
+        .and_then(|v| v.as_str())
+        .and_then(parse_aws_timestamp);
+    let user_groups: Vec<&Value> = user_group_names(props)
+        .iter()
+        .filter_map(|g| groups.get(g).copied())
+        .collect();
+
+    let keys: Vec<Value> = creds
+        .keys
+        .iter()
+        .map(|k| {
+            // A key that has never been used has been unused since it was
+            // created: that is what IAM's creation date states.
+            let unused_since = k.last_used.or(k.created);
+            json!({
+                "id": k.id,
+                "active": k.active,
+                "age_days": k.created.map(|t| days_between(t, now)).unwrap_or(0),
+                "unused_days": unused_since.map(|t| days_between(t, now)).unwrap_or(0),
+                "never_used": k.last_used.is_none(),
+            })
+        })
+        .collect();
+    let active: Vec<&UserAccessKey> = creds.keys.iter().filter(|k| k.active).collect();
+    let oldest_active = active
+        .iter()
+        .filter_map(|k| k.created)
+        .map(|t| days_between(t, now))
+        .max()
+        .unwrap_or(0);
+    let stalest_active = active
+        .iter()
+        .filter_map(|k| k.last_used.or(k.created))
+        .map(|t| days_between(t, now))
+        .max()
+        .unwrap_or(0);
+
+    // A console password that was never used has been unused since it was
+    // set. A user without one has no unused password: 0, not a placeholder.
+    let console_unused = if creds.has_login_profile {
+        creds
+            .password_last_used
+            .or(creds.login_profile_created)
+            .or(created)
+            .map(|t| days_between(t, now))
+            .unwrap_or(0)
+    } else {
+        0
+    };
+
+    let has_admin = entity_grants_admin(props, docs)
+        || user_groups.iter().any(|g| entity_grants_admin(g, docs));
+    let cloudshell = entity_has_managed_policy(props, CLOUDSHELL_FULL_ACCESS_ARN)
+        || user_groups
+            .iter()
+            .any(|g| entity_has_managed_policy(g, CLOUDSHELL_FULL_ACCESS_ARN));
+
+    Some(json!({
+        "name": name,
+        "arn": props.get("Arn").cloned().unwrap_or(Value::Null),
+        "age_days": created.map(|t| days_between(t, now)).unwrap_or(0),
+        "console_access": creds.has_login_profile,
+        "console_password_unused_days": console_unused,
+        "mfa_enabled": !creds.mfa_serials.is_empty(),
+        "mfa_devices_count": creds.mfa_serials.len(),
+        "hardware_mfa_enabled": creds.mfa_serials.iter().any(|s| !is_virtual_mfa(s)),
+        "access_keys": keys,
+        "active_access_keys_count": active.len(),
+        "oldest_active_access_key_age_days": oldest_active,
+        "stalest_active_access_key_unused_days": stalest_active,
+        // CIS 1.11: a console user holding an active key that was never used
+        // is the "key created at user setup by default" pattern.
+        "console_user_with_unused_access_key":
+            creds.has_login_profile && active.iter().any(|k| k.last_used.is_none()),
+        "inline_policies_count": inline_policy_count(props),
+        "attached_policies_count": managed_policy_arns(Some(props)).len(),
+        "groups_count": user_groups.len(),
+        "has_admin_access": has_admin,
+        "has_cloudshell_full_access": cloudshell,
+        "has_permissions_boundary": props.get("PermissionsBoundary").is_some(),
+    }))
+}
+
+/// The account-level `aws_iam_account` object: the root user and the password
+/// policy, the facts no per-user object can carry.
+fn account_object(
+    root_keys_present: i64,
+    root_mfa: i64,
+    root_virtual_mfa: bool,
+    password_policy_exists: bool,
+) -> Value {
+    json!({
+        "root_access_keys_present": root_keys_present > 0,
+        "root_mfa_enabled": root_mfa > 0,
+        // Hardware MFA on root: MFA is on and the device is not a virtual one.
+        // `root_virtual_mfa` alone cannot say this — a root user with no MFA
+        // at all has no virtual device either.
+        "root_hardware_mfa_enabled": root_mfa > 0 && !root_virtual_mfa,
+        "password_policy_exists": password_policy_exists,
+    })
+}
+
+impl AwsProvider {
+    /// Every page of a paginated IAM list call (`IsTruncated` / `Marker`), as
+    /// the members of `list_key` under `<action>Result`.
+    async fn iam_list(
+        &self,
+        action: &str,
+        params: &[(&str, String)],
+        list_key: &str,
+    ) -> Result<Vec<Value>, ProviderError> {
+        let result_key = format!("{action}Result");
+        let mut out = Vec::new();
+        let mut marker: Option<String> = None;
+        loop {
+            let mut p: Vec<(&str, String)> = params.to_vec();
+            if let Some(m) = &marker {
+                p.push(("Marker", m.clone()));
+            }
+            let doc = self.iam_call(action, &p).await?;
+            let result = doc
+                .get(&result_key)
+                .ok_or_else(|| ProviderError::Api(format!("IAM {action}: no result")))?;
+            out.extend(members(result.get(list_key)).into_iter().cloned());
+            marker = next_marker(result);
+            if marker.is_none() {
+                return Ok(out);
+            }
+        }
+    }
+
+    pub(super) async fn authorization_details(
+        &self,
+    ) -> Result<Arc<AuthorizationDetails>, ProviderError> {
+        self.memoized("iam.authorization_details", || async {
+            let mut details = AuthorizationDetails::default();
+            let mut marker: Option<String> = None;
+            loop {
+                let mut params: Vec<(&str, String)> = vec![
+                    ("Filter.member.1", "User".into()),
+                    ("Filter.member.2", "Group".into()),
+                    ("Filter.member.3", "Role".into()),
+                    ("Filter.member.4", "LocalManagedPolicy".into()),
+                ];
+                if let Some(m) = &marker {
+                    params.push(("Marker", m.clone()));
+                }
+                let doc = self
+                    .iam_call("GetAccountAuthorizationDetails", &params)
+                    .await?;
+                let result = doc
+                    .get("GetAccountAuthorizationDetailsResult")
+                    .ok_or_else(|| {
+                        ProviderError::Api("IAM GetAccountAuthorizationDetails: no result".into())
+                    })?;
+                details.merge_page(result);
+                marker = next_marker(result);
+                if marker.is_none() {
+                    return Ok(details);
+                }
+            }
+        })
+        .await
+    }
+
+    /// AWS-managed policies attached somewhere in the account, each with its
+    /// default version's document. `GetAccountAuthorizationDetails` would
+    /// return every AWS-managed policy in existence (over a thousand, several
+    /// megabytes); `ListPolicies(OnlyAttached)` returns the few that matter.
+    async fn aws_attached_policies(&self) -> Result<Arc<Vec<Value>>, ProviderError> {
+        use futures::stream::{self, StreamExt, TryStreamExt};
+        self.memoized("iam.aws_attached_policies", || async {
+            let listed = self
+                .iam_list(
+                    "ListPolicies",
+                    &[("Scope", "AWS".into()), ("OnlyAttached", "true".into())],
+                    "Policies",
+                )
+                .await?;
+            stream::iter(listed)
+                .map(|p| async move {
+                    let arn = text(&p, "Arn").ok_or_else(|| {
+                        ProviderError::Api("IAM ListPolicies: a policy has no Arn".into())
+                    })?;
+                    let version = text(&p, "DefaultVersionId").ok_or_else(|| {
+                        ProviderError::Api(format!(
+                            "IAM ListPolicies: {arn} has no default version"
+                        ))
+                    })?;
+                    let doc = self
+                        .iam_call(
+                            "GetPolicyVersion",
+                            &[
+                                ("PolicyArn", arn.to_string()),
+                                ("VersionId", version.to_string()),
+                            ],
+                        )
+                        .await?;
+                    // An attached AWS-managed policy that cannot be read would
+                    // hide an admin grant; the whole listing fails instead.
+                    let document = doc
+                        .pointer("/GetPolicyVersionResult/PolicyVersion/Document")
+                        .and_then(policy_document)
+                        .ok_or_else(|| {
+                            ProviderError::Api(format!(
+                                "IAM GetPolicyVersion: {arn} has no readable document"
+                            ))
+                        })?;
+                    Ok::<Value, ProviderError>(json!({
+                        "PolicyName": text(&p, "PolicyName"),
+                        "Arn": arn,
+                        "AttachmentCount": p.get("AttachmentCount").and_then(as_u64).unwrap_or(0),
+                        "Document": document,
+                        "IsAwsManaged": true,
+                    }))
+                })
+                .buffer_unordered(self.concurrency)
+                .try_collect::<Vec<Value>>()
+                .await
+        })
+        .await
+    }
+
+    /// Customer-managed and attached AWS-managed documents, by ARN.
+    async fn managed_policy_documents(&self) -> Result<PolicyDocs, ProviderError> {
+        let details = self.authorization_details().await?;
+        let aws = self.aws_attached_policies().await?;
+        Ok(details
+            .policies
+            .iter()
+            .chain(aws.iter())
+            .filter_map(|p| {
+                Some((
+                    p.get("Arn")?.as_str()?.to_string(),
+                    p.get("Document")?.clone(),
+                ))
+            })
+            .collect())
+    }
+
+    async fn gather_managed_policies(&self) -> Result<Vec<Value>, ProviderError> {
+        let details = self.authorization_details().await?;
+        let aws = self.aws_attached_policies().await?;
+        let counts = attachment_counts(&details);
+        Ok(details
+            .policies
+            .iter()
+            .chain(aws.iter())
+            .filter_map(|p| {
+                let arn = p.get("Arn")?.as_str()?;
+                managed_policy_object(p, counts.get(arn).copied().unwrap_or(0))
+            })
+            .collect())
+    }
+
+    async fn gather_inline_policies(&self) -> Result<Vec<Value>, ProviderError> {
+        Ok(inline_policy_objects(&*self.authorization_details().await?))
+    }
+
+    async fn gather_groups(&self) -> Result<Vec<Value>, ProviderError> {
+        let details = self.authorization_details().await?;
+        let docs = self.managed_policy_documents().await?;
+        Ok(group_objects(&details, &docs))
+    }
+
+    /// One user's console password, MFA devices and access keys. Any failed
+    /// call fails the user: a missing MFA listing must not read as "no MFA".
+    async fn user_credentials(
+        &self,
+        user: &str,
+        password_last_used: Option<DateTime<Utc>>,
+    ) -> Result<UserCredentials, ProviderError> {
+        let name = [("UserName", user.to_string())];
+        let (has_login_profile, login_profile_created) =
+            match self.iam_call("GetLoginProfile", &name).await {
+                Ok(doc) => (
+                    true,
+                    doc.pointer("/GetLoginProfileResult/LoginProfile/CreateDate")
+                        .and_then(|v| v.as_str())
+                        .and_then(parse_aws_timestamp),
+                ),
+                // NoSuchEntity is IAM's answer for "this user has no password".
+                Err(ProviderError::NotFound(_)) => (false, None),
+                Err(e) => return Err(e),
+            };
+        let mfa_serials = self
+            .iam_list("ListMFADevices", &name, "MFADevices")
+            .await?
+            .iter()
+            .filter_map(|d| text(d, "SerialNumber").map(String::from))
+            .collect();
+        let mut keys = Vec::new();
+        for key in self
+            .iam_list("ListAccessKeys", &name, "AccessKeyMetadata")
+            .await?
+        {
+            let Some(id) = text(&key, "AccessKeyId") else {
+                continue;
+            };
+            let used = self
+                .iam_call("GetAccessKeyLastUsed", &[("AccessKeyId", id.to_string())])
+                .await?;
+            keys.push(UserAccessKey {
+                id: id.to_string(),
+                active: text(&key, "Status") == Some("Active"),
+                created: text(&key, "CreateDate").and_then(parse_aws_timestamp),
+                last_used: used
+                    .pointer("/GetAccessKeyLastUsedResult/AccessKeyLastUsed/LastUsedDate")
+                    .and_then(|v| v.as_str())
+                    .and_then(parse_aws_timestamp),
+            });
+        }
+        Ok(UserCredentials {
+            login_profile_created,
+            has_login_profile,
+            password_last_used,
+            mfa_serials,
+            keys,
+        })
+    }
+
+    async fn gather_user_details(&self) -> Result<Vec<Value>, ProviderError> {
+        use futures::stream::{self, StreamExt};
+        let details = self.authorization_details().await?;
+        let docs = self.managed_policy_documents().await?;
+        // `PasswordLastUsed` is only in ListUsers.
+        let password_used: HashMap<String, Option<DateTime<Utc>>> = self
+            .iam_list("ListUsers", &[], "Users")
+            .await?
+            .iter()
+            .filter_map(|u| {
+                Some((
+                    text(u, "UserName")?.to_string(),
+                    text(u, "PasswordLastUsed").and_then(parse_aws_timestamp),
+                ))
+            })
+            .collect();
+        let groups = groups_by_name(&details);
+        let now = Utc::now();
+
+        let users: Vec<(&Value, String)> = details
+            .users
+            .iter()
+            .filter_map(|u| {
+                let props = u.get("Properties")?;
+                Some((props, props.get("UserName")?.as_str()?.to_string()))
+            })
+            .collect();
+        // Owned inputs: a stream of borrowed tuples trips the higher-ranked
+        // lifetime check of the boxed gather future.
+        let inputs: Vec<(usize, String, Option<DateTime<Utc>>)> = users
+            .iter()
+            .enumerate()
+            .map(|(i, (_, name))| (i, name.clone(), password_used.get(name).copied().flatten()))
+            .collect();
+        let creds: Vec<(usize, Result<UserCredentials, ProviderError>)> = stream::iter(inputs)
+            .map(|(i, name, used)| async move { (i, self.user_credentials(&name, used).await) })
+            .buffer_unordered(self.concurrency)
+            .collect()
+            .await;
+
+        let mut out = Vec::new();
+        for (i, result) in creds {
+            let (props, name) = &users[i];
+            match result {
+                Ok(c) => out.extend(user_detail_object(props, &c, &groups, &docs, now)),
+                // Throttling or a missing permission fails the whole type:
+                // a partial listing would read as fewer users than exist.
+                Err(e @ (ProviderError::Auth(_) | ProviderError::RateLimited { .. })) => {
+                    return Err(e)
+                }
+                // The user was deleted between the listing and the detail
+                // reads; it no longer exists, so it has nothing to report.
+                Err(ProviderError::NotFound(_)) => {
+                    tracing::debug!(user = %name, "AWS: user vanished during the scan");
+                }
+                Err(e) => return Err(e),
+            }
+        }
+        Ok(out)
+    }
+
+    async fn gather_account(&self) -> Result<Vec<Value>, ProviderError> {
+        let (keys, mfa) = self.account_summary_counts().await?;
+        let root_virtual = self.root_has_virtual_mfa().await?;
+        let policy = self.password_policy().await?;
+        Ok(vec![account_object(
+            keys,
+            mfa,
+            root_virtual,
+            policy.is_some(),
+        )])
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -797,6 +1652,10 @@ mod tests {
 
     fn now() -> DateTime<Utc> {
         Utc.with_ymd_and_hms(2025, 6, 1, 0, 0, 0).unwrap()
+    }
+
+    fn role(object: &str, props: &Value) -> Option<Value> {
+        normalize_role(object, props, &HashMap::new(), now())
     }
 
     #[test]
@@ -810,7 +1669,7 @@ mod tests {
                                 "Action": "sts:AssumeRole" }]
             }
         });
-        let r = normalize_role("aws_iam_role", &props).unwrap();
+        let r = role("aws_iam_role", &props).unwrap();
         assert_eq!(r["has_star_principal"], json!(true));
         // The account-level support-role answer is no longer stamped on each
         // role; it has its own single-object type.
@@ -829,7 +1688,7 @@ mod tests {
             }]}
         });
         assert_eq!(
-            normalize_role("aws_iam_role", &bare).unwrap()["cross_account_without_external_id"],
+            role("aws_iam_role", &bare).unwrap()["cross_account_without_external_id"],
             json!(true)
         );
 
@@ -844,7 +1703,7 @@ mod tests {
             }]}
         });
         assert_eq!(
-            normalize_role("aws_iam_role", &pinned).unwrap()["cross_account_without_external_id"],
+            role("aws_iam_role", &pinned).unwrap()["cross_account_without_external_id"],
             json!(false)
         );
 
@@ -859,7 +1718,7 @@ mod tests {
             }]}
         });
         assert_eq!(
-            normalize_role("aws_iam_role", &same).unwrap()["cross_account_without_external_id"],
+            role("aws_iam_role", &same).unwrap()["cross_account_without_external_id"],
             json!(false)
         );
 
@@ -873,7 +1732,7 @@ mod tests {
                 "Action": "sts:AssumeRole"
             }]}
         });
-        let s = normalize_role("aws_iam_role", &service).unwrap();
+        let s = role("aws_iam_role", &service).unwrap();
         assert_eq!(s["cross_account_without_external_id"], json!(false));
         assert_eq!(s["has_star_principal"], json!(false));
     }
@@ -895,7 +1754,7 @@ mod tests {
 
         let managed = base(json!({ "ManagedPolicyArns": [ADMINISTRATOR_ACCESS_ARN] }));
         assert_eq!(
-            normalize_role("iam_role", &managed).unwrap()["has_admin_policy"],
+            role("iam_role", &managed).unwrap()["has_admin_policy"],
             json!(true)
         );
 
@@ -906,7 +1765,7 @@ mod tests {
             ]}
         }]}));
         assert_eq!(
-            normalize_role("iam_role", &inline).unwrap()["has_admin_policy"],
+            role("iam_role", &inline).unwrap()["has_admin_policy"],
             json!(true)
         );
 
@@ -917,7 +1776,7 @@ mod tests {
             ]}
         }]}));
         assert_eq!(
-            normalize_role("iam_role", &scoped).unwrap()["has_admin_policy"],
+            role("iam_role", &scoped).unwrap()["has_admin_policy"],
             json!(false)
         );
 
@@ -929,7 +1788,7 @@ mod tests {
             ]}
         }]}));
         assert_eq!(
-            normalize_role("iam_role", &denied).unwrap()["has_admin_policy"],
+            role("iam_role", &denied).unwrap()["has_admin_policy"],
             json!(false)
         );
     }
@@ -937,7 +1796,7 @@ mod tests {
     #[test]
     fn a_role_without_a_trust_policy_is_dropped() {
         let props = json!({ "RoleName": "r", "Arn": "arn:aws:iam::123456789012:role/r" });
-        assert!(normalize_role("aws_iam_role", &props).is_none());
+        assert!(role("aws_iam_role", &props).is_none());
     }
 
     #[test]
@@ -1348,5 +2207,345 @@ mod tests {
             Some("210987654321")
         );
         assert_eq!(twelve_digit_account("not-an-account"), None);
+    }
+
+    // ── GetAccountAuthorizationDetails and what is built from it ─────────
+
+    /// Shaped on the example of the IAM API reference
+    /// (https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetAccountAuthorizationDetails.html):
+    /// Alice in the Admins group with an inline policy, the Admins group with
+    /// a customer-managed policy, an EC2 role, and the documents percent-encoded
+    /// as IAM sends them.
+    const GAAD: &str = r#"<GetAccountAuthorizationDetailsResponse xmlns="https://iam.amazonaws.com/doc/2010-05-08/">
+<GetAccountAuthorizationDetailsResult>
+  <IsTruncated>false</IsTruncated>
+  <UserDetailList>
+    <member>
+      <GroupList><member>Admins</member></GroupList>
+      <AttachedManagedPolicies/>
+      <UserId>AIDACKCEVSQ6C2EXAMPLE</UserId>
+      <Path>/</Path>
+      <UserName>Alice</UserName>
+      <Arn>arn:aws:iam::123456789012:user/Alice</Arn>
+      <CreateDate>2013-10-14T18:32:24Z</CreateDate>
+      <UserPolicyList>
+        <member>
+          <PolicyName>DenyBilling</PolicyName>
+          <PolicyDocument>%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Effect%22%3A%22Deny%22%2C%22Action%22%3A%22aws-portal%3A%2A%22%2C%22Resource%22%3A%22%2A%22%7D%5D%7D</PolicyDocument>
+        </member>
+      </UserPolicyList>
+    </member>
+    <member>
+      <GroupList/>
+      <AttachedManagedPolicies>
+        <member>
+          <PolicyName>AdministratorAccess</PolicyName>
+          <PolicyArn>arn:aws:iam::aws:policy/AdministratorAccess</PolicyArn>
+        </member>
+      </AttachedManagedPolicies>
+      <UserName>Bob</UserName>
+      <Arn>arn:aws:iam::123456789012:user/Bob</Arn>
+      <CreateDate>2013-10-14T18:32:24Z</CreateDate>
+      <UserPolicyList/>
+      <PermissionsBoundary>
+        <PermissionsBoundaryType>Policy</PermissionsBoundaryType>
+        <PermissionsBoundaryArn>arn:aws:iam::123456789012:policy/Boundary</PermissionsBoundaryArn>
+      </PermissionsBoundary>
+    </member>
+  </UserDetailList>
+  <GroupDetailList>
+    <member>
+      <GroupId>AIDACKCEVSQ6C7EXAMPLE</GroupId>
+      <AttachedManagedPolicies>
+        <member>
+          <PolicyName>create-update-delete-set-managed-policies</PolicyName>
+          <PolicyArn>arn:aws:iam::123456789012:policy/create-update-delete-set-managed-policies</PolicyArn>
+        </member>
+      </AttachedManagedPolicies>
+      <GroupName>Admins</GroupName>
+      <Path>/</Path>
+      <Arn>arn:aws:iam::123456789012:group/Admins</Arn>
+      <CreateDate>2013-10-14T18:32:24Z</CreateDate>
+      <GroupPolicyList/>
+    </member>
+  </GroupDetailList>
+  <RoleDetailList>
+    <member>
+      <RolePolicyList/>
+      <AttachedManagedPolicies/>
+      <InstanceProfileList/>
+      <RoleId>AROA1234567890EXAMPLE</RoleId>
+      <Path>/</Path>
+      <RoleName>EC2role</RoleName>
+      <Arn>arn:aws:iam::123456789012:role/EC2role</Arn>
+      <CreateDate>2014-07-30T17:09:20Z</CreateDate>
+      <AssumeRolePolicyDocument>%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Effect%22%3A%22Allow%22%2C%22Principal%22%3A%7B%22Service%22%3A%22ec2.amazonaws.com%22%7D%2C%22Action%22%3A%22sts%3AAssumeRole%22%7D%5D%7D</AssumeRolePolicyDocument>
+      <RoleLastUsed><LastUsedDate>2025-05-31T00:00:00Z</LastUsedDate><Region>us-east-1</Region></RoleLastUsed>
+    </member>
+  </RoleDetailList>
+  <Policies>
+    <member>
+      <PolicyName>create-update-delete-set-managed-policies</PolicyName>
+      <DefaultVersionId>v1</DefaultVersionId>
+      <PolicyId>ANPAJ2UCCR6DPCEXAMPLE</PolicyId>
+      <Path>/</Path>
+      <PolicyVersionList>
+        <member>
+          <Document>%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%7B%22Effect%22%3A%22Allow%22%2C%22Action%22%3A%5B%22iam%3ACreatePolicy%22%2C%22iam%3ACreatePolicyVersion%22%2C%22iam%3ADeletePolicy%22%2C%22iam%3ADeletePolicyVersion%22%2C%22iam%3AGetPolicy%22%2C%22iam%3AGetPolicyVersion%22%2C%22iam%3AListPolicies%22%2C%22iam%3AListPolicyVersions%22%2C%22iam%3ASetDefaultPolicyVersion%22%5D%2C%22Resource%22%3A%22%2A%22%7D%7D</Document>
+          <IsDefaultVersion>true</IsDefaultVersion>
+          <VersionId>v1</VersionId>
+          <CreateDate>2015-02-06T19:58:34Z</CreateDate>
+        </member>
+      </PolicyVersionList>
+      <Arn>arn:aws:iam::123456789012:policy/create-update-delete-set-managed-policies</Arn>
+      <AttachmentCount>1</AttachmentCount>
+      <CreateDate>2015-02-06T19:58:34Z</CreateDate>
+      <IsAttachable>true</IsAttachable>
+      <UpdateDate>2015-02-06T19:58:34Z</UpdateDate>
+    </member>
+    <member>
+      <PolicyName>no-default-version</PolicyName>
+      <Arn>arn:aws:iam::123456789012:policy/no-default-version</Arn>
+      <PolicyVersionList/>
+      <AttachmentCount>0</AttachmentCount>
+    </member>
+  </Policies>
+</GetAccountAuthorizationDetailsResult>
+</GetAccountAuthorizationDetailsResponse>"#;
+
+    fn details() -> AuthorizationDetails {
+        let doc = parse_xml(GAAD).unwrap();
+        let mut d = AuthorizationDetails::default();
+        d.merge_page(&doc["GetAccountAuthorizationDetailsResult"]);
+        d
+    }
+
+    fn docs(d: &AuthorizationDetails) -> PolicyDocs {
+        d.policies
+            .iter()
+            .map(|p| {
+                (
+                    p["Arn"].as_str().unwrap().to_string(),
+                    p["Document"].clone(),
+                )
+            })
+            .collect()
+    }
+
+    #[test]
+    fn reshapes_authorization_details_like_cloudformation() {
+        let d = details();
+        assert_eq!(d.users.len(), 2);
+        assert_eq!(d.groups.len(), 1);
+        assert_eq!(d.roles.len(), 1);
+        // The policy without a readable default version is left out.
+        assert_eq!(d.policies.len(), 1);
+
+        let alice = &d.users[0]["Properties"];
+        assert_eq!(alice["UserName"], json!("Alice"));
+        assert_eq!(alice["Groups"], json!(["Admins"]));
+        assert_eq!(inline_policy_count(alice), 1);
+        let bob = &d.users[1]["Properties"];
+        assert_eq!(
+            bob["PermissionsBoundary"],
+            json!("arn:aws:iam::123456789012:policy/Boundary")
+        );
+        // The pre-existing account-level object still reads the same shape.
+        let users = iam_users_object(&d.users);
+        assert_eq!(users["iam_user_count"], json!(2));
+        assert_eq!(users["users"][0]["inline_policies_count"], json!(1));
+        assert_eq!(users["users"][0]["permissions_boundary"], json!(""));
+    }
+
+    #[test]
+    fn managed_and_inline_policy_objects() {
+        let d = details();
+        let counts = attachment_counts(&d);
+        let arn = d.policies[0]["Arn"].as_str().unwrap();
+        // Attached to the Admins group.
+        assert_eq!(counts.get(arn), Some(&1));
+        let p = managed_policy_object(&d.policies[0], counts[arn]).unwrap();
+        assert_eq!(p["is_attached"], json!(true));
+        assert_eq!(p["is_aws_managed"], json!(false));
+        assert_eq!(p["has_admin_access"], json!(false));
+        assert_eq!(p["has_wildcard_resource"], json!(true));
+        let paths = p["privilege_escalation_paths"].as_array().unwrap();
+        assert!(paths.contains(&json!("iam:CreatePolicyVersion")));
+        assert!(paths.contains(&json!("iam:SetDefaultPolicyVersion")));
+        assert_eq!(p["allows_cloudshell_full_access"], json!(false));
+
+        let cloudshell = json!({
+            "PolicyName": "AWSCloudShellFullAccess", "Arn": CLOUDSHELL_FULL_ACCESS_ARN,
+            "AttachmentCount": 2, "IsAwsManaged": true,
+            "Document": {"Statement": [{"Effect": "Allow", "Action": ["cloudshell:*"], "Resource": "*"}]}
+        });
+        let attached = managed_policy_object(&cloudshell, 2).unwrap();
+        assert_eq!(attached["allows_cloudshell_full_access"], json!(true));
+        let detached = managed_policy_object(&cloudshell, 0).unwrap();
+        assert_eq!(detached["allows_cloudshell_full_access"], json!(false));
+        assert_eq!(detached["is_attached"], json!(false));
+        let cloudshell = attached;
+        assert_eq!(
+            cloudshell["service_wildcard_actions"],
+            json!(["cloudshell:*"])
+        );
+
+        let inline = inline_policy_objects(&d);
+        assert_eq!(inline.len(), 1);
+        assert_eq!(inline[0]["principal_type"], json!("user"));
+        assert_eq!(inline[0]["principal_name"], json!("Alice"));
+        // A Deny grants nothing.
+        assert_eq!(inline[0]["has_wildcard_action"], json!(false));
+        assert_eq!(inline[0]["has_admin_access"], json!(false));
+    }
+
+    #[test]
+    fn groups_count_members_and_resolve_managed_documents() {
+        let d = details();
+        let g = group_objects(&d, &docs(&d));
+        assert_eq!(g.len(), 1);
+        assert_eq!(g[0]["users_count"], json!(1));
+        assert_eq!(g[0]["attached_policies_count"], json!(1));
+        assert_eq!(g[0]["has_admin_access"], json!(false));
+    }
+
+    #[test]
+    fn roles_from_authorization_details() {
+        let d = details();
+        let r =
+            normalize_role("aws_iam_role", &d.roles[0]["Properties"], &docs(&d), now()).unwrap();
+        assert_eq!(r["is_service_linked"], json!(false));
+        // EC2 assumes its instance role for itself: not a confused deputy.
+        assert_eq!(r["service_trust_without_source_condition"], json!(false));
+        assert_eq!(r["unused_days"], json!(1));
+        assert_eq!(r["has_admin_policy"], json!(false));
+
+        let mut admin = d.roles[0]["Properties"].clone();
+        admin["ManagedPolicyArns"] = json!(["arn:aws:iam::123456789012:policy/full"]);
+        admin.as_object_mut().unwrap().remove("RoleLastUsed");
+        let mut extra = docs(&d);
+        extra.insert(
+            "arn:aws:iam::123456789012:policy/full".into(),
+            json!({"Statement": [{"Effect": "Allow", "Action": "*", "Resource": "*"}]}),
+        );
+        let r = normalize_role("aws_iam_role", &admin, &extra, now()).unwrap();
+        assert_eq!(r["has_admin_policy"], json!(true));
+        // Never used: unused since its creation date.
+        assert_eq!(r["unused_days"], json!(3958));
+        let r = normalize_role("iam_role", &admin, &extra, now()).unwrap();
+        assert_eq!(r["has_admin_policy"], json!(true));
+    }
+
+    #[test]
+    fn a_service_trust_with_a_source_condition_is_scoped() {
+        let scoped = json!({"Statement": [{"Effect": "Allow",
+            "Principal": {"Service": "lambda.amazonaws.com"}, "Action": "sts:AssumeRole",
+            "Condition": {"StringEquals": {"aws:SourceAccount": "123456789012"}}}]});
+        assert!(!trust_lets_a_service_in_without_source_condition(&scoped));
+        let open = json!({"Statement": [{"Effect": "Allow",
+            "Principal": {"Service": ["config.amazonaws.com", "ec2.amazonaws.com"]}, "Action": "sts:AssumeRole"}]});
+        assert!(trust_lets_a_service_in_without_source_condition(&open));
+        let account = json!({"Statement": [{"Effect": "Allow",
+            "Principal": {"AWS": "arn:aws:iam::123456789012:root"}, "Action": "sts:AssumeRole"}]});
+        assert!(!trust_lets_a_service_in_without_source_condition(&account));
+    }
+
+    fn ts(s: &str) -> Option<DateTime<Utc>> {
+        parse_aws_timestamp(s)
+    }
+
+    #[test]
+    fn builds_a_user_from_its_credentials() {
+        let d = details();
+        let docs = docs(&d);
+        let groups = groups_by_name(&d);
+        let creds = UserCredentials {
+            has_login_profile: true,
+            login_profile_created: ts("2025-01-01T00:00:00Z"),
+            password_last_used: None,
+            mfa_serials: vec!["arn:aws:iam::123456789012:mfa/Alice".into()],
+            keys: vec![
+                UserAccessKey {
+                    id: "AKIAIOSFODNN7EXAMPLE".into(),
+                    active: true,
+                    created: ts("2025-01-01T00:00:00Z"),
+                    last_used: None,
+                },
+                UserAccessKey {
+                    id: "AKIAI44QH8DHBEXAMPLE".into(),
+                    active: true,
+                    created: ts("2025-05-01T00:00:00Z"),
+                    last_used: ts("2025-05-30T00:00:00Z"),
+                },
+            ],
+        };
+        let u =
+            user_detail_object(&d.users[0]["Properties"], &creds, &groups, &docs, now()).unwrap();
+        assert_eq!(u["console_access"], json!(true));
+        // Never used since the password was set on 2025-01-01.
+        assert_eq!(u["console_password_unused_days"], json!(151));
+        assert_eq!(u["mfa_enabled"], json!(true));
+        assert_eq!(u["hardware_mfa_enabled"], json!(false));
+        assert_eq!(u["active_access_keys_count"], json!(2));
+        assert_eq!(u["oldest_active_access_key_age_days"], json!(151));
+        assert_eq!(u["stalest_active_access_key_unused_days"], json!(151));
+        assert_eq!(u["console_user_with_unused_access_key"], json!(true));
+        assert_eq!(u["inline_policies_count"], json!(1));
+        assert_eq!(u["groups_count"], json!(1));
+        assert_eq!(u["has_admin_access"], json!(false));
+        assert_eq!(u["access_keys"][1]["unused_days"], json!(2));
+        assert_eq!(u["access_keys"][0]["never_used"], json!(true));
+
+        // Bob: AdministratorAccess by ARN, a FIDO key, no password, no key.
+        let creds = UserCredentials {
+            mfa_serials: vec!["arn:aws:iam::123456789012:u2f/user/Bob/key-ABC".into()],
+            ..Default::default()
+        };
+        let b =
+            user_detail_object(&d.users[1]["Properties"], &creds, &groups, &docs, now()).unwrap();
+        assert_eq!(b["has_admin_access"], json!(true));
+        assert_eq!(b["hardware_mfa_enabled"], json!(true));
+        assert_eq!(b["console_access"], json!(false));
+        assert_eq!(b["console_password_unused_days"], json!(0));
+        assert_eq!(b["console_user_with_unused_access_key"], json!(false));
+        assert_eq!(b["attached_policies_count"], json!(1));
+        assert_eq!(b["has_permissions_boundary"], json!(true));
+    }
+
+    #[test]
+    fn admin_through_a_group_counts_for_the_user() {
+        let d = details();
+        let mut docs = docs(&d);
+        docs.insert(
+            "arn:aws:iam::123456789012:policy/create-update-delete-set-managed-policies".into(),
+            json!({"Statement": {"Effect": "Allow", "Action": "*", "Resource": "*"}}),
+        );
+        let groups = groups_by_name(&d);
+        let u = user_detail_object(
+            &d.users[0]["Properties"],
+            &UserCredentials::default(),
+            &groups,
+            &docs,
+            now(),
+        )
+        .unwrap();
+        assert_eq!(u["has_admin_access"], json!(true));
+    }
+
+    #[test]
+    fn the_account_object_tells_hardware_from_no_mfa() {
+        let none = account_object(0, 0, false, false);
+        assert_eq!(none["root_mfa_enabled"], json!(false));
+        // No MFA at all is not hardware MFA, even though no virtual device
+        // is assigned to root.
+        assert_eq!(none["root_hardware_mfa_enabled"], json!(false));
+        assert_eq!(none["password_policy_exists"], json!(false));
+        let virt = account_object(1, 1, true, true);
+        assert_eq!(virt["root_access_keys_present"], json!(true));
+        assert_eq!(virt["root_hardware_mfa_enabled"], json!(false));
+        assert_eq!(
+            account_object(0, 1, false, true)["root_hardware_mfa_enabled"],
+            json!(true)
+        );
     }
 }
