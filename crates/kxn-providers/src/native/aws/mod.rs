@@ -111,6 +111,7 @@ mod lambda;
 mod macie;
 mod opensearch;
 mod organizations;
+mod paths;
 mod rds;
 mod redshift;
 mod route53;
@@ -185,6 +186,7 @@ const REGISTRY: &[&[AwsObject]] = &[
     macie::OBJECTS,
     opensearch::OBJECTS,
     organizations::OBJECTS,
+    paths::OBJECTS,
     rds::OBJECTS,
     redshift::OBJECTS,
     route53::OBJECTS,
