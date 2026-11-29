@@ -2481,6 +2481,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "kxn-paths"
+version = "0.67.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "kxn-providers"
 version = "0.61.0"
 dependencies = [
