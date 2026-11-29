@@ -167,6 +167,7 @@ kxn is built for AI agents. Any agent (Claude, GPT, Gemini, Copilot) can scan, v
 # Register the MCP server with every installed agent (21 supported)
 kxn init --mcp-only
 kxn init --mcp-only --client cursor          # one agent; repeatable
+kxn init --mcp-only --no-input               # never ask (telemetry stays off); alias --yes
 # claude-code, claude-desktop, copilot, vscode, cursor, gemini, codex, vibe, droid,
 # trae, opencode, openclaw, pi, omp, hermes, windsurf, cline, roo, kilocode,
 # antigravity, kimi. See docs/agent-integration.md for each config file.
@@ -390,6 +391,18 @@ origin = "kxn-prod"
 ```
 
 Secret interpolation: `${VAR}` or `${secret:env:VAR}`, `${secret:aws:name/key}`, `${secret:azure:vault/name}`, `${secret:vault:path/key}`, `${secret:gcp:project/name}`. Azure and GCP references are split on the first `/`, so the vault or project name cannot contain a `/`; AWS and Vault references are split on the last `/`, so a secret name or KV path may contain `/` and the last segment is the key. Backends need credentials: AWS from env or the `aws` CLI, Azure Key Vault from `AZURE_CLIENT_ID`/`AZURE_CLIENT_SECRET`/`AZURE_TENANT_ID`, Vault from `VAULT_ADDR`+`VAULT_TOKEN` (or `HCP_*`), GCP from application default credentials. See [docs/configuration.md](configuration.md).
+
+## Telemetry
+
+Off unless you opt in. Details and every field: [telemetry](telemetry.md).
+
+```bash
+kxn telemetry status    # decision, what decided it, exact JSON a run would send
+kxn telemetry on|off
+KXN_TELEMETRY=0|1       # overrides the stored answer and kxn.toml [telemetry]
+DO_NOT_TRACK=1          # always off
+KXN_TELEMETRY_URL=...   # collector (default https://telemetry.kexa.io/v1/events)
+```
 
 ## Development
 

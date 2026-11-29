@@ -42,6 +42,8 @@ kxn init --mcp-only
 
 Without `--client`, `kxn init` configures each agent whose config folder exists and lists the ones it skipped. Other servers and settings in each file are kept, and running it again replaces the kxn entry rather than adding a second one. A JSON file with comments (common for `.jsonc`) is left untouched; kxn prints the entry to paste instead. `--mcp-only` skips installing the binary to `/usr/local/bin/kxn` and points the configs at the binary you are running. `--rules <dir>` (default `./rules`) is resolved to an absolute path before it is written.
 
+At the end, in a terminal, `kxn init` asks once whether to send anonymous usage statistics (`[y/N]`, off unless you answer `y`). It never asks in CI, without a terminal, or with `--no-input` (alias `--yes`), and telemetry then stays off. Change the answer later with `kxn telemetry on|off`; [telemetry](telemetry.md) lists every field sent.
+
 ### Configure one agent
 
 ```bash

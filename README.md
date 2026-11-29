@@ -182,6 +182,10 @@ Oh My Pi, Hermes, Windsurf (Devin Desktop), Cline, Roo Code, Kilo Code, Google
 Antigravity and Kimi. See [agent integration](docs/agent-integration.md) for
 the file each one uses.
 
+**Privacy:** kxn sends no usage statistics unless you opt in (`kxn init` asks
+once, `kxn telemetry on|off|status`, `DO_NOT_TRACK=1` always wins). Even then,
+never a target, host, credential or finding: see [telemetry](docs/telemetry.md).
+
 ## FAQ
 
 <details>
@@ -248,6 +252,7 @@ Nothing. kxn is open source under the [MIT License](LICENSE).
 | [CVE detection](docs/cve-detection.md) | Package vulnerabilities |
 | [Reference](docs/reference.md) | Every command and option |
 | [Architecture](docs/architecture.md) | How kxn is built |
+| [Telemetry](docs/telemetry.md) | Opt-in usage statistics: every field sent, and how to turn it off |
 
 ## Contributing
 
