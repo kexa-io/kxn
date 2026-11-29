@@ -1,0 +1,3342 @@
+{
+    "config": {
+        "aws:accessKey": "kxn-preview-fake-access-key",
+        "aws:region": "us-east-1",
+        "aws:secretKey": "kxn-preview-not-a-real-secret-key-000000",
+        "aws:skipCredentialsValidation": "true",
+        "aws:skipMetadataApiCheck": "true",
+        "aws:skipRegionValidation": "true",
+        "aws:skipRequestingAccountId": "true",
+        "azure-native:clientId": "00000000-0000-0000-0000-000000000000",
+        "azure-native:clientSecret": "kxn-preview-fake",
+        "azure-native:location": "westeurope",
+        "azure-native:subscriptionId": "00000000-0000-0000-0000-000000000000",
+        "azure-native:tenantId": "00000000-0000-0000-0000-000000000000",
+        "gcp:accessToken": "kxn-preview-fake-token",
+        "gcp:project": "kxn-preview",
+        "kubernetes:renderYamlToDirectory": "/tmp/kxn-pulumi-c3e548a42d0f/k8s-render"
+    },
+    "steps": [
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:pulumi:Stack::kxn-fixture-aws-yaml-kxn-preview",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:pulumi:Stack::kxn-fixture-aws-yaml-kxn-preview",
+                "custom": false,
+                "type": "pulumi:pulumi:Stack",
+                "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#321",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#321"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#588"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#320"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/grpc-ecosystem/grpc-opentracing@v0.0.0-20180507213350-8e809c8a8645/go/otgrpc/server.go#57"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#235"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1229"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#590"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1284"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1450"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1595"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1096"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s#1264"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:s3/bucketV2:BucketV2::logs-bucket",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:s3/bucketV2:BucketV2::logs-bucket",
+                "custom": true,
+                "type": "aws:s3/bucketV2:BucketV2",
+                "inputs": {
+                    "__defaults": [],
+                    "bucket": "kxn-fixture-logs"
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:pulumi:Stack::kxn-fixture-aws-yaml-kxn-preview",
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "bucket": []
+                },
+                "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1289"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1142"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#533"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#323"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/pulumi/run.go#144"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#321"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#588"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#320"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/grpc-ecosystem/grpc-opentracing@v0.0.0-20180507213350-8e809c8a8645/go/otgrpc/server.go#57"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#235"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1229"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#590"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1284"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1450"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1595"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1096"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s#1264"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:s3/accountPublicAccessBlock:AccountPublicAccessBlock::account-public-access",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:s3/accountPublicAccessBlock:AccountPublicAccessBlock::account-public-access",
+                "custom": true,
+                "type": "aws:s3/accountPublicAccessBlock:AccountPublicAccessBlock",
+                "inputs": {
+                    "__defaults": [],
+                    "blockPublicAcls": true,
+                    "blockPublicPolicy": true,
+                    "ignorePublicAcls": true
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:pulumi:Stack::kxn-fixture-aws-yaml-kxn-preview",
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "blockPublicAcls": [],
+                    "blockPublicPolicy": [],
+                    "ignorePublicAcls": []
+                },
+                "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1289"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1142"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#533"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#323"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/pulumi/run.go#144"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#321"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#588"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#320"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/grpc-ecosystem/grpc-opentracing@v0.0.0-20180507213350-8e809c8a8645/go/otgrpc/server.go#57"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#235"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1229"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#590"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1284"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1450"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1595"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1096"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s#1264"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:s3/bucketV2:BucketV2::scratch-bucket",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:s3/bucketV2:BucketV2::scratch-bucket",
+                "custom": true,
+                "type": "aws:s3/bucketV2:BucketV2",
+                "inputs": {
+                    "__defaults": [
+                        "bucket"
+                    ],
+                    "bucket": "scratch-bucket-0573842"
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:pulumi:Stack::kxn-fixture-aws-yaml-kxn-preview",
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1289"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1142"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#533"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#323"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/pulumi/run.go#144"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#321"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#588"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#320"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/grpc-ecosystem/grpc-opentracing@v0.0.0-20180507213350-8e809c8a8645/go/otgrpc/server.go#57"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#235"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1229"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#590"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1284"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1450"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1595"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1096"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s#1264"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:ec2/vpc:Vpc::main",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:ec2/vpc:Vpc::main",
+                "custom": true,
+                "type": "aws:ec2/vpc:Vpc",
+                "inputs": {
+                    "__defaults": [
+                        "enableDnsSupport"
+                    ],
+                    "cidrBlock": "10.0.0.0/16",
+                    "enableDnsSupport": true,
+                    "region": "us-east-1",
+                    "tagsAll": {}
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:pulumi:Stack::kxn-fixture-aws-yaml-kxn-preview",
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "cidrBlock": []
+                },
+                "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1289"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1142"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#533"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#323"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/pulumi/run.go#144"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#321"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#588"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#320"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/grpc-ecosystem/grpc-opentracing@v0.0.0-20180507213350-8e809c8a8645/go/otgrpc/server.go#57"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#235"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1229"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#590"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1284"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1450"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1595"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1096"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s#1264"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:rds/instance:Instance::db-bad",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:rds/instance:Instance::db-bad",
+                "custom": true,
+                "type": "aws:rds/instance:Instance",
+                "inputs": {
+                    "__defaults": [
+                        "autoMinorVersionUpgrade",
+                        "deleteAutomatedBackups",
+                        "identifier"
+                    ],
+                    "allocatedStorage": 20,
+                    "autoMinorVersionUpgrade": true,
+                    "deleteAutomatedBackups": true,
+                    "engine": "mysql",
+                    "identifier": "db-bad12b3d56",
+                    "instanceClass": "db.t3.micro",
+                    "manageMasterUserPassword": true,
+                    "publiclyAccessible": true,
+                    "region": "us-east-1",
+                    "skipFinalSnapshot": true,
+                    "tagsAll": {},
+                    "username": "kxn"
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:pulumi:Stack::kxn-fixture-aws-yaml-kxn-preview",
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "allocatedStorage": [],
+                    "engine": [],
+                    "instanceClass": [],
+                    "manageMasterUserPassword": [],
+                    "publiclyAccessible": [],
+                    "skipFinalSnapshot": [],
+                    "username": []
+                },
+                "additionalSecretOutputs": [
+                    "password",
+                    "passwordWo"
+                ],
+                "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1289"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1142"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#533"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#323"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/pulumi/run.go#144"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#321"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#588"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#320"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/grpc-ecosystem/grpc-opentracing@v0.0.0-20180507213350-8e809c8a8645/go/otgrpc/server.go#57"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#235"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1229"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#590"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1284"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1450"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1595"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1096"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s#1264"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:iam/role:Role::rds-monitoring",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:iam/role:Role::rds-monitoring",
+                "custom": true,
+                "type": "aws:iam/role:Role",
+                "inputs": {
+                    "__defaults": [
+                        "maxSessionDuration",
+                        "name",
+                        "path"
+                    ],
+                    "assumeRolePolicy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"monitoring.rds.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+                    "maxSessionDuration": 3600,
+                    "name": "rds-monitoring-a547e74",
+                    "path": "/",
+                    "tagsAll": {}
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:pulumi:Stack::kxn-fixture-aws-yaml-kxn-preview",
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "assumeRolePolicy": []
+                },
+                "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1289"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1142"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#533"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#323"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/pulumi/run.go#144"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#321"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#588"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#320"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/grpc-ecosystem/grpc-opentracing@v0.0.0-20180507213350-8e809c8a8645/go/otgrpc/server.go#57"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#235"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1229"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#590"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1284"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1450"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1595"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1096"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s#1264"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:ebs/volume:Volume::data-encrypted",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:ebs/volume:Volume::data-encrypted",
+                "custom": true,
+                "type": "aws:ebs/volume:Volume",
+                "inputs": {
+                    "__defaults": [],
+                    "availabilityZone": "us-east-1a",
+                    "encrypted": true,
+                    "region": "us-east-1",
+                    "size": 10,
+                    "tagsAll": {}
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:pulumi:Stack::kxn-fixture-aws-yaml-kxn-preview",
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "availabilityZone": [],
+                    "encrypted": [],
+                    "size": []
+                },
+                "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1289"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1142"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#533"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#323"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/pulumi/run.go#144"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#321"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#588"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#320"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/grpc-ecosystem/grpc-opentracing@v0.0.0-20180507213350-8e809c8a8645/go/otgrpc/server.go#57"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#235"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1229"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#590"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1284"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1450"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1595"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1096"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s#1264"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:ebs/volume:Volume::data-plain",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:ebs/volume:Volume::data-plain",
+                "custom": true,
+                "type": "aws:ebs/volume:Volume",
+                "inputs": {
+                    "__defaults": [],
+                    "availabilityZone": "us-east-1a",
+                    "encrypted": false,
+                    "region": "us-east-1",
+                    "size": 10,
+                    "tagsAll": {}
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:pulumi:Stack::kxn-fixture-aws-yaml-kxn-preview",
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "availabilityZone": [],
+                    "encrypted": [],
+                    "size": []
+                },
+                "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1289"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1142"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#533"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#323"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/pulumi/run.go#144"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#321"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#588"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#320"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/grpc-ecosystem/grpc-opentracing@v0.0.0-20180507213350-8e809c8a8645/go/otgrpc/server.go#57"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#235"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1229"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#590"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1284"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1450"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1595"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1096"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s#1264"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:ebs/volume:Volume::data-default",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:ebs/volume:Volume::data-default",
+                "custom": true,
+                "type": "aws:ebs/volume:Volume",
+                "inputs": {
+                    "__defaults": [],
+                    "availabilityZone": "us-east-1a",
+                    "region": "us-east-1",
+                    "size": 10,
+                    "tagsAll": {}
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:pulumi:Stack::kxn-fixture-aws-yaml-kxn-preview",
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "availabilityZone": [],
+                    "size": []
+                },
+                "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1289"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1142"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#533"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#323"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/pulumi/run.go#144"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#321"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#588"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#320"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/grpc-ecosystem/grpc-opentracing@v0.0.0-20180507213350-8e809c8a8645/go/otgrpc/server.go#57"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#235"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1229"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#590"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1284"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1450"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1595"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1096"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s#1264"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:ec2/instance:Instance::web-1",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:ec2/instance:Instance::web-1",
+                "custom": true,
+                "type": "aws:ec2/instance:Instance",
+                "inputs": {
+                    "__defaults": [
+                        "sourceDestCheck"
+                    ],
+                    "ami": "ami-0123456789abcdef0",
+                    "associatePublicIpAddress": false,
+                    "instanceType": "t3.micro",
+                    "metadataOptions": {
+                        "__defaults": [
+                            "httpEndpoint",
+                            "httpProtocolIpv6"
+                        ],
+                        "httpEndpoint": "enabled",
+                        "httpProtocolIpv6": "disabled",
+                        "httpTokens": "required"
+                    },
+                    "region": "us-east-1",
+                    "sourceDestCheck": true,
+                    "tagsAll": {}
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:pulumi:Stack::kxn-fixture-aws-yaml-kxn-preview",
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "ami": [],
+                    "associatePublicIpAddress": [],
+                    "instanceType": [],
+                    "metadataOptions": []
+                },
+                "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1289"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1142"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#533"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#323"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/pulumi/run.go#144"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#321"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#588"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#320"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/grpc-ecosystem/grpc-opentracing@v0.0.0-20180507213350-8e809c8a8645/go/otgrpc/server.go#57"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#235"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1229"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#590"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1284"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1450"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1595"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1096"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s#1264"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:ec2/instance:Instance::legacy-1",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:ec2/instance:Instance::legacy-1",
+                "custom": true,
+                "type": "aws:ec2/instance:Instance",
+                "inputs": {
+                    "__defaults": [
+                        "sourceDestCheck"
+                    ],
+                    "ami": "ami-0123456789abcdef0",
+                    "associatePublicIpAddress": true,
+                    "instanceType": "t3.micro",
+                    "metadataOptions": {
+                        "__defaults": [
+                            "httpEndpoint",
+                            "httpProtocolIpv6"
+                        ],
+                        "httpEndpoint": "enabled",
+                        "httpProtocolIpv6": "disabled",
+                        "httpTokens": "optional"
+                    },
+                    "region": "us-east-1",
+                    "sourceDestCheck": true,
+                    "tagsAll": {}
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:pulumi:Stack::kxn-fixture-aws-yaml-kxn-preview",
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "ami": [],
+                    "associatePublicIpAddress": [],
+                    "instanceType": [],
+                    "metadataOptions": []
+                },
+                "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1289"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1142"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#533"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#323"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/pulumi/run.go#144"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#321"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#588"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#320"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/grpc-ecosystem/grpc-opentracing@v0.0.0-20180507213350-8e809c8a8645/go/otgrpc/server.go#57"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#235"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1229"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#590"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1284"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1450"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1595"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1096"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s#1264"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:iam/policy:Policy::admin-policy",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:iam/policy:Policy::admin-policy",
+                "custom": true,
+                "type": "aws:iam/policy:Policy",
+                "inputs": {
+                    "__defaults": [
+                        "name",
+                        "path"
+                    ],
+                    "name": "admin-policy-488da4a",
+                    "path": "/",
+                    "policy": "{\"Statement\":[{\"Action\":\"*\",\"Effect\":\"Allow\",\"Resource\":\"*\"}],\"Version\":\"2012-10-17\"}",
+                    "tagsAll": {}
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:pulumi:Stack::kxn-fixture-aws-yaml-kxn-preview",
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "policy": []
+                },
+                "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1289"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1142"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#533"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#323"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/pulumi/run.go#144"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#321"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#588"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#320"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/grpc-ecosystem/grpc-opentracing@v0.0.0-20180507213350-8e809c8a8645/go/otgrpc/server.go#57"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#235"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1229"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#590"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1284"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1450"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1595"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1096"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s#1264"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:iam/policy:Policy::read-logs-policy",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:iam/policy:Policy::read-logs-policy",
+                "custom": true,
+                "type": "aws:iam/policy:Policy",
+                "inputs": {
+                    "__defaults": [
+                        "name",
+                        "path"
+                    ],
+                    "name": "read-logs-policy-6e567ea",
+                    "path": "/",
+                    "policy": "{\"Statement\":[{\"Action\":[\"s3:GetObject\"],\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:s3:::kxn-fixture-logs/*\"]}],\"Version\":\"2012-10-17\"}",
+                    "tagsAll": {}
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:pulumi:Stack::kxn-fixture-aws-yaml-kxn-preview",
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "policy": []
+                },
+                "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1289"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1142"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#533"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#323"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/pulumi/run.go#144"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#321"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#588"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#320"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/grpc-ecosystem/grpc-opentracing@v0.0.0-20180507213350-8e809c8a8645/go/otgrpc/server.go#57"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#235"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1229"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#590"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1284"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1450"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1595"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1096"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s#1264"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:iam/role:Role::ci-role",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:iam/role:Role::ci-role",
+                "custom": true,
+                "type": "aws:iam/role:Role",
+                "inputs": {
+                    "__defaults": [
+                        "maxSessionDuration",
+                        "name",
+                        "path"
+                    ],
+                    "assumeRolePolicy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"}}],\"Version\":\"2012-10-17\"}",
+                    "maxSessionDuration": 3600,
+                    "name": "ci-role-c196839",
+                    "path": "/",
+                    "tagsAll": {}
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:pulumi:Stack::kxn-fixture-aws-yaml-kxn-preview",
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "assumeRolePolicy": []
+                },
+                "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1289"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1142"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#533"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#323"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/pulumi/run.go#144"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#321"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#588"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#320"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/grpc-ecosystem/grpc-opentracing@v0.0.0-20180507213350-8e809c8a8645/go/otgrpc/server.go#57"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#235"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1229"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#590"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1284"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1450"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1595"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1096"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s#1264"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:iam/role:Role::open-role",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:iam/role:Role::open-role",
+                "custom": true,
+                "type": "aws:iam/role:Role",
+                "inputs": {
+                    "__defaults": [
+                        "maxSessionDuration",
+                        "name",
+                        "path"
+                    ],
+                    "assumeRolePolicy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"*\"}}],\"Version\":\"2012-10-17\"}",
+                    "maxSessionDuration": 3600,
+                    "name": "open-role-77873c4",
+                    "path": "/",
+                    "tagsAll": {}
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:pulumi:Stack::kxn-fixture-aws-yaml-kxn-preview",
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "assumeRolePolicy": []
+                },
+                "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1289"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1142"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#533"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#323"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/pulumi/run.go#144"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#321"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#588"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#320"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/grpc-ecosystem/grpc-opentracing@v0.0.0-20180507213350-8e809c8a8645/go/otgrpc/server.go#57"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#235"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1229"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#590"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1284"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1450"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1595"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1096"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s#1264"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:kms/key:Key::key-rotated",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:kms/key:Key::key-rotated",
+                "custom": true,
+                "type": "aws:kms/key:Key",
+                "inputs": {
+                    "__defaults": [
+                        "customerMasterKeySpec",
+                        "isEnabled",
+                        "keyUsage"
+                    ],
+                    "customerMasterKeySpec": "SYMMETRIC_DEFAULT",
+                    "enableKeyRotation": true,
+                    "isEnabled": true,
+                    "keyUsage": "ENCRYPT_DECRYPT",
+                    "region": "us-east-1",
+                    "tagsAll": {}
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:pulumi:Stack::kxn-fixture-aws-yaml-kxn-preview",
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "enableKeyRotation": []
+                },
+                "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1289"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1142"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#533"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#323"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/pulumi/run.go#144"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#321"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#588"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#320"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/grpc-ecosystem/grpc-opentracing@v0.0.0-20180507213350-8e809c8a8645/go/otgrpc/server.go#57"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#235"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1229"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#590"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1284"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1450"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1595"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1096"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s#1264"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:kms/key:Key::key-static",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:kms/key:Key::key-static",
+                "custom": true,
+                "type": "aws:kms/key:Key",
+                "inputs": {
+                    "__defaults": [
+                        "customerMasterKeySpec",
+                        "isEnabled",
+                        "keyUsage"
+                    ],
+                    "customerMasterKeySpec": "SYMMETRIC_DEFAULT",
+                    "isEnabled": true,
+                    "keyUsage": "ENCRYPT_DECRYPT",
+                    "region": "us-east-1",
+                    "tagsAll": {}
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:pulumi:Stack::kxn-fixture-aws-yaml-kxn-preview",
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1289"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1142"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#533"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#323"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/pulumi/run.go#144"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#321"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#588"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#320"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/grpc-ecosystem/grpc-opentracing@v0.0.0-20180507213350-8e809c8a8645/go/otgrpc/server.go#57"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#235"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1229"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#590"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1284"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1450"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1595"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1096"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s#1264"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:iam/role:Role::lambda-role",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:iam/role:Role::lambda-role",
+                "custom": true,
+                "type": "aws:iam/role:Role",
+                "inputs": {
+                    "__defaults": [
+                        "maxSessionDuration",
+                        "name",
+                        "path"
+                    ],
+                    "assumeRolePolicy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"lambda.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+                    "maxSessionDuration": 3600,
+                    "name": "lambda-role-5a938c0",
+                    "path": "/",
+                    "tagsAll": {}
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:pulumi:Stack::kxn-fixture-aws-yaml-kxn-preview",
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "assumeRolePolicy": []
+                },
+                "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1289"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1142"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#533"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#323"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/pulumi/run.go#144"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#321"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#588"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#320"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/grpc-ecosystem/grpc-opentracing@v0.0.0-20180507213350-8e809c8a8645/go/otgrpc/server.go#57"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#235"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1229"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#590"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1284"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1450"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1595"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1096"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s#1264"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:ec2/securityGroup:SecurityGroup::bastion-sg",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:ec2/securityGroup:SecurityGroup::bastion-sg",
+                "custom": true,
+                "type": "aws:ec2/securityGroup:SecurityGroup",
+                "inputs": {
+                    "__defaults": [
+                        "name"
+                    ],
+                    "description": "bastion",
+                    "name": "bastion-sg-7a9d01a",
+                    "region": "us-east-1",
+                    "tagsAll": {},
+                    "vpcId": "04da6b54-80e4-46f7-96ec-b56ff0331ba9"
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:pulumi:Stack::kxn-fixture-aws-yaml-kxn-preview",
+                "dependencies": [
+                    "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:ec2/vpc:Vpc::main"
+                ],
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "description": [],
+                    "vpcId": [
+                        "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:ec2/vpc:Vpc::main"
+                    ]
+                },
+                "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1289"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1142"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#533"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#323"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/pulumi/run.go#144"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#321"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#588"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#320"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/grpc-ecosystem/grpc-opentracing@v0.0.0-20180507213350-8e809c8a8645/go/otgrpc/server.go#57"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#235"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1229"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#590"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1284"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1450"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1595"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1096"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s#1264"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:ec2/defaultSecurityGroup:DefaultSecurityGroup::main-default-sg",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:ec2/defaultSecurityGroup:DefaultSecurityGroup::main-default-sg",
+                "custom": true,
+                "type": "aws:ec2/defaultSecurityGroup:DefaultSecurityGroup",
+                "inputs": {
+                    "__defaults": [],
+                    "ingress": [
+                        {
+                            "__defaults": [],
+                            "fromPort": 0,
+                            "protocol": "-1",
+                            "self": true,
+                            "toPort": 0
+                        }
+                    ],
+                    "region": "us-east-1",
+                    "tagsAll": {},
+                    "vpcId": "04da6b54-80e4-46f7-96ec-b56ff0331ba9"
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:pulumi:Stack::kxn-fixture-aws-yaml-kxn-preview",
+                "dependencies": [
+                    "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:ec2/vpc:Vpc::main"
+                ],
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "ingress": [],
+                    "vpcId": [
+                        "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:ec2/vpc:Vpc::main"
+                    ]
+                },
+                "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1289"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1142"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#533"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#323"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/pulumi/run.go#144"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#321"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#588"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#320"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/grpc-ecosystem/grpc-opentracing@v0.0.0-20180507213350-8e809c8a8645/go/otgrpc/server.go#57"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#235"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1229"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#590"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1284"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1450"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1595"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1096"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s#1264"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:ec2/securityGroup:SecurityGroup::web-sg",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:ec2/securityGroup:SecurityGroup::web-sg",
+                "custom": true,
+                "type": "aws:ec2/securityGroup:SecurityGroup",
+                "inputs": {
+                    "__defaults": [
+                        "name"
+                    ],
+                    "description": "web",
+                    "ingress": [
+                        {
+                            "__defaults": [],
+                            "cidrBlocks": [
+                                "0.0.0.0/0"
+                            ],
+                            "fromPort": 443,
+                            "protocol": "tcp",
+                            "toPort": 443
+                        },
+                        {
+                            "__defaults": [],
+                            "cidrBlocks": [
+                                "10.0.0.0/8"
+                            ],
+                            "fromPort": 22,
+                            "protocol": "tcp",
+                            "toPort": 22
+                        }
+                    ],
+                    "name": "web-sg-0e48a5b",
+                    "region": "us-east-1",
+                    "tagsAll": {},
+                    "vpcId": "04da6b54-80e4-46f7-96ec-b56ff0331ba9"
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:pulumi:Stack::kxn-fixture-aws-yaml-kxn-preview",
+                "dependencies": [
+                    "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:ec2/vpc:Vpc::main"
+                ],
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "description": [],
+                    "ingress": [],
+                    "vpcId": [
+                        "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:ec2/vpc:Vpc::main"
+                    ]
+                },
+                "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1289"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1142"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#533"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#323"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/pulumi/run.go#144"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#321"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#588"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#320"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/grpc-ecosystem/grpc-opentracing@v0.0.0-20180507213350-8e809c8a8645/go/otgrpc/server.go#57"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#235"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1229"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#590"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1284"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1450"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1595"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1096"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s#1264"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:cloudtrail/trail:Trail::trail",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:cloudtrail/trail:Trail::trail",
+                "custom": true,
+                "type": "aws:cloudtrail/trail:Trail",
+                "inputs": {
+                    "__defaults": [
+                        "enableLogging",
+                        "includeGlobalServiceEvents",
+                        "name"
+                    ],
+                    "enableLogging": true,
+                    "includeGlobalServiceEvents": true,
+                    "isMultiRegionTrail": true,
+                    "name": "trail-c0e9bfb",
+                    "region": "us-east-1",
+                    "s3BucketName": "04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                    "tagsAll": {}
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:pulumi:Stack::kxn-fixture-aws-yaml-kxn-preview",
+                "dependencies": [
+                    "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:s3/bucketV2:BucketV2::logs-bucket"
+                ],
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "isMultiRegionTrail": [],
+                    "s3BucketName": [
+                        "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:s3/bucketV2:BucketV2::logs-bucket"
+                    ]
+                },
+                "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1289"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1142"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#533"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#323"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/pulumi/run.go#144"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#321"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#588"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#320"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/grpc-ecosystem/grpc-opentracing@v0.0.0-20180507213350-8e809c8a8645/go/otgrpc/server.go#57"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#235"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1229"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#590"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1284"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1450"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1595"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1096"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s#1264"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:ec2/flowLog:FlowLog::main-flow-log",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:ec2/flowLog:FlowLog::main-flow-log",
+                "custom": true,
+                "type": "aws:ec2/flowLog:FlowLog",
+                "inputs": {
+                    "__defaults": [
+                        "maxAggregationInterval"
+                    ],
+                    "logDestination": "04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                    "logDestinationType": "s3",
+                    "maxAggregationInterval": 600,
+                    "region": "us-east-1",
+                    "tagsAll": {},
+                    "trafficType": "ALL",
+                    "vpcId": "04da6b54-80e4-46f7-96ec-b56ff0331ba9"
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:pulumi:Stack::kxn-fixture-aws-yaml-kxn-preview",
+                "dependencies": [
+                    "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:ec2/vpc:Vpc::main",
+                    "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:s3/bucketV2:BucketV2::logs-bucket"
+                ],
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "logDestination": [
+                        "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:s3/bucketV2:BucketV2::logs-bucket"
+                    ],
+                    "logDestinationType": [],
+                    "trafficType": [],
+                    "vpcId": [
+                        "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:ec2/vpc:Vpc::main"
+                    ]
+                },
+                "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1289"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1142"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#533"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#323"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/pulumi/run.go#144"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#321"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#588"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#320"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/grpc-ecosystem/grpc-opentracing@v0.0.0-20180507213350-8e809c8a8645/go/otgrpc/server.go#57"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#235"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1229"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#590"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1284"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1450"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1595"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1096"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s#1264"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:s3/bucketServerSideEncryptionConfigurationV2:BucketServerSideEncryptionConfigurationV2::logs-sse",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:s3/bucketServerSideEncryptionConfigurationV2:BucketServerSideEncryptionConfigurationV2::logs-sse",
+                "custom": true,
+                "type": "aws:s3/bucketServerSideEncryptionConfigurationV2:BucketServerSideEncryptionConfigurationV2",
+                "inputs": {
+                    "__defaults": [],
+                    "bucket": "04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                    "region": "us-east-1",
+                    "rules": [
+                        {
+                            "__defaults": [],
+                            "applyServerSideEncryptionByDefault": {
+                                "__defaults": [],
+                                "sseAlgorithm": "aws:kms"
+                            }
+                        }
+                    ]
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:pulumi:Stack::kxn-fixture-aws-yaml-kxn-preview",
+                "dependencies": [
+                    "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:s3/bucketV2:BucketV2::logs-bucket"
+                ],
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "bucket": [
+                        "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:s3/bucketV2:BucketV2::logs-bucket"
+                    ],
+                    "rules": []
+                },
+                "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1289"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1142"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#533"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#323"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/pulumi/run.go#144"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#321"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#588"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#320"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/grpc-ecosystem/grpc-opentracing@v0.0.0-20180507213350-8e809c8a8645/go/otgrpc/server.go#57"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#235"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1229"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#590"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1284"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1450"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1595"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1096"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s#1264"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:s3/bucketVersioningV2:BucketVersioningV2::logs-versioning",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:s3/bucketVersioningV2:BucketVersioningV2::logs-versioning",
+                "custom": true,
+                "type": "aws:s3/bucketVersioningV2:BucketVersioningV2",
+                "inputs": {
+                    "__defaults": [],
+                    "bucket": "04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                    "region": "us-east-1",
+                    "versioningConfiguration": {
+                        "__defaults": [],
+                        "status": "Enabled"
+                    }
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:pulumi:Stack::kxn-fixture-aws-yaml-kxn-preview",
+                "dependencies": [
+                    "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:s3/bucketV2:BucketV2::logs-bucket"
+                ],
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "bucket": [
+                        "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:s3/bucketV2:BucketV2::logs-bucket"
+                    ],
+                    "versioningConfiguration": []
+                },
+                "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1289"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1142"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#533"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#323"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/pulumi/run.go#144"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#321"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#588"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#320"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/grpc-ecosystem/grpc-opentracing@v0.0.0-20180507213350-8e809c8a8645/go/otgrpc/server.go#57"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#235"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1229"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#590"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1284"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1450"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1595"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1096"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s#1264"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:rds/instance:Instance::db-good",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:rds/instance:Instance::db-good",
+                "custom": true,
+                "type": "aws:rds/instance:Instance",
+                "inputs": {
+                    "__defaults": [
+                        "autoMinorVersionUpgrade",
+                        "deleteAutomatedBackups",
+                        "identifier"
+                    ],
+                    "allocatedStorage": 20,
+                    "autoMinorVersionUpgrade": true,
+                    "backupRetentionPeriod": 7,
+                    "deleteAutomatedBackups": true,
+                    "engine": "postgres",
+                    "identifier": "db-good2a9684a",
+                    "instanceClass": "db.t3.micro",
+                    "manageMasterUserPassword": true,
+                    "monitoringInterval": 60,
+                    "monitoringRoleArn": "04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                    "multiAz": true,
+                    "region": "us-east-1",
+                    "skipFinalSnapshot": true,
+                    "storageEncrypted": true,
+                    "tagsAll": {},
+                    "username": "kxn"
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:pulumi:Stack::kxn-fixture-aws-yaml-kxn-preview",
+                "dependencies": [
+                    "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:iam/role:Role::rds-monitoring"
+                ],
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "allocatedStorage": [],
+                    "backupRetentionPeriod": [],
+                    "engine": [],
+                    "instanceClass": [],
+                    "manageMasterUserPassword": [],
+                    "monitoringInterval": [],
+                    "monitoringRoleArn": [
+                        "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:iam/role:Role::rds-monitoring"
+                    ],
+                    "multiAz": [],
+                    "skipFinalSnapshot": [],
+                    "storageEncrypted": [],
+                    "username": []
+                },
+                "additionalSecretOutputs": [
+                    "password",
+                    "passwordWo"
+                ],
+                "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1289"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1142"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#533"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#323"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/pulumi/run.go#144"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#321"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#588"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#320"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/grpc-ecosystem/grpc-opentracing@v0.0.0-20180507213350-8e809c8a8645/go/otgrpc/server.go#57"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#235"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1229"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#590"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1284"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1450"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1595"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1096"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s#1264"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:iam/rolePolicyAttachment:RolePolicyAttachment::rds-monitoring-policy",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:iam/rolePolicyAttachment:RolePolicyAttachment::rds-monitoring-policy",
+                "custom": true,
+                "type": "aws:iam/rolePolicyAttachment:RolePolicyAttachment",
+                "inputs": {
+                    "__defaults": [],
+                    "policyArn": "arn:aws:iam::aws:policy/service-role/AmazonRDSEnhancedMonitoringRole",
+                    "role": "rds-monitoring-a547e74"
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:pulumi:Stack::kxn-fixture-aws-yaml-kxn-preview",
+                "dependencies": [
+                    "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:iam/role:Role::rds-monitoring"
+                ],
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "policyArn": [],
+                    "role": [
+                        "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:iam/role:Role::rds-monitoring"
+                    ]
+                },
+                "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1289"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1142"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#533"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#323"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/pulumi/run.go#144"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#321"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#588"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#320"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/grpc-ecosystem/grpc-opentracing@v0.0.0-20180507213350-8e809c8a8645/go/otgrpc/server.go#57"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#235"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1229"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#590"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1284"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1450"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1595"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1096"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s#1264"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:iam/rolePolicyAttachment:RolePolicyAttachment::ci-admin",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:iam/rolePolicyAttachment:RolePolicyAttachment::ci-admin",
+                "custom": true,
+                "type": "aws:iam/rolePolicyAttachment:RolePolicyAttachment",
+                "inputs": {
+                    "__defaults": [],
+                    "policyArn": "arn:aws:iam::aws:policy/AdministratorAccess",
+                    "role": "ci-role-c196839"
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:pulumi:Stack::kxn-fixture-aws-yaml-kxn-preview",
+                "dependencies": [
+                    "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:iam/role:Role::ci-role"
+                ],
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "policyArn": [],
+                    "role": [
+                        "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:iam/role:Role::ci-role"
+                    ]
+                },
+                "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1289"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1142"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#533"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#323"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/pulumi/run.go#144"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#321"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#588"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#320"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/grpc-ecosystem/grpc-opentracing@v0.0.0-20180507213350-8e809c8a8645/go/otgrpc/server.go#57"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#235"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1229"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#590"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1284"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1450"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1595"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1096"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s#1264"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:lambda/function:Function::fn-private",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:lambda/function:Function::fn-private",
+                "custom": true,
+                "type": "aws:lambda/function:Function",
+                "inputs": {
+                    "__defaults": [
+                        "memorySize",
+                        "name",
+                        "packageType",
+                        "reservedConcurrentExecutions",
+                        "timeout"
+                    ],
+                    "handler": "index.handler",
+                    "memorySize": 128,
+                    "name": "fn-private-66916c5",
+                    "packageType": "Zip",
+                    "region": "us-east-1",
+                    "reservedConcurrentExecutions": -1,
+                    "role": "04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                    "runtime": "nodejs20.x",
+                    "s3Bucket": "kxn-fixture-artifacts",
+                    "s3Key": "fn.zip",
+                    "tagsAll": {},
+                    "timeout": 3
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:pulumi:Stack::kxn-fixture-aws-yaml-kxn-preview",
+                "dependencies": [
+                    "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:iam/role:Role::lambda-role"
+                ],
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "handler": [],
+                    "role": [
+                        "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:iam/role:Role::lambda-role"
+                    ],
+                    "runtime": [],
+                    "s3Bucket": [],
+                    "s3Key": []
+                },
+                "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1289"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1142"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#533"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#323"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/pulumi/run.go#144"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#321"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#588"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#320"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/grpc-ecosystem/grpc-opentracing@v0.0.0-20180507213350-8e809c8a8645/go/otgrpc/server.go#57"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#235"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1229"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#590"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1284"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1450"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1595"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1096"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s#1264"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:lambda/function:Function::fn-public",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:lambda/function:Function::fn-public",
+                "custom": true,
+                "type": "aws:lambda/function:Function",
+                "inputs": {
+                    "__defaults": [
+                        "memorySize",
+                        "name",
+                        "packageType",
+                        "reservedConcurrentExecutions",
+                        "timeout"
+                    ],
+                    "handler": "index.handler",
+                    "memorySize": 128,
+                    "name": "fn-public-307d2c5",
+                    "packageType": "Zip",
+                    "region": "us-east-1",
+                    "reservedConcurrentExecutions": -1,
+                    "role": "04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                    "runtime": "python3.12",
+                    "s3Bucket": "kxn-fixture-artifacts",
+                    "s3Key": "fn.zip",
+                    "tagsAll": {},
+                    "timeout": 3
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:pulumi:Stack::kxn-fixture-aws-yaml-kxn-preview",
+                "dependencies": [
+                    "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:iam/role:Role::lambda-role"
+                ],
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "handler": [],
+                    "role": [
+                        "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:iam/role:Role::lambda-role"
+                    ],
+                    "runtime": [],
+                    "s3Bucket": [],
+                    "s3Key": []
+                },
+                "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1289"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1142"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#533"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#323"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/pulumi/run.go#144"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#321"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#588"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#320"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/grpc-ecosystem/grpc-opentracing@v0.0.0-20180507213350-8e809c8a8645/go/otgrpc/server.go#57"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#235"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1229"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#590"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1284"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1450"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1595"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1096"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s#1264"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:ec2/securityGroupRule:SecurityGroupRule::bastion-ssh",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:ec2/securityGroupRule:SecurityGroupRule::bastion-ssh",
+                "custom": true,
+                "type": "aws:ec2/securityGroupRule:SecurityGroupRule",
+                "inputs": {
+                    "__defaults": [],
+                    "cidrBlocks": [
+                        "0.0.0.0/0"
+                    ],
+                    "fromPort": 22,
+                    "protocol": "tcp",
+                    "region": "us-east-1",
+                    "securityGroupId": "04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                    "toPort": 22,
+                    "type": "ingress"
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:pulumi:Stack::kxn-fixture-aws-yaml-kxn-preview",
+                "dependencies": [
+                    "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:ec2/securityGroup:SecurityGroup::bastion-sg"
+                ],
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "cidrBlocks": [],
+                    "fromPort": [],
+                    "protocol": [],
+                    "securityGroupId": [
+                        "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:ec2/securityGroup:SecurityGroup::bastion-sg"
+                    ],
+                    "toPort": [],
+                    "type": []
+                },
+                "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1289"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1142"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#533"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#323"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/pulumi/run.go#144"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#321"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#588"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#320"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/grpc-ecosystem/grpc-opentracing@v0.0.0-20180507213350-8e809c8a8645/go/otgrpc/server.go#57"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#235"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1229"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#590"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1284"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1450"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1595"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1096"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s#1264"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:ec2/securityGroupRule:SecurityGroupRule::bastion-rdp",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:ec2/securityGroupRule:SecurityGroupRule::bastion-rdp",
+                "custom": true,
+                "type": "aws:ec2/securityGroupRule:SecurityGroupRule",
+                "inputs": {
+                    "__defaults": [],
+                    "cidrBlocks": [
+                        "0.0.0.0/0"
+                    ],
+                    "fromPort": 3389,
+                    "protocol": "tcp",
+                    "region": "us-east-1",
+                    "securityGroupId": "04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                    "toPort": 3389,
+                    "type": "ingress"
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:pulumi:Stack::kxn-fixture-aws-yaml-kxn-preview",
+                "dependencies": [
+                    "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:ec2/securityGroup:SecurityGroup::bastion-sg"
+                ],
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "cidrBlocks": [],
+                    "fromPort": [],
+                    "protocol": [],
+                    "securityGroupId": [
+                        "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:ec2/securityGroup:SecurityGroup::bastion-sg"
+                    ],
+                    "toPort": [],
+                    "type": []
+                },
+                "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1289"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1142"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#533"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#323"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/pulumi/run.go#144"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#321"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#588"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#320"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/grpc-ecosystem/grpc-opentracing@v0.0.0-20180507213350-8e809c8a8645/go/otgrpc/server.go#57"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#235"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1229"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#590"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1284"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1450"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1595"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1096"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s#1264"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:lambda/permission:Permission::fn-private-invoke",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:lambda/permission:Permission::fn-private-invoke",
+                "custom": true,
+                "type": "aws:lambda/permission:Permission",
+                "inputs": {
+                    "__defaults": [
+                        "statementId"
+                    ],
+                    "action": "lambda:InvokeFunction",
+                    "function": "fn-private-66916c5",
+                    "principal": "s3.amazonaws.com",
+                    "region": "us-east-1",
+                    "sourceArn": "04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                    "statementId": "fn-private-invoke-c4065df"
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:pulumi:Stack::kxn-fixture-aws-yaml-kxn-preview",
+                "dependencies": [
+                    "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:lambda/function:Function::fn-private",
+                    "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:s3/bucketV2:BucketV2::logs-bucket"
+                ],
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "action": [],
+                    "function": [
+                        "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:lambda/function:Function::fn-private"
+                    ],
+                    "principal": [],
+                    "sourceArn": [
+                        "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:s3/bucketV2:BucketV2::logs-bucket"
+                    ]
+                },
+                "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1289"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1142"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#533"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#323"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/pulumi/run.go#144"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#321"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#588"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#320"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/grpc-ecosystem/grpc-opentracing@v0.0.0-20180507213350-8e809c8a8645/go/otgrpc/server.go#57"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#235"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1229"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#590"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1284"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1450"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1595"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1096"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s#1264"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:lambda/permission:Permission::fn-public-invoke",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:lambda/permission:Permission::fn-public-invoke",
+                "custom": true,
+                "type": "aws:lambda/permission:Permission",
+                "inputs": {
+                    "__defaults": [
+                        "statementId"
+                    ],
+                    "action": "lambda:InvokeFunction",
+                    "function": "fn-public-307d2c5",
+                    "principal": "*",
+                    "region": "us-east-1",
+                    "statementId": "fn-public-invoke-10dc97d"
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:pulumi:Stack::kxn-fixture-aws-yaml-kxn-preview",
+                "dependencies": [
+                    "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:lambda/function:Function::fn-public"
+                ],
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::pulumi:providers:aws::default::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "action": [],
+                    "function": [
+                        "urn:pulumi:kxn-preview::kxn-fixture-aws-yaml::aws:lambda/function:Function::fn-public"
+                    ],
+                    "principal": []
+                },
+                "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1033"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1289"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#1142"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/pulumiyaml/run.go#533"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#323"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/pulumi/run.go#144"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/work/pulumi-yaml/pulumi-yaml/pkg/server/server.go#321"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#588"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#320"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/grpc-ecosystem/grpc-opentracing@v0.0.0-20180507213350-8e809c8a8645/go/otgrpc/server.go#57"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1238"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/go/common/util/rpcutil/interceptor.go#235"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1229"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/github.com/pulumi/pulumi/sdk/v3@v3.274.1/proto/go/language_grpc.pb.go#590"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1284"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1450"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1595"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../home/runner/go/pkg/mod/google.golang.org/grpc@v1.85.0/server.go#1096"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s#1264"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        }
+    ],
+    "duration": 2587012914,
+    "changeSummary": {
+        "create": 35
+    }
+}
