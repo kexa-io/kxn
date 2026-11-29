@@ -78,6 +78,8 @@
 
 mod cloud_control;
 mod policy;
+mod respolicy;
+mod restjson;
 mod scan_helpers;
 mod transport;
 mod util;
@@ -87,23 +89,34 @@ mod accessanalyzer;
 mod acm;
 mod apigateway;
 mod autoscaling;
+mod backup;
 mod cloudfront;
 mod cloudtrail;
 mod cloudwatch;
 mod cognito;
+mod config;
+mod dynamodb;
 mod ec2;
 mod ecr;
 mod ecs;
+mod efs;
 mod eks;
+mod elasticache;
 mod elb;
+mod guardduty;
 mod iam;
+mod inspector2;
 mod kms;
 mod lambda;
+mod macie;
+mod opensearch;
 mod organizations;
 mod rds;
+mod redshift;
 mod route53;
 mod s3;
 mod secretsmanager;
+mod securityhub;
 mod sns;
 mod sqs;
 mod sts;
@@ -150,23 +163,34 @@ const REGISTRY: &[&[AwsObject]] = &[
     acm::OBJECTS,
     apigateway::OBJECTS,
     autoscaling::OBJECTS,
+    backup::OBJECTS,
     cloudfront::OBJECTS,
     cloudtrail::OBJECTS,
     cloudwatch::OBJECTS,
     cognito::OBJECTS,
+    config::OBJECTS,
+    dynamodb::OBJECTS,
     ec2::OBJECTS,
     ecr::OBJECTS,
     ecs::OBJECTS,
+    efs::OBJECTS,
     eks::OBJECTS,
+    elasticache::OBJECTS,
     elb::OBJECTS,
+    guardduty::OBJECTS,
     iam::OBJECTS,
+    inspector2::OBJECTS,
     kms::OBJECTS,
     lambda::OBJECTS,
+    macie::OBJECTS,
+    opensearch::OBJECTS,
     organizations::OBJECTS,
     rds::OBJECTS,
+    redshift::OBJECTS,
     route53::OBJECTS,
     s3::OBJECTS,
     secretsmanager::OBJECTS,
+    securityhub::OBJECTS,
     sns::OBJECTS,
     sqs::OBJECTS,
     sts::OBJECTS,
@@ -261,8 +285,6 @@ fn normalize(object: &str, props: &Value) -> Option<Value> {
 ///   `aws-cis-elb-https-listener` would fire on every ALB in the account.
 ///   `aws_elbv2_load_balancer` summarizes its listeners instead
 ///   (`http_listeners_without_https_redirect`, `tls_policies`).
-/// * `s3_account_public_access_block` — an account-level setting
-///   (`s3control:GetPublicAccessBlock`) with no CloudFormation resource type.
 ///
 /// Derived from [`REGISTRY`], sorted.
 pub(crate) static RESOURCE_TYPES: LazyLock<Vec<&'static str>> = LazyLock::new(|| {
@@ -506,7 +528,6 @@ mod tests {
             "security_group_rule",
             "cloudwatch_log_group",
             "load_balancer",
-            "s3_account_public_access_block",
         ] {
             assert!(
                 !RESOURCE_TYPES.contains(&object),
