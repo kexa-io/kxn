@@ -48,6 +48,11 @@ tags = ["guardduty", "threat-detection", "monitoring"]
   condition = "EQUAL"
   value = true
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.16"
+  section = "Monitoring activities"
+
 [[rules]]
 name = "aws-guardduty-s3-protection"
 description = "Ensure GuardDuty S3 Protection is enabled"
@@ -75,6 +80,11 @@ tags = ["guardduty", "s3", "monitoring"]
   property = "s3_protection"
   condition = "EQUAL"
   value = true
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.16"
+  section = "Monitoring activities"
 
 [[rules]]
 name = "aws-guardduty-no-open-high-findings"
@@ -107,6 +117,11 @@ tags = ["guardduty", "incident", "monitoring"]
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
 
 
 [[rules]]
@@ -142,6 +157,11 @@ tags = ["securityhub", "monitoring"]
   condition = "EQUAL"
   value = true
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 [[rules]]
 name = "aws-securityhub-standard-enabled"
 description = "Ensure Security Hub runs the AWS Foundational Security Best Practices or the CIS AWS Foundations standard"
@@ -176,6 +196,11 @@ tags = ["securityhub", "monitoring", "compliance"]
 # =============================================================================
 # Macie and Inspector
 # =============================================================================
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 
 [[rules]]
@@ -216,6 +241,11 @@ tags = ["macie", "s3", "data-classification"]
   condition = "EQUAL"
   value = true
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
+
 [[rules]]
 name = "aws-inspector-enabled"
 description = "Ensure Amazon Inspector is activated in the region"
@@ -243,6 +273,11 @@ tags = ["inspector", "vulnerability-scanning"]
   property = "enabled"
   condition = "EQUAL"
   value = true
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 [[rules]]
 name = "aws-inspector-ec2-scanning"
@@ -277,6 +312,11 @@ tags = ["inspector", "vulnerability-scanning", "ec2"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
+
 [[rules]]
 name = "aws-inspector-ecr-scanning"
 description = "Ensure Amazon Inspector ECR image scanning is enabled"
@@ -310,6 +350,11 @@ tags = ["inspector", "vulnerability-scanning", "ecr"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
+
 [[rules]]
 name = "aws-inspector-lambda-scanning"
 description = "Ensure Amazon Inspector Lambda standard scanning is enabled"
@@ -342,3 +387,8 @@ tags = ["inspector", "vulnerability-scanning", "lambda"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"

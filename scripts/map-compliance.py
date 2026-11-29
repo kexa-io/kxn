@@ -158,6 +158,8 @@ ISO_REFINE = {
     ],
     "exposure": [
         (r"network.?polic|segment|segregat|isolat|peering", "A.8.22"),
+        # A web application firewall (its "web ACL") filters network traffic.
+        (r"\bwaf\b|wafv2|web.?acl", "A.8.20"),
         (r"bucket|blob|container.?acl|object|sharing|share|anonymous|allusers|allauthenticated|public.?read|"
          r"public.?access|\bacl\b|link", "A.8.3"),
     ],
@@ -272,6 +274,22 @@ def rule_text(rule):
     return " ".join(parts).replace("_", " ").replace("-", " ").lower() + " " + " ".join(props).lower()
 
 
+# A rule no category matches but that carries a hand-written NIS2 and SOC 2
+# mapping was judged a security rule by its author: its category is the one
+# MAP gives that (NIS2, SOC 2) pair, so it gets the ISO 27001 block of that
+# category too. CC7.1 with 21.2.e is both "vuln" and "hardening"; hardening is
+# the reading of a rule no vulnerability keyword matched.
+CATEGORY_OF_MAPPING = {}
+for _cat, (_nis2, _soc2, _gdpr) in MAP.items():
+    CATEGORY_OF_MAPPING.setdefault((NIS2[_nis2][0], _soc2), _cat)
+CATEGORY_OF_MAPPING[("21.2.e", "CC7.1")] = "hardening"
+
+
+def category_from_mapping(rule):
+    controls = {norm_fw(c.get("framework", "")): c.get("control", "") for c in rule.get("compliance", []) or []}
+    return CATEGORY_OF_MAPPING.get((controls.get("nis2"), controls.get("soc2")))
+
+
 def classify(rule, fname):
     text = rule_text(rule)
     # Workload health checks that sit in a CIS pack are not controls either.
@@ -344,7 +362,7 @@ def process(path, report=False):
     out, rows = [new_text[: bounds[0]]], []
     for i, rule in enumerate(rules):
         seg = new_text[bounds[i] : bounds[i + 1]]
-        cat = classify(rule, path.name)
+        cat = classify(rule, path.name) or category_from_mapping(rule)
         iso = iso_control(cat, rule_text(rule)) if cat else None
         rows.append((path.name, rule.get("name", "?"), cat, iso))
         add = ""

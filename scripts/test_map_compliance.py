@@ -73,6 +73,30 @@ class IsoMapping(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertEqual(self.control(name, desc), want)
 
+    def test_a_hand_mapped_rule_no_category_matches_gets_its_iso_block(self):
+        def hand(nis2, soc2):
+            return (
+                f'[[rules.compliance]]\nframework = "NIS2"\ncontrol = "{nis2}"\nsection = "s"\n'
+                f'[[rules.compliance]]\nframework = "SOC2"\ncontrol = "{soc2}"\nsection = "s"\n'
+            )
+
+        cases = {
+            ("guardduty-on", "GuardDuty detector is enabled", "21.2.b", "CC7.2"): "A.8.16",
+            ("waf-on", "A web application firewall is attached", "21.2.i", "CC6.6"): "A.8.20",
+            ("volume-attached", "Volume is in use", "21.2.e", "CC7.1"): "A.8.9",
+        }
+        for (name, desc, nis2, soc2), want in cases.items():
+            with self.subTest(name=name):
+                rules, _, _ = run(self.tmp, "aws-x.toml", rule(name, desc, compliance=hand(nis2, soc2)))
+                self.assertEqual([c for c, _ in iso_of(rules[0])], [want])
+                # The hand-written NIS2 and SOC 2 blocks are kept, not doubled.
+                fws = [c["framework"] for c in rules[0]["compliance"]]
+                self.assertEqual(fws.count("NIS2"), 1)
+                self.assertEqual(fws.count("SOC2"), 1)
+        # No hand mapping and no category: still left alone.
+        rules, _, _ = run(self.tmp, "aws-x.toml", rule("volume-attached", "Volume is in use"))
+        self.assertEqual(iso_of(rules[0]), [])
+
     def test_every_control_has_an_official_title(self):
         for cat, base in mc.ISO_BASE.items():
             self.assertIn(base, mc.ISO, cat)

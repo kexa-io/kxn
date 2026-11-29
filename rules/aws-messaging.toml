@@ -48,6 +48,11 @@ tags = ["sns", "encryption", "kms"]
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 [[rules]]
 name = "aws-sns-topic-not-public"
 description = "Ensure SNS topic policies do not allow access to everyone"
@@ -82,6 +87,11 @@ tags = ["sns", "public-access", "critical"]
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
 [[rules]]
 name = "aws-sns-no-http-subscriptions"
 description = "Ensure SNS topics have no subscription to a plain HTTP endpoint (use HTTPS)"
@@ -109,6 +119,11 @@ tags = ["sns", "tls"]
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 [[rules]]
 name = "aws-sns-deny-insecure-transport"
@@ -141,6 +156,11 @@ tags = ["sns", "tls"]
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 
 [[rules]]
@@ -176,6 +196,11 @@ tags = ["sqs", "encryption"]
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 [[rules]]
 name = "aws-sqs-queue-not-public"
 description = "Ensure SQS queue policies do not allow access to everyone"
@@ -209,6 +234,11 @@ tags = ["sqs", "public-access", "critical"]
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
 [[rules]]
 name = "aws-sqs-deny-insecure-transport"
 description = "Ensure SQS queue policies deny requests without TLS (aws:SecureTransport false)"
@@ -236,3 +266,8 @@ tags = ["sqs", "tls"]
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"

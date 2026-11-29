@@ -43,6 +43,11 @@ tags = ["mfa", "cognito"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 
 [[rules]]
 name = "aws-cognito-user-pool-password-length-14"
@@ -71,6 +76,11 @@ tags = ["password", "cognito"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
 
 
 [[rules]]
@@ -101,6 +111,11 @@ tags = ["password", "cognito"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
+
 
 [[rules]]
 name = "aws-cognito-user-pool-password-lowercase"
@@ -129,6 +144,11 @@ tags = ["password", "cognito"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
 
 
 [[rules]]
@@ -159,6 +179,11 @@ tags = ["password", "cognito"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
+
 
 [[rules]]
 name = "aws-cognito-user-pool-password-symbols"
@@ -188,6 +213,11 @@ tags = ["password", "cognito"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
+
 
 [[rules]]
 name = "aws-cognito-user-pool-temporary-password-7"
@@ -216,6 +246,11 @@ tags = ["password", "cognito"]
   property = "temporary_password_validity_days"
   condition = "INF_OR_EQUAL"
   value = 7
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 
 [[rules]]
@@ -251,6 +286,11 @@ tags = ["threat-protection", "cognito"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
+
 
 [[rules]]
 name = "aws-cognito-user-pool-deletion-protection"
@@ -280,6 +320,11 @@ tags = ["deletion-protection", "cognito"]
   control = "32.1.c"
   section = "Ability to restore availability and access to personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
+
 
 [[rules]]
 name = "aws-cognito-user-pool-self-signup-disabled"
@@ -308,6 +353,11 @@ tags = ["signup", "cognito"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 
 
 [[rules]]
@@ -339,6 +389,11 @@ tags = ["enumeration", "cognito"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
+
 
 [[rules]]
 name = "aws-cognito-client-token-revocation"
@@ -367,6 +422,11 @@ tags = ["tokens", "cognito"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
 
 
 [[rules]]
@@ -397,6 +457,11 @@ tags = ["authentication", "cognito"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
+
 
 [[rules]]
 name = "aws-cognito-client-no-implicit-flow"
@@ -425,6 +490,11 @@ tags = ["oauth", "cognito"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
 
 
 [[rules]]
@@ -461,6 +531,11 @@ tags = ["unauthenticated", "cognito"]
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
 
 [[rules]]
 name = "aws-cognito-identity-pool-no-classic-flow"
@@ -489,3 +564,8 @@ tags = ["authentication", "cognito"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"

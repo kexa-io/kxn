@@ -54,6 +54,11 @@ tags = ["rotation", "encryption"]
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 
 [[rules]]
 name = "aws-kms-rotation-period-365"
@@ -84,6 +89,11 @@ tags = ["rotation", "encryption"]
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 
 [[rules]]
@@ -120,6 +130,11 @@ tags = ["deletion", "encryption"]
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 
 [[rules]]
 name = "aws-kms-key-not-public"
@@ -155,6 +170,11 @@ tags = ["public-access", "key-policy"]
   condition = "EQUAL"
   value = false
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 
 [[rules]]
 name = "aws-kms-key-not-shared-cross-account"
@@ -183,6 +203,11 @@ tags = ["cross-account", "key-policy"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
 
 
 [[rules]]
@@ -214,6 +239,11 @@ tags = ["hygiene", "encryption"]
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 
 [[rules]]
 name = "aws-kms-cmk-single-region"
@@ -243,6 +273,11 @@ tags = ["data-residency", "encryption"]
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 
 [[rules]]
@@ -279,6 +314,11 @@ tags = ["least-privilege", "encryption", "policies"]
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 
 [[rules]]
 name = "aws-kms-inline-policy-no-decrypt-all-keys"
@@ -312,3 +352,8 @@ tags = ["least-privilege", "encryption", "policies"]
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"

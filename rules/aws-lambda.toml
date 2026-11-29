@@ -48,6 +48,11 @@ tags = ["lambda", "patching"]
   value = ["nodejs", "nodejs4.3", "nodejs4.3-edge", "nodejs6.10", "nodejs8.10", "nodejs10.x", "nodejs12.x", "nodejs14.x", "nodejs16.x", "nodejs18.x", "nodejs20.x", "python2.7", "python3.6", "python3.7", "python3.8", "python3.9", "ruby2.5", "ruby2.7", "ruby3.2", "java8", "go1.x", "provided", "dotnetcore1.0", "dotnetcore2.0", "dotnetcore2.1", "dotnetcore3.1", "dotnet5.0", "dotnet6", "dotnet7"]
 
 # Remediation: aws lambda update-function-url-config --function-name <name> --auth-type AWS_IAM (or delete-function-url-config)
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
 [[rules]]
 name = "aws-lambda-url-requires-auth"
 description = "Lambda function URLs require IAM authentication (AuthType AWS_IAM, not NONE)"
@@ -76,6 +81,11 @@ tags = ["lambda", "public"]
   value = false
 
 # Remediation: aws lambda update-function-url-config --function-name <name> --cors 'AllowOrigins=["https://app.example.com"]'
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
 [[rules]]
 name = "aws-lambda-url-cors-restricted"
 description = "Lambda function URLs do not allow cross-origin requests from any origin (*)"
@@ -104,6 +114,11 @@ tags = ["lambda", "cors"]
   value = false
 
 # Remediation: store the value in Secrets Manager or Parameter Store and read it at runtime (or with the Parameters and Secrets Lambda extension), remove the variable and rotate the credential
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
 [[rules]]
 name = "aws-lambda-no-secrets-in-environment"
 description = "Lambda environment variables contain no hard-coded credentials"
@@ -132,6 +147,11 @@ tags = ["lambda", "secrets"]
   value = 0
 
 # Remediation: aws lambda update-function-configuration --function-name <name> --kms-key-arn <key-arn>
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 [[rules]]
 name = "aws-lambda-environment-cmk"
 description = "Lambda environment variables are encrypted with a customer managed KMS key"
@@ -160,6 +180,11 @@ tags = ["lambda", "encryption"]
   value = true
 
 # Remediation: aws lambda update-function-configuration --function-name <name> --vpc-config SubnetIds=<a>,<b>,SecurityGroupIds=<sg>
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 [[rules]]
 name = "aws-lambda-in-vpc"
 description = "Lambda functions run in a VPC, so their network access is governed by security groups"
@@ -193,6 +218,11 @@ tags = ["lambda", "network"]
   value = true
 
 # Remediation: aws lambda update-function-configuration --function-name <name> --tracing-config Mode=Active
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
 [[rules]]
 name = "aws-lambda-tracing"
 description = "Lambda functions have AWS X-Ray active tracing enabled"
@@ -221,6 +251,11 @@ tags = ["lambda", "monitoring"]
   value = true
 
 # Remediation: aws lambda update-function-configuration --function-name <name> --dead-letter-config TargetArn=<sqs-or-sns-arn>
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
 [[rules]]
 name = "aws-lambda-dead-letter-queue"
 description = "Lambda functions have a dead-letter queue for failed asynchronous invocations"
@@ -247,3 +282,8 @@ tags = ["lambda", "resilience"]
   property = "has_dead_letter_queue"
   condition = "EQUAL"
   value = true
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"

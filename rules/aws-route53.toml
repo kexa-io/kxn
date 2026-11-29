@@ -43,6 +43,11 @@ tags = ["route53", "dns", "logging"]
   ]
 
 # Remediation: create a key-signing key backed by an asymmetric KMS key in us-east-1 (aws route53 create-key-signing-key), aws route53 enable-hosted-zone-dnssec --hosted-zone-id <id>, then add the DS record at the parent zone
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
 [[rules]]
 name = "aws-route53-public-zone-dnssec"
 description = "Route 53 public hosted zones have DNSSEC signing enabled"
@@ -71,3 +76,8 @@ tags = ["route53", "dns"]
     { property = "private_zone", condition = "EQUAL", value = true },
     { property = "dnssec_signing", condition = "EQUAL", value = true },
   ]
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"

@@ -43,6 +43,11 @@ tags = ["apigateway", "logging"]
   value = true
 
 # Remediation: aws apigateway update-stage --rest-api-id <id> --stage-name <s> --patch-operations op=replace,path=/accessLogSettings/destinationArn,value=<log-group-arn>
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
 [[rules]]
 name = "aws-apigateway-stage-access-logging"
 description = "API Gateway REST API stages have access logging to CloudWatch Logs or Firehose"
@@ -71,6 +76,11 @@ tags = ["apigateway", "logging"]
   value = true
 
 # Remediation: aws apigateway update-stage --rest-api-id <id> --stage-name <s> --patch-operations op=replace,path=/tracingEnabled,value=true
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
 [[rules]]
 name = "aws-apigateway-stage-xray"
 description = "API Gateway REST API stages have AWS X-Ray tracing enabled"
@@ -104,6 +114,11 @@ tags = ["apigateway", "monitoring"]
   value = true
 
 # Remediation: aws wafv2 associate-web-acl --web-acl-arn <acl-arn> --resource-arn arn:aws:apigateway:<region>::/restapis/<id>/stages/<s>
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
 [[rules]]
 name = "aws-apigateway-stage-waf"
 description = "API Gateway REST API stages are associated with an AWS WAF web ACL"
@@ -137,6 +152,11 @@ tags = ["apigateway", "waf"]
   value = true
 
 # Remediation: aws apigateway generate-client-certificate, then update-stage --patch-operations op=replace,path=/clientCertificateId,value=<id>
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
 [[rules]]
 name = "aws-apigateway-stage-backend-certificate"
 description = "API Gateway REST API stages present a client certificate so the backend can authenticate API Gateway"
@@ -170,6 +190,11 @@ tags = ["apigateway", "tls"]
   value = ""
 
 # Remediation: aws apigateway update-stage --rest-api-id <id> --stage-name <s> --patch-operations op=replace,path=/*/*/caching/dataEncrypted,value=true
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 [[rules]]
 name = "aws-apigateway-stage-cache-encrypted"
 description = "API Gateway REST API stages with a cache encrypt the cached data"
@@ -205,6 +230,11 @@ tags = ["apigateway", "encryption"]
   ]
 
 # Remediation: aws apigateway update-method --rest-api-id <id> --resource-id <r> --http-method <m> --patch-operations op=replace,path=/authorizationType,value=AWS_IAM, then redeploy the stage
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 [[rules]]
 name = "aws-apigateway-rest-api-methods-authenticated"
 description = "Methods of public API Gateway REST APIs require authorization (IAM, Cognito or a Lambda authorizer); CORS preflight excluded"
@@ -235,6 +265,11 @@ tags = ["apigateway", "auth"]
   ]
 
 # Remediation: aws apigateway update-domain-name --domain-name <d> --patch-operations op=replace,path=/securityPolicy,value=TLS_1_2
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
 [[rules]]
 name = "aws-apigateway-domain-tls12"
 description = "API Gateway custom domain names use the TLS 1.2 security policy"
@@ -263,6 +298,11 @@ tags = ["apigateway", "tls"]
   value = "(TLS_1_2|TLS13|TLS_1_3)"
 
 # Remediation: aws apigatewayv2 update-route --api-id <id> --route-id <r> --authorization-type JWT --authorizer-id <a> (or AWS_IAM / CUSTOM)
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 [[rules]]
 name = "aws-apigatewayv2-routes-authorized"
 description = "API Gateway HTTP and WebSocket API routes specify an authorization type (CORS preflight excluded)"
@@ -296,6 +336,11 @@ tags = ["apigateway", "auth"]
   value = 0
 
 # Remediation: aws apigatewayv2 update-stage --api-id <id> --stage-name <s> --access-log-settings DestinationArn=<log-group-arn>,Format='$context.requestId'
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
 [[rules]]
 name = "aws-apigatewayv2-stage-access-logging"
 description = "API Gateway HTTP and WebSocket API stages have access logging enabled"
@@ -327,3 +372,8 @@ tags = ["apigateway", "logging"]
   property = "access_logging_enabled"
   condition = "EQUAL"
   value = true
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"

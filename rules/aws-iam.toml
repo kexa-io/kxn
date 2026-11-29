@@ -63,6 +63,11 @@ tags = ["root", "access-keys"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
 
 [[rules]]
 name = "aws-iam-root-mfa"
@@ -101,6 +106,11 @@ tags = ["root", "mfa"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
 
 
 [[rules]]
@@ -142,6 +152,11 @@ tags = ["root", "mfa", "hardware"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 
 [[rules]]
 name = "aws-iam-password-policy-exists"
@@ -171,6 +186,11 @@ tags = ["password", "policy"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
 
 
 [[rules]]
@@ -211,6 +231,11 @@ tags = ["password", "policy"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
+
 
 [[rules]]
 name = "aws-iam-password-reuse-24"
@@ -250,6 +275,11 @@ tags = ["password", "policy"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
+
 
 [[rules]]
 name = "aws-iam-password-uppercase"
@@ -283,6 +313,11 @@ tags = ["password", "policy"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
 
 
 [[rules]]
@@ -318,6 +353,11 @@ tags = ["password", "policy"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
+
 
 [[rules]]
 name = "aws-iam-password-symbols"
@@ -352,6 +392,11 @@ tags = ["password", "policy"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
+
 
 [[rules]]
 name = "aws-iam-password-numbers"
@@ -385,6 +430,11 @@ tags = ["password", "policy"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
 
 
 [[rules]]
@@ -421,6 +471,11 @@ tags = ["password", "policy", "expiry"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
 
 
 [[rules]]
@@ -464,6 +519,11 @@ tags = ["mfa", "console"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 
 [[rules]]
 name = "aws-iam-user-no-unused-key-at-setup"
@@ -498,6 +558,11 @@ tags = ["access-keys", "console"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.18"
+  section = "Access rights"
 
 
 [[rules]]
@@ -538,6 +603,11 @@ tags = ["credentials", "stale", "console"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.18"
+  section = "Access rights"
+
 
 [[rules]]
 name = "aws-iam-user-access-key-unused-45"
@@ -577,6 +647,11 @@ tags = ["credentials", "stale", "access-keys"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.18"
+  section = "Access rights"
+
 
 [[rules]]
 name = "aws-iam-user-single-active-key"
@@ -610,6 +685,11 @@ tags = ["access-keys"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
 
 
 [[rules]]
@@ -650,6 +730,11 @@ tags = ["access-keys", "rotation"]
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 
 [[rules]]
@@ -693,6 +778,11 @@ tags = ["least-privilege", "policies"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
+
 
 [[rules]]
 name = "aws-iam-user-mfa"
@@ -727,6 +817,11 @@ tags = ["mfa"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 
 [[rules]]
 name = "aws-iam-user-console-hardware-mfa"
@@ -758,6 +853,11 @@ tags = ["mfa", "hardware", "console"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 
 [[rules]]
 name = "aws-iam-user-no-admin"
@@ -788,6 +888,11 @@ tags = ["admin", "least-privilege"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
 
 [[rules]]
 name = "aws-iam-group-no-admin"
@@ -816,6 +921,11 @@ tags = ["admin", "least-privilege"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 
 
 [[rules]]
@@ -848,6 +958,11 @@ tags = ["admin", "least-privilege"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 
 
 [[rules]]
@@ -882,6 +997,11 @@ tags = ["trust-policy", "confused-deputy"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
+
 
 [[rules]]
 name = "aws-iam-role-unused-90"
@@ -912,6 +1032,11 @@ tags = ["stale", "least-privilege"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.18"
+  section = "Access rights"
 
 
 [[rules]]
@@ -955,6 +1080,11 @@ tags = ["admin", "least-privilege", "policies"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
 
 [[rules]]
 name = "aws-iam-policy-no-service-wildcards"
@@ -990,6 +1120,11 @@ tags = ["wildcard", "least-privilege", "policies"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 
 
 [[rules]]
@@ -1031,6 +1166,11 @@ tags = ["cloudshell", "least-privilege"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
 
 [[rules]]
 name = "aws-iam-policy-no-privilege-escalation"
@@ -1062,6 +1202,11 @@ tags = ["privilege-escalation", "least-privilege", "policies"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
 
 [[rules]]
 name = "aws-iam-policy-no-full-kms"
@@ -1091,6 +1236,11 @@ tags = ["kms", "wildcard", "policies"]
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 
 [[rules]]
@@ -1122,6 +1272,11 @@ tags = ["cloudtrail", "wildcard", "policies"]
   control = "33"
   section = "Notification of a personal data breach (detection)"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
+
 
 [[rules]]
 name = "aws-iam-policy-no-assume-any-role"
@@ -1152,6 +1307,11 @@ tags = ["sts", "least-privilege", "policies"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
+
 
 [[rules]]
 name = "aws-iam-inline-policy-no-admin"
@@ -1180,6 +1340,11 @@ tags = ["admin", "least-privilege", "policies"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 
 
 [[rules]]
@@ -1210,6 +1375,11 @@ tags = ["privilege-escalation", "least-privilege", "policies"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
 
 [[rules]]
 name = "aws-iam-inline-policy-no-full-kms"
@@ -1238,6 +1408,11 @@ tags = ["kms", "wildcard", "policies"]
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 
 [[rules]]
@@ -1268,6 +1443,11 @@ tags = ["cloudtrail", "wildcard", "policies"]
   control = "33"
   section = "Notification of a personal data breach (detection)"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
+
 
 [[rules]]
 name = "aws-iam-inline-policy-no-assume-any-role"
@@ -1296,6 +1476,11 @@ tags = ["sts", "least-privilege", "policies"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
 
 
 [[rules]]
@@ -1337,6 +1522,11 @@ tags = ["support", "incident-response"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
+
 
 [[rules]]
 name = "aws-iam-no-expired-server-certificates"
@@ -1376,6 +1566,11 @@ tags = ["certificates", "tls"]
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 
 [[rules]]
 name = "aws-iam-access-analyzer-enabled"
@@ -1411,6 +1606,11 @@ tags = ["access-analyzer", "detection"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
+
 
 [[rules]]
 name = "aws-sts-scan-not-run-as-root"
@@ -1439,6 +1639,11 @@ tags = ["root", "credentials"]
   property = "is_root"
   condition = "EQUAL"
   value = false
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
 
 
 [[rules]]
@@ -1469,6 +1674,11 @@ tags = ["organizations", "governance"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
 
 
 [[rules]]
@@ -1501,6 +1711,11 @@ tags = ["organizations", "governance"]
     { property = "all_features_enabled", condition = "EQUAL", value = true },
   ]
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
+
 
 [[rules]]
 name = "aws-organizations-scp-enabled"
@@ -1529,6 +1744,11 @@ tags = ["organizations", "scp"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 
 
 [[rules]]
@@ -1560,6 +1780,11 @@ tags = ["organizations", "scp", "data-residency"]
   condition = "EQUAL"
   value = true
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
+
 
 [[rules]]
 name = "aws-organizations-scp-deny-leave"
@@ -1588,6 +1813,11 @@ tags = ["organizations", "scp"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
 
 
 [[rules]]
@@ -1620,6 +1850,11 @@ tags = ["organizations", "tagging"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
+
 
 [[rules]]
 name = "aws-organizations-ai-opt-out"
@@ -1651,3 +1886,8 @@ tags = ["organizations", "privacy"]
     { property = "ai_opt_out_policies_enabled", condition = "EQUAL", value = true },
     { property = "attached_ai_opt_out_policies_count", condition = "SUP", value = 0 },
   ]
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.19"
+  section = "Information security in supplier relationships"

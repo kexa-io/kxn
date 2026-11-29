@@ -43,6 +43,11 @@ tags = ["ec2", "iam"]
   value = true
 
 # Remediation: aws ec2 monitor-instances --instance-ids <id>
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
 [[rules]]
 name = "aws-ec2-instance-detailed-monitoring"
 description = "EC2 instances have detailed (1-minute) CloudWatch monitoring enabled"
@@ -71,6 +76,11 @@ tags = ["ec2", "monitoring"]
   value = true
 
 # Remediation: aws ec2 modify-instance-attribute --instance-id <id> --disable-api-termination
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.16"
+  section = "Monitoring activities"
 [[rules]]
 name = "aws-ec2-instance-termination-protection"
 description = "EC2 instances have termination protection (DisableApiTermination) enabled"
@@ -99,6 +109,11 @@ tags = ["ec2", "resilience"]
   value = true
 
 # Remediation: move the secret to Secrets Manager or Parameter Store, read it at boot with the instance role, then replace the user data (instance stopped): aws ec2 modify-instance-attribute --instance-id <id> --user-data file://clean.txt; rotate the leaked credential
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
 [[rules]]
 name = "aws-ec2-instance-no-secrets-in-user-data"
 description = "EC2 instance user data contains no hard-coded credentials (access keys, private keys, password assignments)"
@@ -127,6 +142,11 @@ tags = ["ec2", "secrets"]
   value = false
 
 # Remediation: rebuild the workload from an HVM AMI on a current instance type
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 [[rules]]
 name = "aws-ec2-instance-hvm-virtualization"
 description = "EC2 instances use HVM virtualization, not paravirtual (PV)"
@@ -160,6 +180,11 @@ tags = ["ec2", "hardening"]
   value = "hvm"
 
 # Remediation: detach the extra interfaces that are not required: aws ec2 detach-network-interface --attachment-id <id>
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 [[rules]]
 name = "aws-ec2-instance-single-network-interface"
 description = "EC2 instances have a single elastic network interface, so traffic cannot bypass the subnet's controls through a second one"
@@ -193,6 +218,11 @@ tags = ["ec2", "network"]
   value = 1
 
 # Remediation: aws ec2 modify-instance-metadata-options --instance-id <id> --http-put-response-hop-limit 1 (use 2 only for container hosts that need it)
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
 [[rules]]
 name = "aws-ec2-instance-imds-hop-limit"
 description = "EC2 instances with IMDSv2 keep the metadata response hop limit at 1, so containers on the host cannot reach the instance credentials"
@@ -223,6 +253,11 @@ tags = ["ec2", "imds"]
   ]
 
 # Remediation: terminate the instance if it is no longer needed (snapshot its volumes first): aws ec2 terminate-instances --instance-ids <id>
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
 [[rules]]
 name = "aws-ec2-stopped-instance-removed"
 description = "EC2 instances are not left stopped for more than 30 days"
@@ -256,6 +291,11 @@ tags = ["ec2", "hygiene"]
   value = 30
 
 # Remediation: snapshot the volume if its data is needed, then delete it: aws ec2 delete-volume --volume-id <id>
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 [[rules]]
 name = "aws-ec2-ebs-volume-attached"
 description = "EBS volumes are attached to an instance; an unattached volume is unmanaged data"
@@ -284,6 +324,11 @@ tags = ["ebs", "hygiene"]
   value = true
 
 # Remediation: protect the volume with an AWS Backup plan or Data Lifecycle Manager policy, or: aws ec2 create-snapshot --volume-id <id>
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 [[rules]]
 name = "aws-ec2-ebs-volume-has-snapshot"
 description = "EBS volumes have at least one snapshot (backup)"
@@ -312,6 +357,11 @@ tags = ["ebs", "backup"]
   value = true
 
 # Remediation: aws ec2 modify-snapshot-attribute --snapshot-id <id> --attribute createVolumePermission --operation-type remove --group-names all; enable block public access: aws ec2 enable-snapshot-block-public-access --state block-all-sharing
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
 [[rules]]
 name = "aws-ec2-ebs-snapshot-not-public"
 description = "EBS snapshots are not shared publicly (createVolumePermission group all)"
@@ -345,6 +395,11 @@ tags = ["ebs", "public"]
   value = false
 
 # Remediation: copy the snapshot with encryption and delete the plaintext one: aws ec2 copy-snapshot --source-snapshot-id <id> --source-region <region> --encrypted --kms-key-id <key>
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
 [[rules]]
 name = "aws-ec2-ebs-snapshot-encrypted"
 description = "EBS snapshots are encrypted"
@@ -373,6 +428,11 @@ tags = ["ebs", "encryption"]
   value = true
 
 # Remediation: review the accounts and remove those that should not restore it: aws ec2 modify-snapshot-attribute --snapshot-id <id> --attribute createVolumePermission --operation-type remove --user-ids <account>
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
 [[rules]]
 name = "aws-ec2-ebs-snapshot-not-shared-externally"
 description = "EBS snapshots are not shared with other AWS accounts"
@@ -401,6 +461,11 @@ tags = ["ebs", "sharing"]
   value = 0
 
 # Remediation: aws ec2 modify-image-attribute --image-id <id> --launch-permission "Remove=[{Group=all}]"; enable block public access for AMIs: aws ec2 enable-image-block-public-access --image-block-public-access-state block-new-sharing
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
 [[rules]]
 name = "aws-ec2-ami-not-public"
 description = "AMIs owned by the account are not public"
@@ -429,6 +494,11 @@ tags = ["ec2", "public"]
   value = false
 
 # Remediation: aws ec2 copy-image --source-image-id <id> --source-region <region> --name <name> --encrypted --kms-key-id <key>, then deregister the unencrypted AMI
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
 [[rules]]
 name = "aws-ec2-ami-encrypted"
 description = "AMIs owned by the account are backed by encrypted EBS snapshots"
@@ -457,6 +527,11 @@ tags = ["ec2", "encryption"]
   value = 0
 
 # Remediation: aws ec2 create-launch-template-version --launch-template-id <id> --source-version <v> --launch-template-data '{"MetadataOptions":{"HttpTokens":"required"}}', then make it the default version
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
 [[rules]]
 name = "aws-ec2-launch-template-imdsv2"
 description = "EC2 launch templates (default version) require IMDSv2 (HttpTokens required)"
@@ -485,6 +560,11 @@ tags = ["ec2", "imds"]
   value = true
 
 # Remediation: create a launch template version whose network interfaces set AssociatePublicIpAddress=false and make it the default
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
 [[rules]]
 name = "aws-ec2-launch-template-no-public-ip"
 description = "EC2 launch templates do not assign public IP addresses to network interfaces"
@@ -518,6 +598,11 @@ tags = ["ec2", "public"]
   value = false
 
 # Remediation: create a launch template version without the secret (read it from Secrets Manager at boot), make it the default, delete the old versions and rotate the credential
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
 [[rules]]
 name = "aws-ec2-launch-template-no-secrets-in-user-data"
 description = "EC2 launch template user data contains no hard-coded credentials"
@@ -546,6 +631,11 @@ tags = ["ec2", "secrets"]
   value = false
 
 # Remediation: aws ec2 release-address --allocation-id <id>
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 [[rules]]
 name = "aws-ec2-elastic-ip-in-use"
 description = "Elastic IP addresses are associated with a resource; unused ones are released"
@@ -579,6 +669,11 @@ tags = ["ec2", "hygiene"]
   value = true
 
 # Remediation: aws autoscaling update-auto-scaling-group --auto-scaling-group-name <name> --vpc-zone-identifier "<subnet-az1>,<subnet-az2>"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 [[rules]]
 name = "aws-autoscaling-group-multi-az"
 description = "Auto Scaling groups span at least two Availability Zones"
@@ -612,6 +707,11 @@ tags = ["autoscaling", "resilience"]
   value = 2
 
 # Remediation: aws autoscaling update-auto-scaling-group --auto-scaling-group-name <name> --health-check-type ELB --health-check-grace-period 300
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.14"
+  section = "Redundancy of information processing facilities"
 [[rules]]
 name = "aws-autoscaling-group-elb-health-check"
 description = "Auto Scaling groups attached to a load balancer use ELB health checks"
@@ -647,6 +747,11 @@ tags = ["autoscaling", "resilience"]
   ]
 
 # Remediation: create a launch template from the configuration and switch the group: aws autoscaling update-auto-scaling-group --auto-scaling-group-name <name> --launch-template LaunchTemplateId=<id>,Version='$Default'
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
 [[rules]]
 name = "aws-autoscaling-group-launch-template"
 description = "Auto Scaling groups use a launch template rather than a launch configuration"
@@ -680,6 +785,11 @@ tags = ["autoscaling", "hardening"]
   value = true
 
 # Remediation: launch configurations cannot be edited: create a launch template with MetadataOptions HttpTokens=required and move the group to it
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 [[rules]]
 name = "aws-autoscaling-launch-config-imdsv2"
 description = "Auto Scaling launch configurations require IMDSv2 (HttpTokens required)"
@@ -713,6 +823,11 @@ tags = ["autoscaling", "imds"]
   value = true
 
 # Remediation: create a launch template without a public IP association and move the group to it
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
 [[rules]]
 name = "aws-autoscaling-launch-config-no-public-ip"
 description = "Auto Scaling launch configurations do not assign public IP addresses"
@@ -746,6 +861,11 @@ tags = ["autoscaling", "public"]
   value = false
 
 # Remediation: move the group to a launch template whose user data reads the secret from Secrets Manager, delete the launch configuration and rotate the credential
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
 [[rules]]
 name = "aws-autoscaling-launch-config-no-secrets-in-user-data"
 description = "Auto Scaling launch configuration user data contains no hard-coded credentials"
@@ -772,3 +892,8 @@ tags = ["autoscaling", "secrets"]
   property = "user_data_has_secrets"
   condition = "EQUAL"
   value = false
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"

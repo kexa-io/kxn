@@ -43,6 +43,11 @@ tags = ["ecs", "containers", "critical"]
   value = 0
 
 # Remediation: register a new revision without "pidMode": "host"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 [[rules]]
 name = "aws-ecs-task-no-host-pid"
 description = "ECS task definitions do not share the host's process namespace (pidMode host)"
@@ -76,6 +81,11 @@ tags = ["ecs", "containers"]
   value = "host"
 
 # Remediation: register a new revision without "ipcMode": "host"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
 [[rules]]
 name = "aws-ecs-task-no-host-ipc"
 description = "ECS task definitions do not share the host's IPC namespace (ipcMode host)"
@@ -104,6 +114,11 @@ tags = ["ecs", "containers"]
   value = "host"
 
 # Remediation: set a non-root "user" on the containers, or use the awsvpc network mode
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
 [[rules]]
 name = "aws-ecs-task-host-network-non-root"
 description = "ECS task definitions in host network mode do not run non-privileged containers as root"
@@ -137,6 +152,11 @@ tags = ["ecs", "containers"]
   value = 0
 
 # Remediation: move the value to Secrets Manager or Parameter Store and reference it in the container's "secrets" list; rotate the credential
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 [[rules]]
 name = "aws-ecs-task-no-secrets-in-environment"
 description = "ECS container definitions pass no credential as a plain environment variable"
@@ -170,6 +190,11 @@ tags = ["ecs", "secrets"]
   value = 0
 
 # Remediation: register a new revision with "readonlyRootFilesystem": true and mount writable volumes where needed
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 [[rules]]
 name = "aws-ecs-task-read-only-root-filesystem"
 description = "ECS containers have a read-only root filesystem"
@@ -203,6 +228,11 @@ tags = ["ecs", "containers"]
   value = 0
 
 # Remediation: add "logConfiguration": {"logDriver": "awslogs", ...} to every container definition
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 [[rules]]
 name = "aws-ecs-task-logging"
 description = "ECS containers have a log configuration"
@@ -236,6 +266,11 @@ tags = ["ecs", "logging"]
   value = 0
 
 # Remediation: aws ecs update-service --cluster <c> --service <s> --network-configuration 'awsvpcConfiguration={subnets=[<private>],assignPublicIp=DISABLED}'
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
 [[rules]]
 name = "aws-ecs-service-no-public-ip"
 description = "ECS services do not assign public IP addresses to their tasks"
@@ -269,6 +304,11 @@ tags = ["ecs", "public"]
   value = false
 
 # Remediation: aws ecs update-service --cluster <c> --service <s> --platform-version LATEST --force-new-deployment
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
 [[rules]]
 name = "aws-ecs-service-fargate-latest-platform"
 description = "ECS Fargate services run on the latest Fargate platform version"
@@ -304,6 +344,11 @@ tags = ["ecs", "patching"]
   ]
 
 # Remediation: aws ecs update-cluster-settings --cluster <c> --settings name=containerInsights,value=enabled
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 [[rules]]
 name = "aws-ecs-cluster-container-insights"
 description = "ECS clusters have Container Insights enabled"
@@ -337,6 +382,11 @@ tags = ["ecs", "monitoring"]
   value = true
 
 # Remediation: aws eks update-cluster-config --name <c> --logging '{"clusterLogging":[{"types":["audit"],"enabled":true}]}'
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
 [[rules]]
 name = "aws-eks-audit-logging"
 description = "EKS clusters send the audit control plane log to CloudWatch Logs"
@@ -370,6 +420,11 @@ tags = ["eks", "logging"]
   value = "audit"
 
 # Remediation: aws eks update-cluster-config --name <c> --logging '{"clusterLogging":[{"types":["api","audit","authenticator","controllerManager","scheduler"],"enabled":true}]}'
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
 [[rules]]
 name = "aws-eks-all-control-plane-logs"
 description = "EKS clusters enable every control plane log type (api, audit, authenticator, controllerManager, scheduler)"
@@ -398,6 +453,11 @@ tags = ["eks", "logging"]
   value = true
 
 # Remediation: aws eks update-cluster-config --name <c> --resources-vpc-config endpointPublicAccess=true,publicAccessCidrs=<cidr>,endpointPrivateAccess=true (or endpointPublicAccess=false)
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
 [[rules]]
 name = "aws-eks-public-endpoint-restricted"
 description = "EKS clusters with a public API endpoint restrict it to known CIDR blocks (not 0.0.0.0/0)"
@@ -426,6 +486,11 @@ tags = ["eks", "public"]
   value = false
 
 # Remediation: aws eks update-cluster-config --name <c> --resources-vpc-config endpointPrivateAccess=true
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
 [[rules]]
 name = "aws-eks-private-endpoint"
 description = "EKS clusters have private API endpoint access enabled, so nodes reach the control plane inside the VPC"
@@ -452,3 +517,8 @@ tags = ["eks", "network"]
   property = "endpoint_private_access"
   condition = "EQUAL"
   value = true
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
