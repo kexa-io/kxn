@@ -110,8 +110,19 @@ fn scan_args(home: &Path) -> Vec<String> {
     ]
 }
 
+/// Where kxn keeps `telemetry.toml` for this test home: `dirs::config_dir()`
+/// follows `XDG_CONFIG_HOME` on Linux but is `~/Library/Application Support`
+/// on macOS.
+fn kxn_config_dir(home: &Path) -> std::path::PathBuf {
+    if cfg!(target_os = "macos") {
+        home.join("Library").join("Application Support").join("kxn")
+    } else {
+        home.join("config").join("kxn")
+    }
+}
+
 fn opt_in(home: &Path) {
-    let dir = home.join("config").join("kxn");
+    let dir = kxn_config_dir(home);
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(
         dir.join("telemetry.toml"),
@@ -238,7 +249,7 @@ fn nothing_is_sent_by_default() {
         rx.recv_timeout(Duration::from_secs(1)).is_err(),
         "sent without opt-in"
     );
-    assert!(!home.path().join("config/kxn/telemetry.toml").exists());
+    assert!(!kxn_config_dir(home.path()).join("telemetry.toml").exists());
 
     // `kxn telemetry off` wins over a later stored answer too.
     let out = kxn(
