@@ -314,6 +314,17 @@ fatal   = ["slack://hooks.slack.com/services/${secret:aws:kxn-alerts/slack_fatal
 
 Routes add to the existing `webhook` settings; they do not replace them. The same deduplication window (`--alert-interval`) applies. Secrets are resolved in every route.
 
+## `[telemetry]` — usage statistics for runs using this file
+
+```toml
+[telemetry]
+enabled = false   # or true
+```
+
+Overrides each user's own `kxn telemetry on|off` answer for runs that use this
+kxn.toml; `DO_NOT_TRACK` and `KXN_TELEMETRY` still win over it. Unset leaves
+the choice to the user (off by default). See [telemetry](telemetry.md).
+
 ## Secret interpolation
 
 `kxn watch` resolves `${...}` placeholders at startup in **both** `uri` and any string value inside `[targets.config]`, and in the other places listed below. This keeps every secret out of config files. The MCP tools resolve them in target URIs and `[targets.config]`. CLI options such as `--alert` and `--save` are not interpolated by kxn; use shell variables there.
