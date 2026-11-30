@@ -78,7 +78,7 @@ the collector refuses any other field):
 | `install_method` | token (`cargo`, `brew`, `docker`, `binary`) | no | How kxn was installed (not sent by kxn yet) |
 | `ci` | boolean | no | `true` when a CI system is detected |
 | `container` | boolean | no | Runs in a container (not sent by kxn yet) |
-| `command` | token | no | One command per event: `quick-scan` (`kxn <uri>`), `scan`, `check`, `monitor`, `watch`, `watch-service`, `logs`, `remediate`, `gather`, `get`, `top`, `graph`, `list-rules`, `list-providers`, `list-targets`, `rules`, `update`, `cve-update`, `tools`, `recommend`, `init`, `mcp` (`serve --mcp`), `serve` |
+| `command` | token | no | One command per event: `quick-scan` (`kxn <uri>`), `scan`, `check`, `monitor`, `watch`, `watch-service`, `logs`, `remediate`, `gather`, `get`, `top`, `graph`, `list-rules`, `list-providers`, `list-targets`, `rules`, `update`, `cve-update`, `tools`, `recommend`, `paths`, `init`, `mcp` (`serve --mcp`), `serve` |
 | `commands` | map token -> count (64 entries at most) | no | Runs per command, for a daily summary (not sent by kxn yet) |
 | `outcome` | `ok`, `violations`, `auth`, `network`, `config`, `other` | no | `ok`, `violations` (the scan found failures), or the category of the error. Never the message |
 | `duration_bucket` | `lt_1s`, `1s_10s`, `10s_1m`, `1m_10m`, `gt_10m` | no | How long the command ran |
