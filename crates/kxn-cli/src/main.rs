@@ -116,6 +116,7 @@ impl Commands {
             Commands::Tools(_) => "tools",
             Commands::Remediate(_) => "remediate",
             Commands::Recommend(_) => "recommend",
+            Commands::Paths(_) => "paths",
             Commands::Telemetry(_) => return None,
         })
     }
