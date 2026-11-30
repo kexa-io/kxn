@@ -49,6 +49,11 @@ object = "docker_host_files"
   control = "33"
   section = "Notification of a personal data breach (detection)"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
+
 [[rules]]
 name = "docker-cis-1.2-docker-directory-ownership"
 description = "CIS 1.2 - Ensure /var/lib/docker directory is owned by root:root"
@@ -84,6 +89,11 @@ object = "docker_host_files"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
 
 [[rules]]
 name = "docker-cis-1.3-daemon-json-permissions"
@@ -121,6 +131,11 @@ object = "docker_host_files"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
+
 [[rules]]
 name = "docker-cis-1.4-docker-sock-permissions"
 description = "CIS 1.4 - Ensure docker.sock file permissions are set to 660 or more restrictive"
@@ -156,6 +171,11 @@ object = "docker_host_files"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
 
 [[rules]]
 name = "docker-cis-1.5-docker-sock-ownership"
@@ -197,6 +217,11 @@ object = "docker_host_files"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
+
 [[rules]]
 name = "docker-cis-2.1-no-insecure-registries"
 description = "CIS 2.1 - Ensure no insecure registries are configured"
@@ -234,6 +259,11 @@ object = "docker_config"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 [[rules]]
 name = "docker-cis-2.2-tls-authentication"
@@ -273,6 +303,11 @@ object = "docker_host_files"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 [[rules]]
 name = "docker-cis-2.3-disable-userland-proxy"
 description = "CIS 2.3 - Ensure userland proxy is disabled"
@@ -308,6 +343,11 @@ object = "docker_config"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
 
 [[rules]]
 name = "docker-cis-2.4-live-restore-enabled"
@@ -345,6 +385,11 @@ object = "docker_config"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 [[rules]]
 name = "docker-cis-2.5-no-experimental"
 description = "CIS 2.5 - Ensure experimental features are not enabled in production"
@@ -380,6 +425,11 @@ object = "docker_config"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 [[rules]]
 name = "docker-cis-2.6-logging-configured"
@@ -417,6 +467,11 @@ object = "docker_config"
   control = "33"
   section = "Notification of a personal data breach (detection)"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
+
 [[rules]]
 name = "docker-cis-2.7-disable-icc"
 description = "CIS 2.7 - Ensure inter-container communication is disabled on default bridge"
@@ -452,6 +507,11 @@ object = "docker_config"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 [[rules]]
 name = "docker-cis-2.8-userns-remap"
@@ -489,6 +549,11 @@ object = "docker_config"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
+
 [[rules]]
 name = "docker-cis-2.9-default-seccomp-profile"
 description = "CIS 2.9 - Ensure the default seccomp profile is not disabled"
@@ -519,6 +584,11 @@ object = "docker_config"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 [[rules]]
 name = "docker-cis-2.10-no-new-privileges"
@@ -556,6 +626,11 @@ object = "docker_config"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
 [[rules]]
 name = "docker-cis-2.11-default-ulimits"
 description = "CIS 2.11 - Ensure default ulimit is configured appropriately"
@@ -591,6 +666,11 @@ object = "docker_config"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 [[rules]]
 name = "docker-cis-3.1-no-privileged-containers"
 description = "CIS 3.1 - Ensure privileged containers are not used"
@@ -621,6 +701,11 @@ object = "docker_containers"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 
 [[rules]]
 name = "docker-cis-3.2-no-host-pid"
@@ -653,6 +738,11 @@ object = "docker_containers"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 [[rules]]
 name = "docker-cis-3.3-no-host-ipc"
 description = "CIS 3.3 - Ensure containers do not share the host's IPC namespace"
@@ -683,6 +773,11 @@ object = "docker_containers"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 [[rules]]
 name = "docker-cis-3.4-no-host-network"
@@ -715,6 +810,11 @@ object = "docker_containers"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 [[rules]]
 name = "docker-cis-3.5-memory-limit"
 description = "CIS 3.5 - Ensure memory usage for containers is limited"
@@ -745,6 +845,11 @@ object = "docker_containers"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 [[rules]]
 name = "docker-cis-3.6-cpu-limit"
@@ -777,6 +882,11 @@ object = "docker_containers"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 [[rules]]
 name = "docker-cis-3.7-readonly-rootfs"
 description = "CIS 3.7 - Ensure container's root filesystem is mounted as read-only"
@@ -807,6 +917,11 @@ object = "docker_containers"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 
 [[rules]]
 name = "docker-cis-3.8-restart-policy"
@@ -841,6 +956,11 @@ object = "docker_containers"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 [[rules]]
 name = "docker-cis-3.9-no-host-port-binding"
 description = "CIS 3.9 - Ensure containers do not map privileged ports on the host"
@@ -872,6 +992,11 @@ object = "docker_host_files"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
 [[rules]]
 name = "docker-cis-3.10-healthcheck-configured"
 description = "CIS 3.10 - Ensure a health check is configured for containers"
@@ -902,6 +1027,11 @@ object = "docker_containers"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 [[rules]]
 name = "docker-cis-3.11-no-docker-sock-mount"
@@ -938,6 +1068,11 @@ object = "docker_containers"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 [[rules]]
 name = "docker-cis-4.1-no-root-user"
 description = "CIS 4.1 - Ensure a user for the container has been created (non-root)"
@@ -971,6 +1106,11 @@ object = "docker_images"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 
 [[rules]]
 name = "docker-cis-4.2-healthcheck-instruction"
@@ -1010,6 +1150,11 @@ object = "docker_images"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 [[rules]]
 name = "docker-cis-5.1-content-trust-enabled"
 description = "CIS 5.1 - Ensure Content Trust for Docker is enabled (DOCKER_CONTENT_TRUST=1)"
@@ -1046,6 +1191,11 @@ object = "docker_host_files"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 [[rules]]
 name = "docker-cis-5.2-docker-version-up-to-date"
 description = "CIS 5.2 - Ensure Docker is up to date"
@@ -1076,3 +1226,8 @@ object = "docker_host"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"

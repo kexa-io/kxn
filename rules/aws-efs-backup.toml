@@ -1,0 +1,377 @@
+[metadata]
+version = "1.0.0"
+provider = "aws"
+description = "Amazon EFS and AWS Backup: encryption, backups, file system policies, vault lock (native APIs)"
+tags = ["aws", "efs", "backup", "security"]
+
+# CIS AWS Foundations Benchmark v3.0.0 (2.4.1) and the AWS Foundational
+# Security Best Practices (FSBP) controls. Each rule carries a
+# `# Fix:` comment.
+
+
+# =============================================================================
+# EFS
+# =============================================================================
+
+
+[[rules]]
+name = "aws-efs-encrypted"
+description = "CIS 2.4.1 - Ensure EFS file systems are encrypted at rest"
+level = 2
+object = "aws_efs_file_system"
+tags = ["efs", "encryption"]
+  # Fix: encryption is set at creation: create an encrypted file system (--encrypted --kms-key-id <key>) and copy the data with DataSync
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "2.4.1"
+  section = "Storage"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "EFS.1"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "encrypted"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
+[[rules]]
+name = "aws-efs-automatic-backups"
+description = "Ensure EFS file systems have automatic backups enabled (EFS backup policy)"
+level = 2
+object = "aws_efs_file_system"
+tags = ["efs", "backup"]
+  # Fix: aws efs put-backup-policy --file-system-id <fs> --backup-policy Status=ENABLED
+
+  [[rules.conditions]]
+  property = "backup_policy_enabled"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
+
+[[rules]]
+name = "aws-efs-policy-not-public"
+description = "Ensure EFS file systems have a file system policy that does not grant access to everyone (without one, any client that reaches a mount target has full access)"
+level = 2
+object = "aws_efs_file_system"
+tags = ["efs", "public-access", "policy"]
+  # Fix: aws efs put-file-system-policy --file-system-id <fs> --policy file://policy.json  (name the principals)
+
+  [[rules.conditions]]
+  property = "policy_exists"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.conditions]]
+  property = "policy_public"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
+[[rules]]
+name = "aws-efs-policy-deny-insecure-transport"
+description = "Ensure EFS file system policies refuse clients that do not use TLS (aws:SecureTransport false)"
+level = 1
+object = "aws_efs_file_system"
+tags = ["efs", "tls"]
+  # Fix: add a Deny statement on "*" with Condition {"Bool": {"aws:SecureTransport": "false"}} to the file system policy
+
+  [[rules.conditions]]
+  property = "policy_denies_insecure_transport"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.7"
+  section = "Protection of data in transmission"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
+[[rules]]
+name = "aws-efs-access-point-root-directory"
+description = "Ensure EFS access points enforce a root directory other than /"
+level = 1
+object = "aws_efs_access_point"
+tags = ["efs", "access-control"]
+  # Fix: recreate the access point with --root-directory Path=/<dir>,CreationInfo={OwnerUid=..,OwnerGid=..,Permissions=750}
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "EFS.3"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "root_directory_is_root"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
+
+[[rules]]
+name = "aws-efs-access-point-posix-user"
+description = "Ensure EFS access points enforce a POSIX user identity"
+level = 1
+object = "aws_efs_access_point"
+tags = ["efs", "access-control"]
+  # Fix: recreate the access point with --posix-user Uid=<uid>,Gid=<gid>
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "EFS.4"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "posix_user_enforced"
+  condition = "EQUAL"
+  value = true
+
+# =============================================================================
+# AWS Backup
+# =============================================================================
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
+
+
+[[rules]]
+name = "aws-backup-plan-exists"
+description = "Ensure at least one AWS Backup plan exists in the region"
+level = 2
+object = "aws_backup_region"
+tags = ["backup"]
+  # Fix: aws backup create-backup-plan --backup-plan file://plan.json, then aws backup create-backup-selection for the resources
+
+  [[rules.conditions]]
+  property = "plan_count"
+  condition = "SUP"
+  value = 0
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
+
+[[rules]]
+name = "aws-backup-vault-exists"
+description = "Ensure at least one AWS Backup vault exists in the region"
+level = 1
+object = "aws_backup_region"
+tags = ["backup"]
+  # Fix: aws backup create-backup-vault --backup-vault-name <name> --encryption-key-arn <key-arn>
+
+  [[rules.conditions]]
+  property = "vault_count"
+  condition = "SUP"
+  value = 0
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
+
+[[rules]]
+name = "aws-backup-vault-lock"
+description = "Ensure AWS Backup vaults have Vault Lock enabled (recovery points cannot be deleted before their retention ends)"
+level = 1
+object = "aws_backup_vault"
+tags = ["backup", "ransomware"]
+  # Fix: aws backup put-backup-vault-lock-configuration --backup-vault-name <name> --min-retention-days 7
+
+  [[rules.conditions]]
+  property = "locked"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
+
+[[rules]]
+name = "aws-backup-plan-retention"
+description = "Ensure AWS Backup plan rules keep recovery points for at least 7 days"
+level = 1
+object = "aws_backup_plan"
+tags = ["backup", "retention"]
+  # Fix: aws backup update-backup-plan --backup-plan-id <id> --backup-plan file://plan.json  (Lifecycle.DeleteAfterDays >= 7)
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "keeps_forever", condition = "EQUAL", value = true },
+    { property = "shortest_retention_days", condition = "SUP_OR_EQUAL", value = 7 },
+  ]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"

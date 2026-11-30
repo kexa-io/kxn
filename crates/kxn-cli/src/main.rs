@@ -53,6 +53,8 @@ enum Commands {
     Top(commands::get::TopArgs),
     /// Build an infrastructure graph (nodes + edges) with inter-object relations
     Graph(commands::graph::GraphArgs),
+    /// Attack paths of an AWS account: internet or principal -> admin / public data
+    Paths(commands::paths::PathsArgs),
     /// List rules from TOML files
     ListRules(commands::list_rules::ListRulesArgs),
     /// List available providers
@@ -314,6 +316,7 @@ async fn main() -> Result<()> {
         Commands::Get(args) => commands::get::run_get(args).await,
         Commands::Top(args) => commands::get::run_top(args).await,
         Commands::Graph(args) => commands::graph::run(args).await,
+        Commands::Paths(args) => commands::paths::run(args).await,
         Commands::ListRules(args) => commands::list_rules::run(args),
         Commands::ListProviders(args) => commands::list_providers::run(args),
         Commands::Serve(mut args) => {

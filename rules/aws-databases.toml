@@ -1,0 +1,2204 @@
+[metadata]
+version = "1.0.0"
+provider = "aws"
+description = "AWS databases: RDS and Aurora, DynamoDB, ElastiCache, Redshift, OpenSearch (native APIs)"
+tags = ["aws", "database", "security"]
+
+# CIS AWS Foundations Benchmark v3.0.0 (section 2.3) where it applies, and the
+# AWS Foundational Security Best Practices (FSBP) controls of each service.
+#
+# Aurora and Multi-AZ DB cluster members (`cluster_member = true`) take
+# encryption, backups, deletion protection and IAM authentication from their
+# cluster: the instance rules let them pass and the `rds_cluster` rules check
+# the cluster. Each rule carries a `# Fix:` comment.
+
+
+# =============================================================================
+# RDS DB instances
+# =============================================================================
+
+
+[[rules]]
+name = "aws-rds-instance-encrypted"
+description = "CIS 2.3.1 - Ensure RDS DB instances are encrypted at rest"
+level = 2
+object = "rds_instance"
+tags = ["rds", "encryption"]
+  # Fix: encryption cannot be turned on in place: snapshot the instance, copy the snapshot with --kms-key-id, restore it
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "2.3.1"
+  section = "Storage"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "RDS.3"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "cluster_member", condition = "EQUAL", value = true },
+    { property = "storage_encrypted", condition = "EQUAL", value = true },
+  ]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
+[[rules]]
+name = "aws-rds-instance-not-public"
+description = "CIS 2.3.3 - Ensure RDS DB instances are not publicly accessible"
+level = 3
+object = "rds_instance"
+tags = ["rds", "public-access", "critical"]
+  # Fix: aws rds modify-db-instance --db-instance-identifier <id> --no-publicly-accessible --apply-immediately
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "2.3.3"
+  section = "Storage"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "RDS.2"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "publicly_accessible"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
+[[rules]]
+name = "aws-rds-instance-auto-minor-upgrade"
+description = "CIS 2.3.2 - Ensure Auto Minor Version Upgrade is enabled for RDS DB instances"
+level = 1
+object = "rds_instance"
+tags = ["rds", "patching"]
+  # Fix: aws rds modify-db-instance --db-instance-identifier <id> --auto-minor-version-upgrade --apply-immediately
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "2.3.2"
+  section = "Storage"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "RDS.13"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "auto_minor_version_upgrade"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.e"
+  section = "Security in acquisition, development and maintenance"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.1"
+  section = "Detection of configuration changes and vulnerabilities"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
+
+[[rules]]
+name = "aws-rds-instance-backup-retention"
+description = "Ensure RDS DB instances keep automated backups for at least 7 days"
+level = 2
+object = "rds_instance"
+tags = ["rds", "backup"]
+  # Fix: aws rds modify-db-instance --db-instance-identifier <id> --backup-retention-period 7 --apply-immediately
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "RDS.11"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "cluster_member", condition = "EQUAL", value = true },
+    { property = "backup_retention_period", condition = "SUP_OR_EQUAL", value = 7 },
+  ]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
+
+[[rules]]
+name = "aws-rds-instance-multi-az"
+description = "Ensure RDS DB instances are deployed in multiple Availability Zones"
+level = 1
+object = "rds_instance"
+tags = ["rds", "resilience", "multi-az"]
+  # Fix: aws rds modify-db-instance --db-instance-identifier <id> --multi-az --apply-immediately
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "RDS.5"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "cluster_member", condition = "EQUAL", value = true },
+    { property = "multi_az", condition = "EQUAL", value = true },
+  ]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.14"
+  section = "Redundancy of information processing facilities"
+
+[[rules]]
+name = "aws-rds-instance-deletion-protection"
+description = "Ensure RDS DB instances have deletion protection enabled"
+level = 1
+object = "rds_instance"
+tags = ["rds", "deletion-protection"]
+  # Fix: aws rds modify-db-instance --db-instance-identifier <id> --deletion-protection --apply-immediately
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "RDS.8"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "cluster_member", condition = "EQUAL", value = true },
+    { property = "deletion_protection", condition = "EQUAL", value = true },
+  ]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
+
+[[rules]]
+name = "aws-rds-instance-iam-auth"
+description = "Ensure IAM database authentication is enabled on RDS DB instances (MySQL, MariaDB, PostgreSQL)"
+level = 1
+object = "rds_instance"
+tags = ["rds", "iam"]
+  # Fix: aws rds modify-db-instance --db-instance-identifier <id> --enable-iam-database-authentication --apply-immediately
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "RDS.10"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "cluster_member", condition = "EQUAL", value = true },
+    { property = "engine", condition = "REGEX", value = "^(oracle|sqlserver|db2|custom)" },
+    { property = "iam_database_authentication_enabled", condition = "EQUAL", value = true },
+  ]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
+[[rules]]
+name = "aws-rds-instance-log-exports"
+description = "Ensure RDS DB instances publish their database logs to CloudWatch Logs"
+level = 1
+object = "rds_instance"
+tags = ["rds", "logging"]
+  # Fix: aws rds modify-db-instance --db-instance-identifier <id> --cloudwatch-logs-export-configuration
+  #       '{"EnableLogTypes":["postgresql","upgrade"]}'  (log types depend on the engine)
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "RDS.9"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "cloudwatch_logs_exports_count"
+  condition = "SUP"
+  value = 0
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
+
+[[rules]]
+name = "aws-rds-instance-enhanced-monitoring"
+description = "Ensure Enhanced Monitoring is enabled on RDS DB instances"
+level = 0
+object = "rds_instance"
+tags = ["rds", "monitoring"]
+  # Fix: aws rds modify-db-instance --db-instance-identifier <id> --monitoring-interval 60 --monitoring-role-arn <role-arn>
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "RDS.6"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "monitoring_interval"
+  condition = "SUP"
+  value = 0
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.16"
+  section = "Monitoring activities"
+
+[[rules]]
+name = "aws-rds-instance-copy-tags-to-snapshot"
+description = "Ensure RDS DB instances copy their tags to snapshots"
+level = 0
+object = "rds_instance"
+tags = ["rds", "snapshot", "inventory"]
+  # Fix: aws rds modify-db-instance --db-instance-identifier <id> --copy-tags-to-snapshot
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "RDS.17"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "cluster_member", condition = "EQUAL", value = true },
+    { property = "copy_tags_to_snapshot", condition = "EQUAL", value = true },
+  ]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
+
+[[rules]]
+name = "aws-rds-instance-non-default-port"
+description = "Ensure RDS DB instances do not listen on the default port of their engine"
+level = 0
+object = "rds_instance"
+tags = ["rds", "hardening"]
+  # Fix: aws rds modify-db-instance --db-instance-identifier <id> --db-port-number <port>
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "RDS.23"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "uses_default_port"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
+[[rules]]
+name = "aws-rds-instance-custom-admin-username"
+description = "Ensure RDS DB instances do not use a default master user name (admin, postgres, root...)"
+level = 1
+object = "rds_instance"
+tags = ["rds", "hardening"]
+  # Fix: the master user name cannot be changed: restore a snapshot into a new instance with another --master-username
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "RDS.25"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "cluster_member", condition = "EQUAL", value = true },
+    { property = "default_master_username", condition = "EQUAL", value = false },
+  ]
+
+# =============================================================================
+# RDS DB clusters (Aurora, Multi-AZ DB clusters)
+# =============================================================================
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
+
+[[rules]]
+name = "aws-rds-cluster-encrypted"
+description = "Ensure RDS DB clusters are encrypted at rest"
+level = 2
+object = "rds_cluster"
+tags = ["rds", "aurora", "encryption"]
+  # Fix: encryption cannot be turned on in place: snapshot the cluster, restore it with --kms-key-id
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "RDS.27"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "storage_encrypted"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
+[[rules]]
+name = "aws-rds-cluster-deletion-protection"
+description = "Ensure RDS DB clusters have deletion protection enabled"
+level = 1
+object = "rds_cluster"
+tags = ["rds", "aurora", "deletion-protection"]
+  # Fix: aws rds modify-db-cluster --db-cluster-identifier <id> --deletion-protection --apply-immediately
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "RDS.7"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "deletion_protection"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
+
+[[rules]]
+name = "aws-rds-cluster-iam-auth"
+description = "Ensure IAM database authentication is enabled on RDS DB clusters"
+level = 1
+object = "rds_cluster"
+tags = ["rds", "aurora", "iam"]
+  # Fix: aws rds modify-db-cluster --db-cluster-identifier <id> --enable-iam-database-authentication --apply-immediately
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "RDS.12"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "engine", condition = "EQUAL", value = "docdb" },
+    { property = "iam_database_authentication_enabled", condition = "EQUAL", value = true },
+  ]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
+[[rules]]
+name = "aws-rds-cluster-multi-az"
+description = "Ensure RDS DB clusters span multiple Availability Zones"
+level = 1
+object = "rds_cluster"
+tags = ["rds", "aurora", "multi-az"]
+  # Fix: add a reader instance in another Availability Zone: aws rds create-db-instance --db-cluster-identifier <id> --availability-zone <az> ...
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "RDS.15"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "multi_az"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.14"
+  section = "Redundancy of information processing facilities"
+
+[[rules]]
+name = "aws-rds-cluster-backup-retention"
+description = "Ensure RDS DB clusters keep automated backups for at least 7 days"
+level = 2
+object = "rds_cluster"
+tags = ["rds", "aurora", "backup"]
+  # Fix: aws rds modify-db-cluster --db-cluster-identifier <id> --backup-retention-period 7 --apply-immediately
+
+  [[rules.conditions]]
+  property = "backup_retention_period"
+  condition = "SUP_OR_EQUAL"
+  value = 7
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
+
+[[rules]]
+name = "aws-rds-cluster-log-exports"
+description = "Ensure RDS DB clusters publish their database logs to CloudWatch Logs"
+level = 1
+object = "rds_cluster"
+tags = ["rds", "aurora", "logging"]
+  # Fix: aws rds modify-db-cluster --db-cluster-identifier <id> --cloudwatch-logs-export-configuration '{"EnableLogTypes":["postgresql"]}'
+
+  [[rules.conditions]]
+  property = "cloudwatch_logs_exports_count"
+  condition = "SUP"
+  value = 0
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
+
+[[rules]]
+name = "aws-rds-cluster-copy-tags-to-snapshot"
+description = "Ensure RDS DB clusters copy their tags to snapshots"
+level = 0
+object = "rds_cluster"
+tags = ["rds", "aurora", "snapshot", "inventory"]
+  # Fix: aws rds modify-db-cluster --db-cluster-identifier <id> --copy-tags-to-snapshot
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "RDS.16"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "copy_tags_to_snapshot"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
+
+[[rules]]
+name = "aws-rds-cluster-aurora-mysql-backtracking"
+description = "Ensure Aurora MySQL clusters have backtracking enabled"
+level = 0
+object = "rds_cluster"
+tags = ["rds", "aurora", "recovery"]
+  # Fix: aws rds modify-db-cluster --db-cluster-identifier <id> --backtrack-window 86400  (set at creation for older clusters)
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "RDS.14"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "engine", condition = "NOT_REGEX", value = "^aurora(-mysql)?$" },
+    { property = "backtrack_window", condition = "SUP", value = 0 },
+  ]
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
+
+[[rules]]
+name = "aws-rds-cluster-non-default-port"
+description = "Ensure RDS DB clusters do not listen on the default port of their engine"
+level = 0
+object = "rds_cluster"
+tags = ["rds", "aurora", "hardening"]
+  # Fix: aws rds modify-db-cluster --db-cluster-identifier <id> --port <port> --apply-immediately
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "RDS.23"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "uses_default_port"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
+[[rules]]
+name = "aws-rds-cluster-custom-admin-username"
+description = "Ensure RDS DB clusters do not use a default master user name (admin, postgres, root...)"
+level = 1
+object = "rds_cluster"
+tags = ["rds", "aurora", "hardening"]
+  # Fix: the master user name cannot be changed: restore a snapshot into a new cluster with another --master-username
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "RDS.24"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "default_master_username"
+  condition = "EQUAL"
+  value = false
+
+# =============================================================================
+# RDS snapshots
+# =============================================================================
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
+
+[[rules]]
+name = "aws-rds-snapshot-not-public"
+description = "Ensure manual RDS DB and cluster snapshots are not public (restorable by all AWS accounts)"
+level = 3
+object = "aws_rds_snapshot"
+tags = ["rds", "snapshot", "public-access", "critical"]
+  # Fix: aws rds modify-db-snapshot-attribute --db-snapshot-identifier <id> --attribute-name restore --values-to-remove all
+  #      (modify-db-cluster-snapshot-attribute for a cluster snapshot)
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "RDS.1"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "public"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
+
+[[rules]]
+name = "aws-rds-snapshot-encrypted"
+description = "Ensure manual RDS DB and cluster snapshots are encrypted at rest"
+level = 2
+object = "aws_rds_snapshot"
+tags = ["rds", "snapshot", "encryption"]
+  # Fix: aws rds copy-db-snapshot --source-db-snapshot-identifier <id> --target-db-snapshot-identifier <id>-enc --kms-key-id <key>, then delete the clear one
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "RDS.4"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "encrypted"
+  condition = "EQUAL"
+  value = true
+
+# =============================================================================
+# DynamoDB
+# =============================================================================
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
+
+
+[[rules]]
+name = "aws-dynamodb-pitr"
+description = "Ensure DynamoDB tables have point-in-time recovery enabled"
+level = 2
+object = "aws_dynamodb_table"
+tags = ["dynamodb", "backup", "pitr"]
+  # Fix: aws dynamodb update-continuous-backups --table-name <table> --point-in-time-recovery-specification PointInTimeRecoveryEnabled=true
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "DynamoDB.2"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "pitr_enabled"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
+
+[[rules]]
+name = "aws-dynamodb-deletion-protection"
+description = "Ensure DynamoDB tables have deletion protection enabled"
+level = 1
+object = "aws_dynamodb_table"
+tags = ["dynamodb", "deletion-protection"]
+  # Fix: aws dynamodb update-table --table-name <table> --deletion-protection-enabled
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "DynamoDB.6"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "deletion_protection_enabled"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
+
+[[rules]]
+name = "aws-dynamodb-cmk-encryption"
+description = "Ensure DynamoDB tables are encrypted with a customer managed KMS key"
+level = 1
+object = "aws_dynamodb_table"
+tags = ["dynamodb", "encryption", "kms"]
+  # Fix: aws dynamodb update-table --table-name <table> --sse-specification Enabled=true,SSEType=KMS,KMSMasterKeyId=<key-arn>
+
+  [[rules.conditions]]
+  property = "encrypted_with_cmk"
+  condition = "EQUAL"
+  value = true
+
+# =============================================================================
+# ElastiCache
+# =============================================================================
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
+
+[[rules]]
+name = "aws-elasticache-auto-minor-upgrade"
+description = "Ensure ElastiCache clusters apply minor engine upgrades automatically"
+level = 1
+object = "aws_elasticache_cluster"
+tags = ["elasticache", "patching"]
+  # Fix: aws elasticache modify-cache-cluster --cache-cluster-id <id> --auto-minor-version-upgrade --apply-immediately
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "ElastiCache.2"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "auto_minor_version_upgrade"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.e"
+  section = "Security in acquisition, development and maintenance"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.1"
+  section = "Detection of configuration changes and vulnerabilities"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
+
+[[rules]]
+name = "aws-elasticache-redis-backups"
+description = "Ensure ElastiCache (Redis OSS / Valkey) clusters keep automatic backups"
+level = 1
+object = "aws_elasticache_cluster"
+tags = ["elasticache", "backup"]
+  # Fix: aws elasticache modify-cache-cluster --cache-cluster-id <id> --snapshot-retention-limit 7
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "ElastiCache.1"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "redis", condition = "EQUAL", value = false },
+    { property = "in_replication_group", condition = "EQUAL", value = true },
+    { property = "snapshot_retention_limit", condition = "SUP_OR_EQUAL", value = 1 },
+  ]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
+
+[[rules]]
+name = "aws-elasticache-not-default-subnet-group"
+description = "Ensure ElastiCache clusters do not use the default subnet group"
+level = 1
+object = "aws_elasticache_cluster"
+tags = ["elasticache", "network"]
+  # Fix: create a cache subnet group of private subnets and recreate the cluster in it
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "ElastiCache.7"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.conditions]]
+  property = "uses_default_subnet_group"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
+[[rules]]
+name = "aws-elasticache-rg-encryption-at-rest"
+description = "Ensure ElastiCache replication groups are encrypted at rest"
+level = 2
+object = "aws_elasticache_replication_group"
+tags = ["elasticache", "encryption"]
+  # Fix: encryption at rest is set at creation: create a new replication group with --at-rest-encryption-enabled and migrate
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "ElastiCache.4"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "at_rest_encryption_enabled"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.14"
+  section = "Redundancy of information processing facilities"
+
+[[rules]]
+name = "aws-elasticache-rg-encryption-in-transit"
+description = "Ensure ElastiCache replication groups encrypt data in transit (TLS)"
+level = 2
+object = "aws_elasticache_replication_group"
+tags = ["elasticache", "tls"]
+  # Fix: aws elasticache modify-replication-group --replication-group-id <id> --transit-encryption-enabled --transit-encryption-mode preferred
+  #      (then required)
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "ElastiCache.5"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "transit_encryption_enabled"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.14"
+  section = "Redundancy of information processing facilities"
+
+[[rules]]
+name = "aws-elasticache-rg-auth"
+description = "Ensure ElastiCache replication groups require authentication (AUTH token or RBAC user groups)"
+level = 2
+object = "aws_elasticache_replication_group"
+tags = ["elasticache", "authentication"]
+  # Fix: aws elasticache modify-replication-group --replication-group-id <id> --auth-token <token> --auth-token-update-strategy ROTATE
+  #      (or attach a user group)
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "ElastiCache.6"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "auth_token_enabled", condition = "EQUAL", value = true },
+    { property = "user_group_count", condition = "SUP", value = 0 },
+  ]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.14"
+  section = "Redundancy of information processing facilities"
+
+[[rules]]
+name = "aws-elasticache-rg-automatic-failover"
+description = "Ensure ElastiCache replication groups have automatic failover enabled"
+level = 1
+object = "aws_elasticache_replication_group"
+tags = ["elasticache", "resilience"]
+  # Fix: aws elasticache modify-replication-group --replication-group-id <id> --automatic-failover-enabled --apply-immediately
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "ElastiCache.3"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "automatic_failover_enabled"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.14"
+  section = "Redundancy of information processing facilities"
+
+[[rules]]
+name = "aws-elasticache-rg-multi-az"
+description = "Ensure ElastiCache replication groups are Multi-AZ"
+level = 1
+object = "aws_elasticache_replication_group"
+tags = ["elasticache", "multi-az"]
+  # Fix: aws elasticache modify-replication-group --replication-group-id <id> --multi-az-enabled --apply-immediately
+
+  [[rules.conditions]]
+  property = "multi_az_enabled"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.14"
+  section = "Redundancy of information processing facilities"
+
+[[rules]]
+name = "aws-elasticache-rg-backups"
+description = "Ensure ElastiCache replication groups keep automatic backups"
+level = 1
+object = "aws_elasticache_replication_group"
+tags = ["elasticache", "backup"]
+  # Fix: aws elasticache modify-replication-group --replication-group-id <id> --snapshot-retention-limit 7
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "ElastiCache.1"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "snapshot_retention_limit"
+  condition = "SUP_OR_EQUAL"
+  value = 1
+
+# =============================================================================
+# Redshift
+# =============================================================================
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.14"
+  section = "Redundancy of information processing facilities"
+
+
+[[rules]]
+name = "aws-redshift-not-public"
+description = "Ensure Redshift clusters are not publicly accessible"
+level = 3
+object = "aws_redshift_cluster"
+tags = ["redshift", "public-access", "critical"]
+  # Fix: aws redshift modify-cluster --cluster-identifier <id> --no-publicly-accessible
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "Redshift.1"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "publicly_accessible"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
+[[rules]]
+name = "aws-redshift-encrypted"
+description = "Ensure Redshift clusters are encrypted at rest"
+level = 2
+object = "aws_redshift_cluster"
+tags = ["redshift", "encryption"]
+  # Fix: aws redshift modify-cluster --cluster-identifier <id> --encrypted --kms-key-id <key-arn>
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "Redshift.10"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "encrypted"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
+[[rules]]
+name = "aws-redshift-require-ssl"
+description = "Ensure the parameter groups of Redshift clusters require SSL (require_ssl = true)"
+level = 2
+object = "aws_redshift_parameter_group"
+tags = ["redshift", "tls"]
+  # Fix: aws redshift modify-cluster-parameter-group --parameter-group-name <group> --parameters ParameterName=require_ssl,ParameterValue=true
+  #      (default groups cannot be changed: create one and attach it)
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "Redshift.2"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "require_ssl"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.7"
+  section = "Protection of data in transmission"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
+[[rules]]
+name = "aws-redshift-automated-snapshots"
+description = "Ensure Redshift clusters keep automated snapshots for at least 7 days"
+level = 1
+object = "aws_redshift_cluster"
+tags = ["redshift", "backup", "snapshot"]
+  # Fix: aws redshift modify-cluster --cluster-identifier <id> --automated-snapshot-retention-period 7
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "Redshift.3"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "automated_snapshot_retention_period"
+  condition = "SUP_OR_EQUAL"
+  value = 7
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
+
+[[rules]]
+name = "aws-redshift-audit-logging"
+description = "Ensure Redshift clusters have audit logging enabled"
+level = 2
+object = "aws_redshift_cluster"
+tags = ["redshift", "logging", "audit"]
+  # Fix: aws redshift enable-logging --cluster-identifier <id> --log-destination-type cloudwatch --log-exports connectionlog useractivitylog userlog
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "Redshift.4"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "audit_logging_enabled"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
+
+[[rules]]
+name = "aws-redshift-version-upgrade"
+description = "Ensure Redshift clusters allow automatic major version upgrades"
+level = 1
+object = "aws_redshift_cluster"
+tags = ["redshift", "patching"]
+  # Fix: aws redshift modify-cluster --cluster-identifier <id> --allow-version-upgrade
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "Redshift.6"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "allow_version_upgrade"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.e"
+  section = "Security in acquisition, development and maintenance"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.1"
+  section = "Detection of configuration changes and vulnerabilities"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
+
+[[rules]]
+name = "aws-redshift-enhanced-vpc-routing"
+description = "Ensure Redshift clusters use enhanced VPC routing"
+level = 1
+object = "aws_redshift_cluster"
+tags = ["redshift", "network"]
+  # Fix: aws redshift modify-cluster --cluster-identifier <id> --enhanced-vpc-routing
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "Redshift.7"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.conditions]]
+  property = "enhanced_vpc_routing"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
+[[rules]]
+name = "aws-redshift-custom-admin-username"
+description = "Ensure Redshift clusters do not use the default admin user name (awsuser)"
+level = 1
+object = "aws_redshift_cluster"
+tags = ["redshift", "hardening"]
+  # Fix: the admin user name is set at creation: restore a snapshot into a new cluster with another --master-username
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "Redshift.8"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "default_master_username"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
+[[rules]]
+name = "aws-redshift-non-default-port"
+description = "Ensure Redshift clusters do not listen on the default port (5439)"
+level = 0
+object = "aws_redshift_cluster"
+tags = ["redshift", "hardening"]
+  # Fix: aws redshift modify-cluster --cluster-identifier <id> --port <port>
+
+  [[rules.conditions]]
+  property = "uses_default_port"
+  condition = "EQUAL"
+  value = false
+
+# =============================================================================
+# OpenSearch Service
+# =============================================================================
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
+
+[[rules]]
+name = "aws-opensearch-encryption-at-rest"
+description = "Ensure OpenSearch domains are encrypted at rest"
+level = 2
+object = "aws_opensearch_domain"
+tags = ["opensearch", "encryption"]
+  # Fix: aws opensearch update-domain-config --domain-name <d> --encryption-at-rest-options Enabled=true
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "Opensearch.1"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "encryption_at_rest_enabled"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
+[[rules]]
+name = "aws-opensearch-node-to-node-encryption"
+description = "Ensure OpenSearch domains encrypt traffic between nodes"
+level = 2
+object = "aws_opensearch_domain"
+tags = ["opensearch", "tls"]
+  # Fix: aws opensearch update-domain-config --domain-name <d> --node-to-node-encryption-options Enabled=true
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "Opensearch.3"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "node_to_node_encryption_enabled"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
+[[rules]]
+name = "aws-opensearch-https-tls12"
+description = "Ensure OpenSearch domains require HTTPS with a TLS 1.2 (or later) security policy"
+level = 2
+object = "aws_opensearch_domain"
+tags = ["opensearch", "tls"]
+  # Fix: aws opensearch update-domain-config --domain-name <d> --domain-endpoint-options
+  #       EnforceHTTPS=true,TLSSecurityPolicy=Policy-Min-TLS-1-2-PFS-2023-10
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "Opensearch.8"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "enforce_https"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.conditions]]
+  property = "tls_1_2_or_later"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.7"
+  section = "Protection of data in transmission"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
+[[rules]]
+name = "aws-opensearch-in-vpc"
+description = "Ensure OpenSearch domains are deployed in a VPC"
+level = 2
+object = "aws_opensearch_domain"
+tags = ["opensearch", "network"]
+  # Fix: a domain cannot move into a VPC: create a VPC domain and migrate with a snapshot
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "Opensearch.2"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.conditions]]
+  property = "in_vpc"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
+[[rules]]
+name = "aws-opensearch-not-public"
+description = "Ensure OpenSearch domains are not publicly accessible (no VPC and an access policy open to everyone)"
+level = 3
+object = "aws_opensearch_domain"
+tags = ["opensearch", "public-access", "critical"]
+  # Fix: replace the Principal "*" statements of the access policy with named principals or an aws:SourceIp condition
+
+  [[rules.conditions]]
+  property = "publicly_accessible"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
+[[rules]]
+name = "aws-opensearch-fine-grained-access"
+description = "Ensure OpenSearch domains have fine-grained access control enabled"
+level = 2
+object = "aws_opensearch_domain"
+tags = ["opensearch", "access-control"]
+  # Fix: aws opensearch update-domain-config --domain-name <d> --advanced-security-options 'Enabled=true,MasterUserOptions={MasterUserARN=<arn>}'
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "Opensearch.7"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "fine_grained_access_control_enabled"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
+
+[[rules]]
+name = "aws-opensearch-audit-logs"
+description = "Ensure OpenSearch domains publish audit logs to CloudWatch Logs"
+level = 1
+object = "aws_opensearch_domain"
+tags = ["opensearch", "logging", "audit"]
+  # Fix: aws opensearch update-domain-config --domain-name <d> --log-publishing-options
+  #       'AUDIT_LOGS={CloudWatchLogsLogGroupArn=<arn>,Enabled=true}'
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "Opensearch.5"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "audit_logs_enabled"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
+
+[[rules]]
+name = "aws-opensearch-error-logs"
+description = "Ensure OpenSearch domains publish error (application) logs to CloudWatch Logs"
+level = 1
+object = "aws_opensearch_domain"
+tags = ["opensearch", "logging"]
+  # Fix: aws opensearch update-domain-config --domain-name <d> --log-publishing-options
+  #       'ES_APPLICATION_LOGS={CloudWatchLogsLogGroupArn=<arn>,Enabled=true}'
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "Opensearch.4"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "application_logs_enabled"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
+
+[[rules]]
+name = "aws-opensearch-three-data-nodes"
+description = "Ensure OpenSearch domains have at least three data nodes spread across Availability Zones"
+level = 1
+object = "aws_opensearch_domain"
+tags = ["opensearch", "resilience"]
+  # Fix: aws opensearch update-domain-config --domain-name <d> --cluster-config InstanceCount=3,ZoneAwarenessEnabled=true
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "Opensearch.6"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "instance_count"
+  condition = "SUP_OR_EQUAL"
+  value = 3
+
+  [[rules.conditions]]
+  property = "zone_awareness_enabled"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
+
+[[rules]]
+name = "aws-opensearch-dedicated-masters"
+description = "Ensure OpenSearch domains run at least three dedicated master nodes"
+level = 0
+object = "aws_opensearch_domain"
+tags = ["opensearch", "resilience"]
+  # Fix: aws opensearch update-domain-config --domain-name <d> --cluster-config DedicatedMasterEnabled=true,DedicatedMasterCount=3,DedicatedMasterType=<type>
+
+  [[rules.conditions]]
+  property = "dedicated_master_enabled"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.conditions]]
+  property = "dedicated_master_count"
+  condition = "SUP_OR_EQUAL"
+  value = 3
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
+
+[[rules]]
+name = "aws-opensearch-software-up-to-date"
+description = "Ensure OpenSearch domains have no pending service software update"
+level = 0
+object = "aws_opensearch_domain"
+tags = ["opensearch", "patching"]
+  # Fix: aws opensearch start-service-software-update --domain-name <d>
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "Opensearch.10"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "update_available"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.e"
+  section = "Security in acquisition, development and maintenance"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.1"
+  section = "Detection of configuration changes and vulnerabilities"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"

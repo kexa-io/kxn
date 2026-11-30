@@ -60,6 +60,11 @@ object = "microsoft.databricks/workspaces"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "azure-cis-2.1.8-databricks-cmk"
@@ -96,6 +101,11 @@ object = "microsoft.databricks/workspaces"
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 
 [[rules]]
@@ -134,6 +144,11 @@ object = "microsoft.databricks/workspaces"
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
 
 [[rules]]
 name = "azure-cis-2.1.10-databricks-public-network-access-disabled"
@@ -170,6 +185,11 @@ object = "microsoft.databricks/workspaces"
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
 
 
 [[rules]]
@@ -208,6 +228,11 @@ object = "microsoft.databricks/workspaces"
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
 
 [[rules]]
 name = "azure-cis-5.3.3-user-access-administrator-restricted"
@@ -245,6 +270,11 @@ object = "subscription"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
 
 [[rules]]
 name = "azure-cis-5.4-no-custom-owner-roles"
@@ -281,6 +311,11 @@ object = "subscription"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 
 
 [[rules]]
@@ -321,6 +356,11 @@ object = "subscription"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
 
 [[rules]]
 name = "azure-cis-6.1.1.1-activity-log-diagnostic-setting"
@@ -357,6 +397,11 @@ object = "subscription"
   framework = "GDPR"
   control = "33"
   section = "Notification of a personal data breach (detection)"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
 
 
 [[rules]]
@@ -399,6 +444,11 @@ object = "subscription"
   control = "33"
   section = "Notification of a personal data breach (detection)"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.16"
+  section = "Monitoring activities"
+
 
 [[rules]]
 name = "azure-cis-6.1.1.3-activity-log-storage-cmk"
@@ -437,6 +487,11 @@ apply_to = "activity_log_to_storage=true"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 
 [[rules]]
 name = "azure-cis-6.1.1.4-key-vault-logging"
@@ -473,6 +528,11 @@ object = "key_vault"
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 
 [[rules]]
@@ -513,6 +573,11 @@ object = "microsoft.network/networkwatchers/flowlogs"
   control = "33"
   section = "Notification of a personal data breach (detection)"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
+
 
 [[rules]]
 name = "azure-cis-6.1.1.6-vnet-flow-logs-to-log-analytics"
@@ -552,6 +617,11 @@ object = "microsoft.network/networkwatchers/flowlogs"
   control = "33"
   section = "Notification of a personal data breach (detection)"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
+
 
 [[rules]]
 name = "azure-cis-6.1.2.1-alert-create-policy-assignment"
@@ -589,6 +659,11 @@ apply_to = "name=create_policy_assignment"
   framework = "GDPR"
   control = "33"
   section = "Notification of a personal data breach (detection)"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.16"
+  section = "Monitoring activities"
 
 
 [[rules]]
@@ -628,6 +703,11 @@ apply_to = "name=delete_policy_assignment"
   control = "33"
   section = "Notification of a personal data breach (detection)"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.16"
+  section = "Monitoring activities"
+
 
 [[rules]]
 name = "azure-cis-6.1.2.3-alert-create-update-nsg"
@@ -665,6 +745,11 @@ apply_to = "name=create_update_nsg"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
 
 
 [[rules]]
@@ -704,6 +789,11 @@ apply_to = "name=delete_nsg"
   control = "33"
   section = "Notification of a personal data breach (detection)"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.16"
+  section = "Monitoring activities"
+
 
 [[rules]]
 name = "azure-cis-6.1.2.5-alert-create-update-security-solution"
@@ -741,6 +831,11 @@ apply_to = "name=create_update_security_solution"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
 
 
 [[rules]]
@@ -780,6 +875,11 @@ apply_to = "name=delete_security_solution"
   control = "33"
   section = "Notification of a personal data breach (detection)"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.16"
+  section = "Monitoring activities"
+
 
 [[rules]]
 name = "azure-cis-6.1.2.7-alert-create-update-sql-firewall-rule"
@@ -817,6 +917,11 @@ apply_to = "name=create_update_sql_firewall_rule"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
 
 
 [[rules]]
@@ -856,6 +961,11 @@ apply_to = "name=delete_sql_firewall_rule"
   control = "33"
   section = "Notification of a personal data breach (detection)"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.16"
+  section = "Monitoring activities"
+
 
 [[rules]]
 name = "azure-cis-6.1.2.9-alert-create-update-public-ip"
@@ -893,6 +1003,11 @@ apply_to = "name=create_update_public_ip"
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
 
 
 [[rules]]
@@ -932,6 +1047,11 @@ apply_to = "name=delete_public_ip"
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
 
 [[rules]]
 name = "azure-cis-6.1.2.11-alert-service-health"
@@ -970,6 +1090,11 @@ apply_to = "name=service_health"
   control = "33"
   section = "Notification of a personal data breach (detection)"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.16"
+  section = "Monitoring activities"
+
 
 [[rules]]
 name = "azure-cis-6.1.3.1-application-insights"
@@ -1006,6 +1131,11 @@ object = "subscription"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 
 [[rules]]
@@ -1044,6 +1174,11 @@ object = "nsg"
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
 
 [[rules]]
 name = "azure-cis-7.2-nsg-ssh-restricted"
@@ -1080,6 +1215,11 @@ object = "nsg"
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
 
 
 [[rules]]
@@ -1118,6 +1258,11 @@ object = "nsg"
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
 
 [[rules]]
 name = "azure-cis-7.4-nsg-http-restricted"
@@ -1154,6 +1299,11 @@ object = "nsg"
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
 
 
 [[rules]]
@@ -1195,6 +1345,11 @@ object = "microsoft.network/networkwatchers/flowlogs"
   control = "33"
   section = "Notification of a personal data breach (detection)"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
+
 
 [[rules]]
 name = "azure-cis-7.6-network-watcher-in-used-regions"
@@ -1231,6 +1386,11 @@ object = "subscription"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 
 [[rules]]
@@ -1272,6 +1432,11 @@ object = "microsoft.network/networkwatchers/flowlogs"
   control = "33"
   section = "Notification of a personal data breach (detection)"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
+
 
 [[rules]]
 name = "azure-cis-7.9-vpn-p2s-entra-auth-only"
@@ -1311,6 +1476,11 @@ object = "microsoft.network/virtualnetworkgateways"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 
 [[rules]]
 name = "azure-cis-7.10-app-gateway-waf"
@@ -1348,6 +1518,11 @@ object = "microsoft.network/applicationgateways"
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
 
 [[rules]]
 name = "azure-cis-7.11-subnets-have-nsg"
@@ -1384,6 +1559,11 @@ object = "microsoft.network/virtualnetworks"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 
 [[rules]]
@@ -1424,6 +1604,11 @@ object = "microsoft.network/applicationgateways"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 
 [[rules]]
 name = "azure-cis-7.13-app-gateway-http2"
@@ -1455,6 +1640,11 @@ object = "microsoft.network/applicationgateways"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 
 [[rules]]
@@ -1493,6 +1683,11 @@ object = "microsoft.network/applicationgatewaywebapplicationfirewallpolicies"
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
 
 [[rules]]
 name = "azure-cis-7.15-waf-bot-protection"
@@ -1529,6 +1724,11 @@ object = "microsoft.network/applicationgatewaywebapplicationfirewallpolicies"
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
 
 
 [[rules]]
@@ -1568,6 +1768,11 @@ apply_to = "name=CloudPosture"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
+
 
 [[rules]]
 name = "azure-cis-8.1.2.1-defender-api"
@@ -1605,6 +1810,11 @@ apply_to = "name=Api"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
 
 
 [[rules]]
@@ -1644,6 +1854,11 @@ apply_to = "name=VirtualMachines"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.7"
+  section = "Protection against malware"
+
 
 [[rules]]
 name = "azure-cis-8.1.4.1-defender-containers"
@@ -1681,6 +1896,11 @@ apply_to = "name=Containers"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
 
 
 [[rules]]
@@ -1720,6 +1940,11 @@ apply_to = "name=StorageAccounts"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
+
 
 [[rules]]
 name = "azure-cis-8.1.6.1-defender-appservices"
@@ -1757,6 +1982,11 @@ apply_to = "name=AppServices"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
 
 
 [[rules]]
@@ -1796,6 +2026,11 @@ apply_to = "name=CosmosDbs"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
+
 
 [[rules]]
 name = "azure-cis-8.1.7.2-defender-opensourcerelationaldatabases"
@@ -1833,6 +2068,11 @@ apply_to = "name=OpenSourceRelationalDatabases"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
 
 
 [[rules]]
@@ -1872,6 +2112,11 @@ apply_to = "name=SqlServers"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
+
 
 [[rules]]
 name = "azure-cis-8.1.7.4-defender-sqlservervirtualmachines"
@@ -1909,6 +2154,11 @@ apply_to = "name=SqlServerVirtualMachines"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
 
 
 [[rules]]
@@ -1948,6 +2198,11 @@ apply_to = "name=KeyVaults"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 
 [[rules]]
 name = "azure-cis-8.1.9.1-defender-arm"
@@ -1986,6 +2241,11 @@ apply_to = "name=Arm"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
+
 
 [[rules]]
 name = "azure-cis-8.1.3.3-endpoint-protection"
@@ -2017,6 +2277,11 @@ object = "subscription"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.7"
+  section = "Protection against malware"
 
 
 [[rules]]
@@ -2051,6 +2316,11 @@ apply_to = "name=VirtualMachines"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
+
 
 [[rules]]
 name = "azure-cis-8.1.3.5-file-integrity-monitoring"
@@ -2084,6 +2354,11 @@ apply_to = "name=VirtualMachines"
   control = "33"
   section = "Notification of a personal data breach (detection)"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.16"
+  section = "Monitoring activities"
+
 
 [[rules]]
 name = "azure-cis-8.1.11-mcsb-assigned"
@@ -2115,6 +2390,11 @@ object = "subscription"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 
 [[rules]]
@@ -2148,6 +2428,11 @@ object = "subscription"
   control = "33"
   section = "Notification of a personal data breach (detection)"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.16"
+  section = "Monitoring activities"
+
 
 [[rules]]
 name = "azure-cis-8.1.13-security-contact-email"
@@ -2179,6 +2464,11 @@ object = "subscription"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 
 [[rules]]
@@ -2212,6 +2502,11 @@ object = "subscription"
   control = "33"
   section = "Notification of a personal data breach (detection)"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.16"
+  section = "Monitoring activities"
+
 
 [[rules]]
 name = "azure-cis-8.1.15-attack-path-notifications"
@@ -2243,6 +2538,11 @@ object = "subscription"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 
 [[rules]]
@@ -2282,6 +2582,11 @@ apply_to = "rbac=true"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 
 [[rules]]
 name = "azure-cis-8.3.2-policy-vault-keys-expire"
@@ -2319,6 +2624,11 @@ apply_to = "rbac=false"
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 
 [[rules]]
@@ -2358,6 +2668,11 @@ apply_to = "rbac=true"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 
 [[rules]]
 name = "azure-cis-8.3.4-policy-vault-secrets-expire"
@@ -2396,6 +2711,11 @@ apply_to = "rbac=false"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 
 [[rules]]
 name = "azure-cis-8.3.5-key-vault-purge-protection"
@@ -2432,6 +2752,11 @@ object = "key_vault"
   framework = "GDPR"
   control = "32.1.c"
   section = "Ability to restore availability and access to personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
 
 
 [[rules]]
@@ -2470,6 +2795,11 @@ object = "key_vault"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 
 [[rules]]
 name = "azure-cis-8.3.7-key-vault-public-access-disabled"
@@ -2506,6 +2836,11 @@ object = "key_vault"
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
 
 
 [[rules]]
@@ -2544,6 +2879,11 @@ object = "key_vault"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 
 [[rules]]
 name = "azure-cis-8.3.9-key-vault-key-rotation"
@@ -2580,6 +2920,11 @@ object = "key_vault"
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 
 [[rules]]
@@ -2618,6 +2963,11 @@ object = "subscription"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "azure-cis-8.5-vnet-ddos-protection"
@@ -2654,6 +3004,11 @@ object = "microsoft.network/virtualnetworks"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 
 [[rules]]
@@ -2693,6 +3048,11 @@ apply_to = "file_service=true"
   control = "32.1.c"
   section = "Ability to restore availability and access to personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
+
 
 [[rules]]
 name = "azure-cis-9.1.2-smb-3-1-1-only"
@@ -2730,6 +3090,11 @@ apply_to = "file_service=true"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
 
 
 [[rules]]
@@ -2769,6 +3134,11 @@ apply_to = "file_service=true"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 
 [[rules]]
 name = "azure-cis-9.2.1-blob-soft-delete"
@@ -2806,6 +3176,11 @@ apply_to = "blob_service=true"
   framework = "GDPR"
   control = "32.1.c"
   section = "Ability to restore availability and access to personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
 
 
 [[rules]]
@@ -2845,6 +3220,11 @@ apply_to = "blob_service=true"
   control = "32.1.c"
   section = "Ability to restore availability and access to personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
+
 
 [[rules]]
 name = "azure-cis-9.2.3-blob-versioning"
@@ -2883,6 +3263,11 @@ apply_to = "blob_service=true"
   control = "32.1.c"
   section = "Ability to restore availability and access to personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
+
 
 [[rules]]
 name = "azure-cis-9.3.1.1-key-rotation-reminders"
@@ -2915,6 +3300,11 @@ object = "storage_account"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 
 [[rules]]
 name = "azure-cis-9.3.1.2-access-keys-regenerated"
@@ -2946,6 +3336,11 @@ object = "storage_account"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
 
 
 [[rules]]
@@ -2984,6 +3379,11 @@ object = "storage_account"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
+
 
 [[rules]]
 name = "azure-cis-9.3.2.1-storage-private-endpoints"
@@ -3020,6 +3420,11 @@ object = "storage_account"
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
 
 
 [[rules]]
@@ -3058,6 +3463,11 @@ object = "storage_account"
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
 
 [[rules]]
 name = "azure-cis-9.3.2.3-storage-default-deny"
@@ -3095,6 +3505,11 @@ object = "storage_account"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
+
 
 [[rules]]
 name = "azure-cis-9.3.3.1-storage-entra-authorization-default"
@@ -3126,6 +3541,11 @@ object = "storage_account"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
 
 
 [[rules]]
@@ -3164,6 +3584,11 @@ object = "storage_account"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 
 [[rules]]
 name = "azure-cis-9.3.5-trusted-services-access"
@@ -3195,6 +3620,11 @@ object = "storage_account"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
 
 
 [[rules]]
@@ -3233,6 +3663,11 @@ object = "storage_account"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 
 [[rules]]
 name = "azure-cis-9.3.7-no-cross-tenant-replication"
@@ -3264,6 +3699,11 @@ object = "storage_account"
   framework = "GDPR"
   control = "32.1.c"
   section = "Ability to restore availability and access to personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.14"
+  section = "Redundancy of information processing facilities"
 
 
 [[rules]]
@@ -3302,6 +3742,11 @@ object = "storage_account"
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
+
 
 [[rules]]
 name = "azure-cis-9.3.11-geo-redundant-storage"
@@ -3338,3 +3783,8 @@ object = "storage_account"
   framework = "GDPR"
   control = "32.1.c"
   section = "Ability to restore availability and access to personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.14"
+  section = "Redundancy of information processing facilities"

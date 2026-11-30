@@ -65,6 +65,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "scuba-gws-calendar-1.1v1-primary-external-free-busy"
@@ -101,6 +106,11 @@ object = "settings"
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
 
 
 [[rules]]
@@ -139,6 +149,11 @@ object = "settings"
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
+
 
 [[rules]]
 name = "scuba-gws-calendar-2.1v1-external-invitation-warning"
@@ -175,6 +190,11 @@ object = "settings"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
 
 
 [[rules]]
@@ -213,6 +233,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "scuba-gws-chat-2.1v1-external-file-sharing-disabled"
@@ -250,6 +275,11 @@ object = "settings"
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
+
 
 [[rules]]
 name = "scuba-gws-chat-3.1v1-space-history-on"
@@ -286,6 +316,11 @@ object = "settings"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 
 [[rules]]
@@ -326,6 +361,11 @@ object = "settings"
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
 
 [[rules]]
 name = "scuba-gws-classroom-1.1v1-join-classes-domain-users"
@@ -362,6 +402,11 @@ object = "settings"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
 
 
 [[rules]]
@@ -400,6 +445,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
+
 
 [[rules]]
 name = "scuba-gws-classroom-2.1v1-classroom-api-access-disabled"
@@ -436,6 +486,11 @@ object = "settings"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
 
 
 [[rules]]
@@ -474,6 +529,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "scuba-gws-classroom-4.1v1-teachers-unenroll-students"
@@ -510,6 +570,11 @@ object = "settings"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 
 [[rules]]
@@ -549,6 +614,11 @@ object = "settings"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 
 [[rules]]
@@ -590,6 +660,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 
 [[rules]]
 name = "scuba-gws-commoncontrols-1.2v1-mfa-enforced"
@@ -630,6 +705,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 
 [[rules]]
 name = "scuba-gws-commoncontrols-1.3v1-no-sms-voice-mfa"
@@ -666,6 +746,11 @@ object = "settings"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
 
 
 [[rules]]
@@ -706,6 +791,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 
 [[rules]]
 name = "scuba-gws-commoncontrols-1.5v1-no-trusted-devices"
@@ -742,6 +832,11 @@ object = "settings"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
 
 
 [[rules]]
@@ -782,6 +877,11 @@ object = "settings"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 
 [[rules]]
 name = "scuba-gws-commoncontrols-5.1v1-password-strength"
@@ -818,6 +918,11 @@ object = "settings"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
 
 
 [[rules]]
@@ -856,6 +961,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
+
 
 [[rules]]
 name = "scuba-gws-commoncontrols-5.3v1-password-length-16"
@@ -892,6 +1002,11 @@ object = "settings"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
 
 
 [[rules]]
@@ -930,6 +1045,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
+
 
 [[rules]]
 name = "scuba-gws-commoncontrols-5.5v1-no-password-reuse"
@@ -967,6 +1087,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
+
 
 [[rules]]
 name = "scuba-gws-commoncontrols-5.6v1-passwords-do-not-expire"
@@ -1003,6 +1128,11 @@ object = "settings"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
 
 
 [[rules]]
@@ -1043,6 +1173,11 @@ object = "customer"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
 
 [[rules]]
 name = "scuba-gws-commoncontrols-8.1v1-super-admin-self-recovery-off"
@@ -1079,6 +1214,11 @@ object = "settings"
   framework = "GDPR"
   control = "32.1.c"
   section = "Ability to restore availability and access to personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
 
 
 [[rules]]
@@ -1117,6 +1257,11 @@ object = "settings"
   control = "32.1.c"
   section = "Ability to restore availability and access to personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
+
 
 [[rules]]
 name = "scuba-gws-commoncontrols-10.3v1-do-not-trust-internal-apps"
@@ -1154,6 +1299,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "scuba-gws-commoncontrols-10.4v1-block-unconfigured-third-party-apps"
@@ -1185,6 +1335,11 @@ object = "settings"
   framework = "SOC2"
   control = "CC9.2"
   section = "Vendor and business partner risk"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.19"
+  section = "Information security in supplier relationships"
 
 
 [[rules]]
@@ -1223,6 +1378,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 
 [[rules]]
 name = "scuba-gws-commoncontrols-11.1v1-approved-marketplace-apps-only"
@@ -1254,6 +1414,11 @@ object = "settings"
   framework = "SOC2"
   control = "CC9.2"
   section = "Vendor and business partner risk"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.19"
+  section = "Information security in supplier relationships"
 
 
 [[rules]]
@@ -1292,6 +1457,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "scuba-gws-commoncontrols-13.1v1-required-alerts-on"
@@ -1328,6 +1498,11 @@ object = "customer"
   framework = "GDPR"
   control = "33"
   section = "Notification of a personal data breach (detection)"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.16"
+  section = "Monitoring activities"
 
 
 [[rules]]
@@ -1366,6 +1541,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "scuba-gws-commoncontrols-16.2v1-early-access-apps-off"
@@ -1403,6 +1583,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
+
 
 [[rules]]
 name = "scuba-gws-drivedocs-1.1v1-external-sharing-allowlisted"
@@ -1439,6 +1624,11 @@ object = "settings"
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
 
 
 [[rules]]
@@ -1479,6 +1669,11 @@ object = "settings"
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
 
 [[rules]]
 name = "scuba-gws-drivedocs-1.3v1-warn-outside-allowlist"
@@ -1517,6 +1712,11 @@ object = "settings"
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
 
 
 [[rules]]
@@ -1557,6 +1757,11 @@ object = "settings"
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
+
 
 [[rules]]
 name = "scuba-gws-drivedocs-1.5v1-no-anyone-with-link"
@@ -1596,6 +1801,11 @@ object = "settings"
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
+
 
 [[rules]]
 name = "scuba-gws-drivedocs-1.6v1-access-checker-recipients-only"
@@ -1632,6 +1842,11 @@ object = "settings"
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
 
 
 [[rules]]
@@ -1670,6 +1885,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "scuba-gws-drivedocs-2.1v1-managers-cannot-override"
@@ -1707,6 +1927,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
+
 
 [[rules]]
 name = "scuba-gws-drivedocs-2.2v1-non-members-can-be-added"
@@ -1743,6 +1968,11 @@ object = "settings"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
 
 
 [[rules]]
@@ -1783,6 +2013,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
+
 
 [[rules]]
 name = "scuba-gws-drivedocs-4.1v1-drive-sdk-disabled"
@@ -1819,6 +2054,11 @@ object = "settings"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
 
 
 [[rules]]
@@ -1859,6 +2099,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.1"
+  section = "User endpoint devices"
+
 
 [[rules]]
 name = "scuba-gws-gemini-1.1v1-unlicensed-access-off"
@@ -1895,6 +2140,11 @@ object = "settings"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
 
 
 [[rules]]
@@ -1933,6 +2183,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "scuba-gws-gemini-3.1v1-conversation-history-on"
@@ -1969,6 +2224,11 @@ object = "settings"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 
 [[rules]]
@@ -2009,6 +2269,11 @@ object = "settings"
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
+
 
 [[rules]]
 name = "scuba-gws-gmail-1.1v1-mail-delegation-off"
@@ -2045,6 +2310,11 @@ object = "settings"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 
 [[rules]]
@@ -2084,6 +2354,11 @@ apply_to = "verified=true"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 
 [[rules]]
 name = "scuba-gws-gmail-3.1v1-spf-hard-fail"
@@ -2121,6 +2396,11 @@ apply_to = "verified=true"
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 
 [[rules]]
@@ -2160,6 +2440,11 @@ apply_to = "verified=true"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 
 [[rules]]
 name = "scuba-gws-gmail-4.2v1-dmarc-reject"
@@ -2198,6 +2483,11 @@ apply_to = "verified=true"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 
 [[rules]]
 name = "scuba-gws-gmail-5.1v1-encrypted-attachment-protection"
@@ -2234,6 +2524,11 @@ object = "settings"
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 
 [[rules]]
@@ -2272,6 +2567,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "scuba-gws-gmail-5.3v1-anomalous-attachment-protection"
@@ -2309,6 +2609,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "scuba-gws-gmail-5.4v1-attachment-future-settings"
@@ -2345,6 +2650,11 @@ object = "settings"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 
 [[rules]]
@@ -2386,6 +2696,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "scuba-gws-gmail-6.1v1-shortener-scanning"
@@ -2422,6 +2737,11 @@ object = "settings"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
 
 
 [[rules]]
@@ -2460,6 +2780,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
+
 
 [[rules]]
 name = "scuba-gws-gmail-6.3v1-aggressive-warnings-on-untrusted-links"
@@ -2496,6 +2821,11 @@ object = "settings"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 
 [[rules]]
@@ -2534,6 +2864,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "scuba-gws-gmail-7.1v1-detect-domain-name-spoofing"
@@ -2570,6 +2905,11 @@ object = "settings"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
 
 
 [[rules]]
@@ -2608,6 +2948,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 
 [[rules]]
 name = "scuba-gws-gmail-7.3v1-detect-domain-spoofing-from-unauthenticated-senders"
@@ -2644,6 +2989,11 @@ object = "settings"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
 
 
 [[rules]]
@@ -2682,6 +3032,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 
 [[rules]]
 name = "scuba-gws-gmail-7.5v1-detect-groups-spoofing"
@@ -2718,6 +3073,11 @@ object = "settings"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
 
 
 [[rules]]
@@ -2761,6 +3121,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "scuba-gws-gmail-7.7v1-spoofing-future-settings"
@@ -2797,6 +3162,11 @@ object = "settings"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
 
 
 [[rules]]
@@ -2835,6 +3205,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
+
 
 [[rules]]
 name = "scuba-gws-gmail-11.1v1-auto-forwarding-off"
@@ -2871,6 +3246,11 @@ object = "settings"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 
 [[rules]]
@@ -2909,6 +3289,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "scuba-gws-gmail-14.1v1-no-email-allowlist"
@@ -2945,6 +3330,11 @@ object = "settings"
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
 
 
 [[rules]]
@@ -2983,6 +3373,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
+
 
 [[rules]]
 name = "scuba-gws-groups-1.1v1-no-outside-access"
@@ -3019,6 +3414,11 @@ object = "settings"
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
 
 
 [[rules]]
@@ -3057,6 +3457,11 @@ object = "settings"
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
+
 
 [[rules]]
 name = "scuba-gws-groups-1.3v1-owners-cannot-allow-external-posts"
@@ -3093,6 +3498,11 @@ object = "settings"
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
 
 
 [[rules]]
@@ -3131,6 +3541,11 @@ object = "settings"
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
+
 
 [[rules]]
 name = "scuba-gws-groups-3.1v1-members-view-conversations"
@@ -3167,6 +3582,11 @@ object = "settings"
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
 
 
 [[rules]]
@@ -3205,6 +3625,11 @@ object = "settings"
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
+
 
 [[rules]]
 name = "scuba-gws-meet-1.1v1-uninvited-external-ask-to-join"
@@ -3241,6 +3666,11 @@ object = "settings"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
 
 
 [[rules]]
@@ -3279,6 +3709,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
+
 
 [[rules]]
 name = "scuba-gws-meet-3.1v1-host-management-on"
@@ -3315,6 +3750,11 @@ object = "settings"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 
 [[rules]]
@@ -3353,6 +3793,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "scuba-gws-meet-5.1v1-auto-recording-off"
@@ -3389,6 +3834,11 @@ object = "settings"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 
 [[rules]]
@@ -3427,6 +3877,11 @@ object = "settings"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "scuba-gws-sites-1.1v1-sites-off"
@@ -3463,3 +3918,8 @@ object = "settings"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"

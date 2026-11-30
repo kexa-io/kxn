@@ -64,6 +64,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 
 [[rules]]
 name = "scuba-aad-2.1v1-high-risk-users-blocked"
@@ -100,6 +105,11 @@ object = "tenant"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
 
 
 [[rules]]
@@ -138,6 +148,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "scuba-aad-3.1v1-phishing-resistant-mfa-all-users"
@@ -174,6 +189,11 @@ object = "tenant"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
 
 
 [[rules]]
@@ -214,6 +234,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 
 [[rules]]
 name = "scuba-aad-3.3v2-authenticator-login-context"
@@ -253,6 +278,11 @@ object = "authentication_methods_policy"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 
 [[rules]]
 name = "scuba-aad-3.4v1-auth-methods-migration-complete"
@@ -289,6 +319,11 @@ object = "authentication_methods_policy"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
 
 
 [[rules]]
@@ -330,6 +365,11 @@ object = "authentication_methods_policy"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 
 [[rules]]
 name = "scuba-aad-3.6v1-phishing-resistant-mfa-privileged-roles"
@@ -366,6 +406,11 @@ object = "tenant"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
 
 
 [[rules]]
@@ -404,6 +449,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.1"
+  section = "User endpoint devices"
+
 
 [[rules]]
 name = "scuba-aad-3.8v1-managed-device-for-mfa-registration"
@@ -440,6 +490,11 @@ object = "tenant"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
 
 
 [[rules]]
@@ -478,6 +533,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.1"
+  section = "User endpoint devices"
+
 
 [[rules]]
 name = "scuba-aad-5.1v1-only-admins-register-apps"
@@ -515,6 +575,11 @@ object = "authorization_policy"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
 
 [[rules]]
 name = "scuba-aad-5.2v1-user-consent-restricted"
@@ -549,6 +614,11 @@ object = "authorization_policy"
   control = "CC9.2"
   section = "Vendor and business partner risk"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.19"
+  section = "Information security in supplier relationships"
+
 
 [[rules]]
 name = "scuba-aad-5.3v1-admin-consent-workflow"
@@ -580,6 +650,11 @@ object = "admin_consent_request_policy"
   framework = "SOC2"
   control = "CC9.2"
   section = "Vendor and business partner risk"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 
 
 [[rules]]
@@ -618,6 +693,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
+
 
 [[rules]]
 name = "scuba-aad-5.6v1-app-password-lifetime-180-days"
@@ -654,6 +734,11 @@ object = "tenant"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
 
 
 [[rules]]
@@ -692,6 +777,11 @@ object = "tenant"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 
 [[rules]]
 name = "scuba-aad-6.1v1-passwords-never-expire"
@@ -724,6 +814,11 @@ apply_to = "isVerified=true"
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 
 [[rules]]
@@ -764,6 +859,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
 
 [[rules]]
 name = "scuba-aad-7.2v1-finer-grained-roles"
@@ -800,6 +900,11 @@ object = "tenant"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 
 
 [[rules]]
@@ -838,6 +943,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
 
 [[rules]]
 name = "scuba-aad-7.4v1-no-permanent-privileged-assignments"
@@ -874,6 +984,11 @@ object = "tenant"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 
 
 [[rules]]
@@ -912,6 +1027,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
 
 [[rules]]
 name = "scuba-aad-8.1v1-guest-access-restricted"
@@ -948,6 +1068,11 @@ object = "authorization_policy"
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
 
 
 [[rules]]
@@ -986,6 +1111,11 @@ object = "authorization_policy"
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
 
 [[rules]]
 name = "scuba-exo-1.1v2-no-auto-forwarding-external"
@@ -1023,6 +1153,11 @@ object = "exchange_remote_domains"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "scuba-exo-2.2v3-spf-hard-fail"
@@ -1059,6 +1194,11 @@ object = "mail_domains"
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 
 [[rules]]
@@ -1099,6 +1239,11 @@ object = "mail_domains"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 
 [[rules]]
 name = "scuba-exo-4.1v1-dmarc-published"
@@ -1135,6 +1280,11 @@ object = "mail_domains"
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 
 [[rules]]
@@ -1173,6 +1323,11 @@ object = "mail_domains"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 
 [[rules]]
 name = "scuba-exo-4.4v1-dmarc-reporting-contacts"
@@ -1209,6 +1364,11 @@ object = "mail_domains"
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 
 [[rules]]
@@ -1247,6 +1407,11 @@ object = "exchange_transport_config"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 
 [[rules]]
 name = "scuba-exo-6.1v1-contacts-not-shared-all-domains"
@@ -1283,6 +1448,11 @@ object = "exchange_sharing_policies"
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
 
 
 [[rules]]
@@ -1321,6 +1491,11 @@ object = "exchange_sharing_policies"
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
+
 
 [[rules]]
 name = "scuba-exo-7.1v1-external-sender-warning"
@@ -1358,6 +1533,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "scuba-exo-13.1v1-mailbox-auditing"
@@ -1394,6 +1574,11 @@ object = "exchange_organization_config"
   framework = "GDPR"
   control = "33"
   section = "Notification of a personal data breach (detection)"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
 
 
 [[rules]]
@@ -1437,6 +1622,11 @@ apply_to = "IsDefault=true"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.7"
+  section = "Protection against malware"
+
 
 [[rules]]
 name = "scuba-securitysuite-1.2v1-zero-hour-auto-purge"
@@ -1475,6 +1665,11 @@ apply_to = "IsDefault=true"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.7"
+  section = "Protection against malware"
+
 
 [[rules]]
 name = "scuba-securitysuite-1.4v1-spo-odb-teams-attachments-scanned"
@@ -1511,6 +1706,11 @@ object = "exchange_atp_policy"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.7"
+  section = "Protection against malware"
 
 
 [[rules]]
@@ -1549,6 +1749,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
+
 
 [[rules]]
 name = "scuba-securitysuite-2.2v1-domain-impersonation-protection"
@@ -1585,6 +1790,11 @@ object = "tenant"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 
 [[rules]]
@@ -1623,6 +1833,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "scuba-securitysuite-2.4v1-safety-tips"
@@ -1660,6 +1875,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
+
 
 [[rules]]
 name = "scuba-securitysuite-5.1v1-unified-audit-logging"
@@ -1696,6 +1916,11 @@ object = "exchange_admin_audit_log_config"
   framework = "GDPR"
   control = "33"
   section = "Notification of a personal data breach (detection)"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
 
 
 [[rules]]
@@ -1738,6 +1963,11 @@ object = "exchange_content_filter_policies"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
+
 
 [[rules]]
 name = "scuba-securitysuite-6.2v1-no-allowed-domains-anti-spam"
@@ -1774,6 +2004,11 @@ object = "exchange_content_filter_policies"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 
 [[rules]]
@@ -1812,6 +2047,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "scuba-securitysuite-7.2v1-download-links-scanned"
@@ -1848,6 +2088,11 @@ object = "tenant"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.7"
+  section = "Protection against malware"
 
 
 [[rules]]
@@ -1886,6 +2131,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
+
 
 [[rules]]
 name = "scuba-securitysuite-8.1v1-no-ip-allow-list"
@@ -1922,6 +2172,11 @@ object = "exchange_connection_filter_policies"
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
 
 
 [[rules]]
@@ -1960,6 +2215,11 @@ object = "exchange_connection_filter_policies"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "scuba-sharepoint-1.1v1-external-sharing-existing-guests"
@@ -1996,6 +2256,11 @@ object = "sharepoint_settings"
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
 
 
 [[rules]]
@@ -2036,6 +2301,11 @@ object = "sharepoint_settings"
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
+
 
 [[rules]]
 name = "scuba-teams-1.1v1-external-control-disabled"
@@ -2073,6 +2343,11 @@ object = "teams_meeting_policies"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "scuba-teams-1.2v2-anonymous-start-disabled"
@@ -2109,6 +2384,11 @@ object = "teams_meeting_policies"
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
 
 
 [[rules]]
@@ -2150,6 +2430,11 @@ apply_to = "Identity=Global"
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
+
 
 [[rules]]
 name = "scuba-teams-1.4v1-internal-users-auto-admitted"
@@ -2188,6 +2473,11 @@ apply_to = "Identity=Global"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
+
 
 [[rules]]
 name = "scuba-teams-1.5v1-dial-in-lobby-bypass-disabled"
@@ -2224,6 +2514,11 @@ object = "teams_meeting_policies"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
 
 
 [[rules]]
@@ -2262,6 +2557,11 @@ apply_to = "Identity=Global"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 
 [[rules]]
@@ -2303,6 +2603,11 @@ apply_to = "Identity=Global"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 
 [[rules]]
 name = "scuba-teams-2.1v2-external-access-per-domain"
@@ -2339,6 +2644,11 @@ object = "tenant"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
 
 
 [[rules]]
@@ -2377,6 +2687,11 @@ object = "tenant"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
+
 
 [[rules]]
 name = "scuba-teams-2.3v2-internal-users-cannot-contact-unmanaged"
@@ -2413,6 +2728,11 @@ object = "tenant"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
 
 
 [[rules]]
@@ -2451,3 +2771,8 @@ apply_to = "Identity=Global"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"

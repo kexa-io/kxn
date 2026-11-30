@@ -255,6 +255,11 @@ framework = "GDPR"
 control = "32.1.c"
 section = "Ability to restore availability and access to personal data"
 
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.13"
+section = "Information backup"
+
 [[rules]]
 name = "oracle-dba-backup-slow"
 description = "RMAN backup elapsed time exceeds 1 hour - investigate performance"
@@ -297,6 +302,11 @@ section = "Backup and recovery infrastructure"
 framework = "GDPR"
 control = "32.1.c"
 section = "Ability to restore availability and access to personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.13"
+section = "Information backup"
 
 [[rules]]
 name = "oracle-dba-param-archive-dest"

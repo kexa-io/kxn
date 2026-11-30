@@ -1,0 +1,1893 @@
+[metadata]
+version = "1.0.0"
+provider = "aws"
+description = "AWS IAM, STS and Organizations: CIS AWS Foundations v3.0.0 section 1, AWS FSBP and Prowler checks"
+tags = ["aws", "iam", "identity", "security"]
+
+# IAM, STS and Organizations in depth: CIS AWS Foundations Benchmark v3.0.0 section 1,
+# AWS Foundational Security Best Practices (AWS-FSBP) IAM controls, and the IAM checks
+# Prowler runs (privilege escalation, inline policies, confused deputy, Organizations guardrails).
+#
+# Objects (native IAM, STS, Organizations and Access Analyzer APIs; see docs/providers.md):
+#   aws_iam_account        root keys and MFA, password policy existence
+#   aws_iam_user           one per user: console password, MFA devices, access keys, policies
+#   aws_iam_group, aws_iam_role, aws_iam_policy (customer-managed and attached AWS-managed),
+#   aws_iam_inline_policy, aws_iam_support_role, aws_iam_server_certificate,
+#   iam_account_password_policy, aws_accessanalyzer_region, aws_sts_caller_identity,
+#   aws_organizations_organization, aws_organizations_policies (management account only).
+#
+# CIS v3.0.0 controls not here: 1.1-1.3 (contact details, security questions: no read API),
+# 1.18 and 1.21 (manual), and 1.7 (root usage), which aws-iam-cis.toml checks from the
+# credential report. The rules of aws-iam-cis.toml on roles (star principal, cross-account
+# external id) and on permissions boundaries are not repeated.
+#
+# Each rule carries its remediation as a comment: the AWS provider runs no remediation itself.
+
+
+[[rules]]
+name = "aws-iam-root-no-access-keys"
+description = "CIS 1.4 - The root user has no access key"
+level = 3
+object = "aws_iam_account"
+tags = ["root", "access-keys"]
+# Remediation: sign in as the root user, open Security credentials, and delete every access key
+# (Deactivate first if something still uses it). Root keys cannot be managed by IAM users or the CLI.
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "1.4"
+  section = "CIS AWS Foundations Benchmark v3.0.0"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "IAM.4"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "root_access_keys_present"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
+
+[[rules]]
+name = "aws-iam-root-mfa"
+description = "CIS 1.5 - MFA is enabled for the root user"
+level = 3
+object = "aws_iam_account"
+tags = ["root", "mfa"]
+# Remediation: sign in as the root user > Security credentials > Multi-factor authentication > Assign MFA device.
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "1.5"
+  section = "CIS AWS Foundations Benchmark v3.0.0"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "IAM.9"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "root_mfa_enabled"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.j"
+  section = "Multi-factor authentication"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
+
+[[rules]]
+name = "aws-iam-root-hardware-mfa"
+description = "CIS 1.6 - The root user's MFA is a hardware device (TOTP token or FIDO security key), not a virtual one"
+level = 2
+object = "aws_iam_account"
+tags = ["root", "mfa", "hardware"]
+# Remediation: as the root user, assign a FIDO security key or a hardware TOTP token under Security credentials,
+# then remove the virtual MFA device. Fails as well when root has no MFA at all.
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "1.6"
+  section = "CIS AWS Foundations Benchmark v3.0.0"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "IAM.6"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "root_hardware_mfa_enabled"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.j"
+  section = "Multi-factor authentication"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
+
+[[rules]]
+name = "aws-iam-password-policy-exists"
+description = "The account has an IAM password policy (without one, IAM users may set any password)"
+level = 2
+object = "aws_iam_account"
+tags = ["password", "policy"]
+# Remediation: aws iam update-account-password-policy --minimum-password-length 14 --require-symbols --require-numbers \
+#   --require-uppercase-characters --require-lowercase-characters --password-reuse-prevention 24 --max-password-age 90
+
+  [[rules.conditions]]
+  property = "password_policy_exists"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
+
+
+[[rules]]
+name = "aws-iam-password-min-length-14"
+description = "CIS 1.8 - The IAM password policy requires at least 14 characters"
+level = 2
+object = "iam_account_password_policy"
+tags = ["password", "policy"]
+# Remediation: aws iam update-account-password-policy --minimum-password-length 14 (repeat the other settings: the call replaces the whole policy).
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "1.8"
+  section = "CIS AWS Foundations Benchmark v3.0.0"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "IAM.15"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "minimum_password_length"
+  condition = "SUP_OR_EQUAL"
+  value = 14
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
+
+
+[[rules]]
+name = "aws-iam-password-reuse-24"
+description = "CIS 1.9 - The IAM password policy prevents reuse of the last 24 passwords"
+level = 1
+object = "iam_account_password_policy"
+tags = ["password", "policy"]
+# Remediation: aws iam update-account-password-policy --password-reuse-prevention 24 (with the other settings).
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "1.9"
+  section = "CIS AWS Foundations Benchmark v3.0.0"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "IAM.16"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "password_reuse_prevention"
+  condition = "SUP_OR_EQUAL"
+  value = 24
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
+
+
+[[rules]]
+name = "aws-iam-password-uppercase"
+description = "The IAM password policy requires an uppercase letter"
+level = 1
+object = "iam_account_password_policy"
+tags = ["password", "policy"]
+# Remediation: aws iam update-account-password-policy --require-uppercase-characters (with the other settings).
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "IAM.11"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "require_uppercase_characters"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
+
+
+[[rules]]
+name = "aws-iam-password-lowercase"
+description = "The IAM password policy requires a lowercase letter"
+level = 1
+object = "iam_account_password_policy"
+tags = ["password", "policy"]
+# Remediation: aws iam update-account-password-policy --require-lowercase-characters (with the other settings).
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "IAM.12"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "require_lowercase_characters"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
+
+
+[[rules]]
+name = "aws-iam-password-symbols"
+description = "The IAM password policy requires a symbol"
+level = 1
+object = "iam_account_password_policy"
+tags = ["password", "policy"]
+# Remediation: aws iam update-account-password-policy --require-symbols (with the other settings).
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "IAM.13"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "require_symbols"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
+
+
+[[rules]]
+name = "aws-iam-password-numbers"
+description = "The IAM password policy requires a number"
+level = 1
+object = "iam_account_password_policy"
+tags = ["password", "policy"]
+# Remediation: aws iam update-account-password-policy --require-numbers (with the other settings).
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "IAM.14"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "require_numbers"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
+
+
+[[rules]]
+name = "aws-iam-password-expires-90"
+description = "IAM passwords expire within 90 days (a policy that never expires passwords fails)"
+level = 1
+object = "iam_account_password_policy"
+tags = ["password", "policy", "expiry"]
+# Remediation: aws iam update-account-password-policy --max-password-age 90 (with the other settings).
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "IAM.17"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  operator = "AND"
+  criteria = [
+    { property = "expire_passwords", condition = "EQUAL", value = true },
+    { property = "max_password_age", condition = "INF_OR_EQUAL", value = 90 },
+  ]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
+
+
+[[rules]]
+name = "aws-iam-user-console-mfa"
+description = "CIS 1.10 - Every IAM user with a console password has an MFA device"
+level = 3
+object = "aws_iam_user"
+tags = ["mfa", "console"]
+# Remediation: IAM console > Users > <user> > Security credentials > Assign MFA device, or remove the console password if the user does not sign in.
+# CLI: aws iam create-virtual-mfa-device + aws iam enable-mfa-device --user-name <user> ...
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "1.10"
+  section = "CIS AWS Foundations Benchmark v3.0.0"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "IAM.5"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "console_access", condition = "EQUAL", value = false },
+    { property = "mfa_enabled", condition = "EQUAL", value = true },
+  ]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.j"
+  section = "Multi-factor authentication"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
+
+[[rules]]
+name = "aws-iam-user-no-unused-key-at-setup"
+description = "CIS 1.11 - No console user holds an active access key that has never been used (keys created by default at user setup)"
+level = 1
+object = "aws_iam_user"
+tags = ["access-keys", "console"]
+# Remediation: aws iam delete-access-key --user-name <user> --access-key-id <id> for each active key never used;
+# create keys only when the user needs programmatic access.
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "1.11"
+  section = "CIS AWS Foundations Benchmark v3.0.0"
+
+  [[rules.conditions]]
+  property = "console_user_with_unused_access_key"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.18"
+  section = "Access rights"
+
+
+[[rules]]
+name = "aws-iam-user-console-password-unused-45"
+description = "CIS 1.12 - No console password has gone unused for more than 45 days"
+level = 2
+object = "aws_iam_user"
+tags = ["credentials", "stale", "console"]
+# Remediation: aws iam delete-login-profile --user-name <user> (the user can be given a new password if needed).
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "1.12"
+  section = "CIS AWS Foundations Benchmark v3.0.0"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "IAM.22"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "console_password_unused_days"
+  condition = "INF_OR_EQUAL"
+  value = 45
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.18"
+  section = "Access rights"
+
+
+[[rules]]
+name = "aws-iam-user-access-key-unused-45"
+description = "CIS 1.12 - No active access key has gone unused for more than 45 days"
+level = 2
+object = "aws_iam_user"
+tags = ["credentials", "stale", "access-keys"]
+# Remediation: aws iam update-access-key --user-name <user> --access-key-id <id> --status Inactive, then delete it.
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "1.12"
+  section = "CIS AWS Foundations Benchmark v3.0.0"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "IAM.22"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "stalest_active_access_key_unused_days"
+  condition = "INF_OR_EQUAL"
+  value = 45
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.18"
+  section = "Access rights"
+
+
+[[rules]]
+name = "aws-iam-user-single-active-key"
+description = "CIS 1.13 - No IAM user has more than one active access key"
+level = 1
+object = "aws_iam_user"
+tags = ["access-keys"]
+# Remediation: aws iam update-access-key --status Inactive on the key no longer in use, then aws iam delete-access-key.
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "1.13"
+  section = "CIS AWS Foundations Benchmark v3.0.0"
+
+  [[rules.conditions]]
+  property = "active_access_keys_count"
+  condition = "INF_OR_EQUAL"
+  value = 1
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
+
+
+[[rules]]
+name = "aws-iam-user-key-rotation-90"
+description = "CIS 1.14 - Active access keys are rotated every 90 days or less"
+level = 2
+object = "aws_iam_user"
+tags = ["access-keys", "rotation"]
+# Remediation: aws iam create-access-key --user-name <user>, move the workload to the new key,
+# then deactivate and delete the old one. Prefer roles and temporary credentials over long-lived keys.
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "1.14"
+  section = "CIS AWS Foundations Benchmark v3.0.0"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "IAM.3"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "oldest_active_access_key_age_days"
+  condition = "INF_OR_EQUAL"
+  value = 90
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
+
+[[rules]]
+name = "aws-iam-user-permissions-via-groups"
+description = "CIS 1.15 - IAM users receive permissions only through groups (no inline or directly attached policy)"
+level = 1
+object = "aws_iam_user"
+tags = ["least-privilege", "policies"]
+# Remediation: put the user in a group that carries the permissions, then aws iam detach-user-policy /
+# aws iam delete-user-policy for each policy on the user.
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "1.15"
+  section = "CIS AWS Foundations Benchmark v3.0.0"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "IAM.2"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  operator = "AND"
+  criteria = [
+    { property = "inline_policies_count", condition = "EQUAL", value = 0 },
+    { property = "attached_policies_count", condition = "EQUAL", value = 0 },
+  ]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
+
+
+[[rules]]
+name = "aws-iam-user-mfa"
+description = "Every IAM user has an MFA device"
+level = 1
+object = "aws_iam_user"
+tags = ["mfa"]
+# Remediation: IAM console > Users > <user> > Security credentials > Assign MFA device.
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "IAM.19"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "mfa_enabled"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.j"
+  section = "Multi-factor authentication"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
+
+[[rules]]
+name = "aws-iam-user-console-hardware-mfa"
+description = "IAM users with a console password use a hardware MFA device or a FIDO security key"
+level = 1
+object = "aws_iam_user"
+tags = ["mfa", "hardware", "console"]
+# Remediation: IAM console > Users > <user> > Security credentials > Assign MFA device > Passkey or security key (or Hardware TOTP token).
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "console_access", condition = "EQUAL", value = false },
+    { property = "hardware_mfa_enabled", condition = "EQUAL", value = true },
+  ]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.j"
+  section = "Multi-factor authentication"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
+
+[[rules]]
+name = "aws-iam-user-no-admin"
+description = "No IAM user holds full administrative privileges (*:*), directly or through a group"
+level = 2
+object = "aws_iam_user"
+tags = ["admin", "least-privilege"]
+# Remediation: give administrators a role to assume (or IAM Identity Center) instead of an IAM user with
+# AdministratorAccess; detach the policy from the user and its groups.
+
+  [[rules.conditions]]
+  property = "has_admin_access"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
+
+[[rules]]
+name = "aws-iam-group-no-admin"
+description = "No IAM group grants full administrative privileges (*:*)"
+level = 2
+object = "aws_iam_group"
+tags = ["admin", "least-privilege"]
+# Remediation: aws iam detach-group-policy / aws iam delete-group-policy for the admin policy; use a role for administration.
+
+  [[rules.conditions]]
+  property = "has_admin_access"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
+
+[[rules]]
+name = "aws-iam-role-no-admin"
+description = "No IAM role (other than service-linked roles) holds full administrative privileges (*:*)"
+level = 2
+object = "aws_iam_role"
+tags = ["admin", "least-privilege"]
+# Remediation: replace AdministratorAccess (or the *:* policy) on the role with the actions the role needs;
+# aws iam detach-role-policy --role-name <role> --policy-arn <arn>.
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "is_service_linked", condition = "EQUAL", value = true },
+    { property = "has_admin_policy", condition = "EQUAL", value = false },
+  ]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
+
+[[rules]]
+name = "aws-iam-role-service-confused-deputy"
+description = "Roles that an AWS service assumes on a caller's behalf restrict it with aws:SourceAccount, aws:SourceArn or aws:SourceOrgID"
+level = 1
+object = "aws_iam_role"
+tags = ["trust-policy", "confused-deputy"]
+# Remediation: add a Condition to the trust policy statement, e.g.
+# {"StringEquals": {"aws:SourceAccount": "<account-id>"}} (aws iam update-assume-role-policy).
+# Execution roles of EC2, Lambda, ECS tasks and EKS are not checked.
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "is_service_linked", condition = "EQUAL", value = true },
+    { property = "service_trust_without_source_condition", condition = "EQUAL", value = false },
+  ]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
+
+
+[[rules]]
+name = "aws-iam-role-unused-90"
+description = "IAM roles (other than service-linked roles) have been used within the last 90 days"
+level = 1
+object = "aws_iam_role"
+tags = ["stale", "least-privilege"]
+# Remediation: review the role (IAM console > Roles > Last activity) and aws iam delete-role it when nothing uses it.
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "is_service_linked", condition = "EQUAL", value = true },
+    { property = "unused_days", condition = "INF_OR_EQUAL", value = 90 },
+  ]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.18"
+  section = "Access rights"
+
+
+[[rules]]
+name = "aws-iam-policy-no-admin-attached"
+description = "CIS 1.16 - No attached IAM policy allows full administrative privileges (*:*)"
+level = 3
+object = "aws_iam_policy"
+tags = ["admin", "least-privilege", "policies"]
+# Remediation: aws iam list-entities-for-policy --policy-arn <arn>, then detach it from each user, group and role
+# (aws iam detach-*-policy), granting the actions each needs instead.
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "1.16"
+  section = "CIS AWS Foundations Benchmark v3.0.0"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "IAM.1"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "is_attached", condition = "EQUAL", value = false },
+    { property = "has_admin_access", condition = "EQUAL", value = false },
+  ]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
+
+[[rules]]
+name = "aws-iam-policy-no-service-wildcards"
+description = "Customer-managed policies do not allow every action of a service (service:*)"
+level = 1
+object = "aws_iam_policy"
+apply_to = "is_aws_managed=false"
+tags = ["wildcard", "least-privilege", "policies"]
+# Remediation: replace each service:* action with the actions needed (IAM Access Analyzer policy generation helps),
+# aws iam create-policy-version --set-as-default.
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "IAM.21"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "service_wildcard_actions"
+  condition = "COUNT"
+  value = 0
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
+
+[[rules]]
+name = "aws-iam-policy-cloudshell-full-access"
+description = "CIS 1.22 - The AWSCloudShellFullAccess managed policy is attached to no IAM identity"
+level = 1
+object = "aws_iam_policy"
+tags = ["cloudshell", "least-privilege"]
+# Remediation: aws iam list-entities-for-policy --policy-arn arn:aws:iam::aws:policy/AWSCloudShellFullAccess,
+# detach it from each identity; grant cloudshell actions without file upload/download if CloudShell is needed.
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "1.22"
+  section = "CIS AWS Foundations Benchmark v3.0.0"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "IAM.27"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "allows_cloudshell_full_access"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
+
+[[rules]]
+name = "aws-iam-policy-no-privilege-escalation"
+description = "Customer-managed policies open no known privilege-escalation path (iam:CreatePolicyVersion, iam:PassRole with ec2:RunInstances, ...)"
+level = 2
+object = "aws_iam_policy"
+apply_to = "is_aws_managed=false"
+tags = ["privilege-escalation", "least-privilege", "policies"]
+# Remediation: remove the listed actions from the policy, or scope them to specific resources and add
+# conditions (iam:PassedToService for iam:PassRole); aws iam create-policy-version --set-as-default.
+
+  [[rules.conditions]]
+  property = "privilege_escalation_paths"
+  condition = "COUNT"
+  value = 0
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
+
+[[rules]]
+name = "aws-iam-policy-no-full-kms"
+description = "Customer-managed policies do not allow kms:* (every KMS action)"
+level = 1
+object = "aws_iam_policy"
+apply_to = "is_aws_managed=false"
+tags = ["kms", "wildcard", "policies"]
+# Remediation: replace kms:* with the KMS actions needed (kms:Decrypt, kms:GenerateDataKey...) on named keys.
+
+  [[rules.conditions]]
+  property = "allows_full_kms_access"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
+
+[[rules]]
+name = "aws-iam-policy-no-full-cloudtrail"
+description = "Customer-managed policies do not allow cloudtrail:* (which includes stopping and deleting trails)"
+level = 1
+object = "aws_iam_policy"
+apply_to = "is_aws_managed=false"
+tags = ["cloudtrail", "wildcard", "policies"]
+# Remediation: replace cloudtrail:* with read actions (cloudtrail:Describe*, cloudtrail:Get*, cloudtrail:LookupEvents).
+
+  [[rules.conditions]]
+  property = "allows_full_cloudtrail_access"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
+
+
+[[rules]]
+name = "aws-iam-policy-no-assume-any-role"
+description = "Customer-managed policies do not allow sts:AssumeRole on every role (Resource *)"
+level = 2
+object = "aws_iam_policy"
+apply_to = "is_aws_managed=false"
+tags = ["sts", "least-privilege", "policies"]
+# Remediation: name the role ARNs the principal may assume in the Resource of the sts:AssumeRole statement.
+
+  [[rules.conditions]]
+  property = "allows_assume_any_role"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
+
+
+[[rules]]
+name = "aws-iam-inline-policy-no-admin"
+description = "No inline policy (user, group or role) allows full administrative privileges (*:*)"
+level = 3
+object = "aws_iam_inline_policy"
+tags = ["admin", "least-privilege", "policies"]
+# Remediation: aws iam delete-user-policy / delete-group-policy / delete-role-policy, and grant scoped permissions instead.
+
+  [[rules.conditions]]
+  property = "has_admin_access"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
+
+[[rules]]
+name = "aws-iam-inline-policy-no-privilege-escalation"
+description = "No inline policy opens a known privilege-escalation path"
+level = 2
+object = "aws_iam_inline_policy"
+tags = ["privilege-escalation", "least-privilege", "policies"]
+# Remediation: remove the listed actions from the inline policy or scope them to named resources (aws iam put-*-policy).
+
+  [[rules.conditions]]
+  property = "privilege_escalation_paths"
+  condition = "COUNT"
+  value = 0
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
+
+[[rules]]
+name = "aws-iam-inline-policy-no-full-kms"
+description = "No inline policy allows kms:* (every KMS action)"
+level = 1
+object = "aws_iam_inline_policy"
+tags = ["kms", "wildcard", "policies"]
+# Remediation: replace kms:* with the KMS actions needed on named keys (aws iam put-*-policy).
+
+  [[rules.conditions]]
+  property = "allows_full_kms_access"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
+
+[[rules]]
+name = "aws-iam-inline-policy-no-full-cloudtrail"
+description = "No inline policy allows cloudtrail:* (which includes stopping and deleting trails)"
+level = 1
+object = "aws_iam_inline_policy"
+tags = ["cloudtrail", "wildcard", "policies"]
+# Remediation: replace cloudtrail:* with read actions (aws iam put-*-policy).
+
+  [[rules.conditions]]
+  property = "allows_full_cloudtrail_access"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
+
+
+[[rules]]
+name = "aws-iam-inline-policy-no-assume-any-role"
+description = "No inline policy allows sts:AssumeRole on every role (Resource *)"
+level = 2
+object = "aws_iam_inline_policy"
+tags = ["sts", "least-privilege", "policies"]
+# Remediation: name the role ARNs in the Resource of the sts:AssumeRole statement (aws iam put-*-policy).
+
+  [[rules.conditions]]
+  property = "allows_assume_any_role"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
+
+
+[[rules]]
+name = "aws-iam-support-role"
+description = "CIS 1.17 - A role with the AWSSupportAccess policy exists to manage incidents with AWS Support"
+level = 1
+object = "aws_iam_support_role"
+tags = ["support", "incident-response"]
+# Remediation: aws iam create-role --role-name aws-support --assume-role-policy-document <trust for your admins>,
+# then aws iam attach-role-policy --role-name aws-support --policy-arn arn:aws:iam::aws:policy/AWSSupportAccess
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "1.17"
+  section = "CIS AWS Foundations Benchmark v3.0.0"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "IAM.18"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "support_role_exists"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
+
+
+[[rules]]
+name = "aws-iam-no-expired-server-certificates"
+description = "CIS 1.19 - No expired SSL/TLS certificate is stored in IAM"
+level = 2
+object = "aws_iam_server_certificate"
+tags = ["certificates", "tls"]
+# Remediation: aws iam delete-server-certificate --server-certificate-name <name> (move to ACM for managed renewal).
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "1.19"
+  section = "CIS AWS Foundations Benchmark v3.0.0"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "IAM.26"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "expired"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.7"
+  section = "Protection of data in transmission"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
+
+[[rules]]
+name = "aws-iam-access-analyzer-enabled"
+description = "CIS 1.20 - An IAM Access Analyzer for external access is active in the scanned region"
+level = 1
+object = "aws_accessanalyzer_region"
+tags = ["access-analyzer", "detection"]
+# Remediation: aws accessanalyzer create-analyzer --analyzer-name account-analyzer --type ACCOUNT --region <region>
+# (type ORGANIZATION from the management or delegated administrator account), in every region in use.
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "1.20"
+  section = "CIS AWS Foundations Benchmark v3.0.0"
+
+  [[rules.conditions]]
+  property = "active_external_access_analyzers"
+  condition = "SUP"
+  value = 0
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
+
+
+[[rules]]
+name = "aws-sts-scan-not-run-as-root"
+description = "The credentials used for this scan are not the root user's (root should not be used for API access)"
+level = 2
+object = "aws_sts_caller_identity"
+tags = ["root", "credentials"]
+# Remediation: scan with a role or user that has the SecurityAudit managed policy, and delete the root access key.
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.conditions]]
+  property = "is_root"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
+
+
+[[rules]]
+name = "aws-organizations-member"
+description = "The account belongs to an AWS Organizations organization (central governance, SCPs, consolidated security services)"
+level = 1
+object = "aws_organizations_organization"
+tags = ["organizations", "governance"]
+# Remediation: accept an invitation from your organization's management account (aws organizations accept-handshake),
+# or create one: aws organizations create-organization --feature-set ALL
+
+  [[rules.conditions]]
+  property = "member_of_organization"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
+
+
+[[rules]]
+name = "aws-organizations-all-features"
+description = "The organization has all features enabled (consolidated billing only gives no SCPs)"
+level = 1
+object = "aws_organizations_organization"
+tags = ["organizations", "governance"]
+# Remediation: from the management account, aws organizations enable-all-features and have every member account approve.
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "member_of_organization", condition = "EQUAL", value = false },
+    { property = "all_features_enabled", condition = "EQUAL", value = true },
+  ]
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
+
+
+[[rules]]
+name = "aws-organizations-scp-enabled"
+description = "Service control policies are enabled on the organization root"
+level = 1
+object = "aws_organizations_policies"
+tags = ["organizations", "scp"]
+# Remediation: aws organizations enable-policy-type --root-id <r-xxxx> --policy-type SERVICE_CONTROL_POLICY
+
+  [[rules.conditions]]
+  property = "scp_enabled"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
+
+[[rules]]
+name = "aws-organizations-scp-region-restriction"
+description = "An attached SCP denies requests outside the approved regions (aws:RequestedRegion)"
+level = 1
+object = "aws_organizations_policies"
+tags = ["organizations", "scp", "data-residency"]
+# Remediation: create an SCP with a Deny on NotAction [global services] and a StringNotEquals aws:RequestedRegion
+# condition, then aws organizations attach-policy to the root or the OUs.
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.conditions]]
+  property = "region_restriction_scp_attached"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
+
+
+[[rules]]
+name = "aws-organizations-scp-deny-leave"
+description = "An attached SCP denies organizations:LeaveOrganization, so a compromised member account cannot leave the guardrails"
+level = 1
+object = "aws_organizations_policies"
+tags = ["organizations", "scp"]
+# Remediation: attach an SCP {"Effect": "Deny", "Action": "organizations:LeaveOrganization", "Resource": "*"} to the root.
+
+  [[rules.conditions]]
+  property = "leave_organization_denied"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
+
+
+[[rules]]
+name = "aws-organizations-tag-policies"
+description = "Tag policies are enabled and at least one is attached"
+level = 0
+object = "aws_organizations_policies"
+tags = ["organizations", "tagging"]
+# Remediation: aws organizations enable-policy-type --policy-type TAG_POLICY, create a tag policy and attach it.
+
+  [[rules.conditions]]
+  operator = "AND"
+  criteria = [
+    { property = "tag_policies_enabled", condition = "EQUAL", value = true },
+    { property = "attached_tag_policies_count", condition = "SUP", value = 0 },
+  ]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
+
+
+[[rules]]
+name = "aws-organizations-ai-opt-out"
+description = "An AI services opt-out policy is enabled and attached (content is not used to train AWS AI services)"
+level = 1
+object = "aws_organizations_policies"
+tags = ["organizations", "privacy"]
+# Remediation: aws organizations enable-policy-type --policy-type AISERVICES_OPT_OUT_POLICY, then attach an
+# opt-out policy ({"services": {"default": {"opt_out_policy": {"@@assign": "optOut"}}}}) to the root.
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.d"
+  section = "Supply chain security"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC9.2"
+  section = "Vendor and business partner risk"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.conditions]]
+  operator = "AND"
+  criteria = [
+    { property = "ai_opt_out_policies_enabled", condition = "EQUAL", value = true },
+    { property = "attached_ai_opt_out_policies_count", condition = "SUP", value = 0 },
+  ]
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.19"
+  section = "Information security in supplier relationships"

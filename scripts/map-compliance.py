@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
-"""Tag every security rule of rules/*.toml with NIS2, SOC 2 and GDPR controls.
+"""Tag every security rule of rules/*.toml with NIS2, SOC 2, GDPR and ISO 27001 controls.
 
 Usage: python3 scripts/map-compliance.py [--check] [--report]
 
 Each rule is sorted into one control category from its name, description,
 object and condition properties (CATEGORIES below, first match wins). The
-category gives the NIS2 art. 21(2) measure, the SOC 2 Trust Services Criterion
-and the GDPR article; a [[rules.compliance]] block is appended for each
-framework the rule does not carry yet. A NIS2 control a rule already has is
-kept, never replaced.
+category gives the NIS2 art. 21(2) measure, the SOC 2 Trust Services Criterion,
+the GDPR article and the ISO/IEC 27001:2022 Annex A control (refined inside the
+category by ISO_REFINE: privileged access is A.8.2, a password policy A.5.17);
+a [[rules.compliance]] block is appended for each framework the rule does not
+carry yet. A control a rule already has is kept, never replaced.
+
+Existing ISO 27001 blocks are normalized: one framework name (ISO-27001), the
+2022 Annex A numbering (a 2013 id such as A.12.4.1 becomes A.8.15) and the
+official 2022 control title as section.
 
 Only security rules are tagged. Performance and capacity rules (the
 *-monitoring and *-dba packs: CPU, connections, cache hits...) match no
@@ -16,7 +21,8 @@ category and keep no new block, unless their text is about security (audit
 logs, failed logins, TLS...).
 
 --check   exit 1 when a file would change (CI: every rule is mapped)
---report  print the category of every rule instead of writing files
+--report  print the category and ISO 27001 control of every rule instead of
+          writing files
 
 The mapping is kept with the rules rather than generated at scan time so that
 a reviewer can read, and override, every control of every rule: a hand-written
@@ -50,6 +56,7 @@ SOC2 = {
     "CC8.1": "Change management",
     "CC9.2": "Vendor and business partner risk",
     "A1.2": "Backup and recovery infrastructure",
+    "C1.1": "Confidential information",
 }
 GDPR = {
     "25": "Data protection by design and by default",
@@ -57,7 +64,129 @@ GDPR = {
     "32.1.b": "Confidentiality, integrity, availability and resilience of processing systems",
     "32.1.c": "Ability to restore availability and access to personal data",
     "33": "Notification of a personal data breach (detection)",
+    "44": "Transfers of personal data to third countries",
 }
+
+# ISO/IEC 27001:2022 Annex A: the controls a configuration scan can give
+# evidence for, with their official titles. The other Annex A controls are
+# organizational (A.5), people (A.6) or physical (A.7) and need an audit of
+# processes, people and premises, see docs/compliance-frameworks.md.
+ISO = {
+    "A.5.15": "Access control",
+    "A.5.16": "Identity management",
+    "A.5.17": "Authentication information",
+    "A.5.18": "Access rights",
+    "A.5.19": "Information security in supplier relationships",
+    "A.5.34": "Privacy and protection of PII",
+    "A.8.1": "User endpoint devices",
+    "A.8.2": "Privileged access rights",
+    "A.8.3": "Information access restriction",
+    "A.8.4": "Access to source code",
+    "A.8.5": "Secure authentication",
+    "A.8.6": "Capacity management",
+    "A.8.7": "Protection against malware",
+    "A.8.8": "Management of technical vulnerabilities",
+    "A.8.9": "Configuration management",
+    "A.8.13": "Information backup",
+    "A.8.14": "Redundancy of information processing facilities",
+    "A.8.15": "Logging",
+    "A.8.16": "Monitoring activities",
+    "A.8.17": "Clock synchronization",
+    "A.8.19": "Installation of software on operational systems",
+    "A.8.20": "Networks security",
+    "A.8.21": "Security of network services",
+    "A.8.22": "Segregation of networks",
+    "A.8.24": "Use of cryptography",
+    "A.8.32": "Change management",
+}
+
+# ISO 27001:2013 Annex A ids still found in older packs, and the 2022 control
+# that replaced them (ISO/IEC 27002:2022, Annex B correspondence table).
+ISO_2013 = {
+    "A.9.1.1": "A.5.15", "A.9.1.2": "A.5.15", "A.9.2.1": "A.5.16", "A.9.2.2": "A.5.18",
+    "A.9.2.3": "A.8.2", "A.9.2.4": "A.5.17", "A.9.2.5": "A.5.18", "A.9.2.6": "A.5.18",
+    "A.9.3.1": "A.5.17", "A.9.4.1": "A.8.3", "A.9.4.2": "A.8.5", "A.9.4.3": "A.5.17",
+    "A.9.4.4": "A.8.18", "A.9.4.5": "A.8.4", "A.10.1.1": "A.8.24", "A.10.1.2": "A.8.24",
+    "A.12.1.2": "A.8.32", "A.12.1.3": "A.8.6", "A.12.2.1": "A.8.7", "A.12.3.1": "A.8.13",
+    "A.12.4.1": "A.8.15", "A.12.4.2": "A.8.15", "A.12.4.3": "A.8.15", "A.12.4.4": "A.8.17",
+    "A.12.5.1": "A.8.19", "A.12.6.1": "A.8.8", "A.12.6.2": "A.8.19", "A.13.1.1": "A.8.20",
+    "A.13.1.2": "A.8.21", "A.13.1.3": "A.8.22", "A.13.2.1": "A.5.14", "A.14.1.2": "A.8.26",
+    "A.14.1.3": "A.8.26", "A.14.2.2": "A.8.32", "A.15.1.1": "A.5.19", "A.17.2.1": "A.8.14",
+    "A.18.1.4": "A.5.34",
+}
+ISO_TITLES_EXTRA = {
+    "A.5.14": "Information transfer",
+    "A.8.18": "Use of privileged utility programs",
+    "A.8.26": "Application security requirements",
+}
+
+# Base ISO control of each category, then (pattern, control) refinements on
+# the rule's text: the first pattern that matches gives the control.
+ISO_BASE = {
+    "mfa": "A.8.5",
+    "access": "A.5.15",
+    "exposure": "A.8.20",
+    "backup": "A.8.13",
+    "transit": "A.8.24",
+    "rest": "A.8.24",
+    "logging": "A.8.15",
+    "vuln": "A.8.8",
+    "change": "A.8.32",
+    "supply": "A.5.19",
+    "hardening": "A.8.9",
+    "residency": "A.5.34",
+}
+# Applies to every category: a time source check is clock synchronization.
+ISO_CLOCK = re.compile(r"\bntp\b|chrony|time.?sync|timesyncd|clock.?sync", re.I)
+ISO_REFINE = {
+    "access": [
+        # The Permissions-Policy HTTP header restricts browser features: a
+        # hardening setting, not access control.
+        (r"permissions.?policy", "A.8.9"),
+        # Permissions and ownership of files: who may read the configuration.
+        (r"(file|dir|directory|folder).{0,30}(permission|owner|mode|access)|(permission|owner|mode)s?.{0,20}(on|of).{0,10}/|"
+         r"\bchmod\b|\bchown\b|\bumask\b|world.?writ|sticky.?bit|suid|sgid", "A.8.3"),
+        # Managed and compliant devices: Intune, Chrome OS, Endpoint Manager.
+        (r"\bdevices?\b|intune|jailbr|enrol|chromeos|chrome.?os", "A.8.1"),
+        (r"privileg|\badmin|administrator|\broot\b|sudo|superuser|owner|wildcard|cluster.?admin|"
+         r"system.?masters|global.?admin|break.?glass|full.?access|\*:\*", "A.8.2"),
+        # Removing unused accounts and keys is the review of access rights.
+        (r"inactive|unused|stale|dormant|not.?used|last.?(login|logon|used|activity)", "A.5.18"),
+        (r"password|passwd|credential|api.?key|access.?key|ssh.?key|\btokens?\b|secret", "A.5.17"),
+        (r"login|logon|\bauth|session|lockout|sign.?in|idle.?timeout", "A.8.5"),
+        (r"\busers?\b|accounts?\b|identit|guest|member|service.?account", "A.5.16"),
+    ],
+    "exposure": [
+        (r"network.?polic|segment|segregat|isolat|peering", "A.8.22"),
+        # A web application firewall (its "web ACL") filters network traffic.
+        (r"\bwaf\b|wafv2|web.?acl", "A.8.20"),
+        (r"bucket|blob|container.?acl|object|sharing|share|anonymous|allusers|allauthenticated|public.?read|"
+         r"public.?access|\bacl\b|link", "A.8.3"),
+    ],
+    "backup": [
+        (r"\blog.{0,10}replication|replication.{0,10}\blog", "A.8.15"),
+        (r"replica|replication|multi.?az|geo.?redundan|zone.?redundan|high.?availab|failover", "A.8.14"),
+    ],
+    "logging": [
+        (r"alert|monitor|siem|anomal|threat|guardduty|security.?center|defender|risk|detect", "A.8.16"),
+    ],
+    "vuln": [
+        (r"malware|antivirus|anti.?virus|clamav|\bedr\b|defender.?for.?(endpoint|servers)", "A.8.7"),
+    ],
+    "supply": [
+        (r"\badmin", "A.8.2"),
+        (r"image|registry|provenance|digest", "A.8.19"),
+    ],
+}
+
+
+def iso_control(cat, text):
+    if ISO_CLOCK.search(text):
+        return "A.8.17"
+    for pat, control in ISO_REFINE.get(cat, []):
+        if re.search(pat, text, re.I):
+            return control
+    return ISO_BASE[cat]
 
 # category: (NIS2 key, SOC 2 control, GDPR article or None)
 MAP = {
@@ -72,10 +201,12 @@ MAP = {
     "supply": ("d", "CC9.2", None),
     "access": ("i", "CC6.1", "32.1.b"),
     "hardening": ("e", "CC7.1", "32.1.b"),
+    "residency": ("i", "C1.1", "44"),
 }
 
 # Ordered: the first category whose pattern matches the rule's text wins.
 CATEGORIES = [
+    ("residency", r"residen|data.?location"),
     ("mfa", r"\bmfa\b|multi.?factor|2fa|two.?factor|two.?step|2sv|phishing.?resistant|fido|authenticator app"),
     ("access", r"privileg|\bgrants?\b|password.?(polic|age|length|complex|expir|reuse|history|lockout|set|exist)|"
                r"(max|min).?password|have.?passwords?|lockout|activation.?approval|signup"),
@@ -143,6 +274,22 @@ def rule_text(rule):
     return " ".join(parts).replace("_", " ").replace("-", " ").lower() + " " + " ".join(props).lower()
 
 
+# A rule no category matches but that carries a hand-written NIS2 and SOC 2
+# mapping was judged a security rule by its author: its category is the one
+# MAP gives that (NIS2, SOC 2) pair, so it gets the ISO 27001 block of that
+# category too. CC7.1 with 21.2.e is both "vuln" and "hardening"; hardening is
+# the reading of a rule no vulnerability keyword matched.
+CATEGORY_OF_MAPPING = {}
+for _cat, (_nis2, _soc2, _gdpr) in MAP.items():
+    CATEGORY_OF_MAPPING.setdefault((NIS2[_nis2][0], _soc2), _cat)
+CATEGORY_OF_MAPPING[("21.2.e", "CC7.1")] = "hardening"
+
+
+def category_from_mapping(rule):
+    controls = {norm_fw(c.get("framework", "")): c.get("control", "") for c in rule.get("compliance", []) or []}
+    return CATEGORY_OF_MAPPING.get((controls.get("nis2"), controls.get("soc2")))
+
+
 def classify(rule, fname):
     text = rule_text(rule)
     # Workload health checks that sit in a CIS pack are not controls either.
@@ -157,6 +304,36 @@ def classify(rule, fname):
     if HARDENING_PACK.search(fname) and not ops:
         return "hardening"
     return None
+
+
+ISO_FW = "ISO-27001"
+# Spellings of the framework name in older packs (compared after norm_fw).
+ISO_NAMES = {"iso27001", "iso27001annexa", "isoiec27001", "iso270012022", "isoiec270012022", "iso27k"}
+ISO_BLOCK = re.compile(
+    r'(?P<head>framework\s*=\s*")(?P<fw>[^"]*)(?P<mid>"[ \t]*\n[ \t]*control\s*=\s*")(?P<ctl>[^"]*)"'
+    r'(?P<sec>[ \t]*\n[ \t]*section\s*=\s*"[^"]*")?')
+
+
+def iso_title(control):
+    return ISO.get(control) or ISO_TITLES_EXTRA.get(control, "")
+
+
+def normalize_iso(text):
+    """One name, the 2022 numbering and the official title on every ISO block."""
+
+    def fix(m):
+        if norm_fw(m["fw"]) not in ISO_NAMES:
+            return m[0]
+        ctl = m["ctl"].strip()
+        ctl = ISO_2013.get(ctl, ctl)
+        title = iso_title(ctl)
+        sec = m["sec"]
+        if title:
+            indent = re.match(r"[ \t]*\n([ \t]*)", m["mid"][1:]).group(1)
+            sec = f'\n{indent}section = "{title}"'
+        return f'{m["head"]}{ISO_FW}{m["mid"]}{ctl}"{sec or ""}'
+
+    return ISO_BLOCK.sub(fix, text)
 
 
 def block(indent, fw, control, section):
@@ -177,15 +354,17 @@ def process(path, report=False):
     m = re.search(r"(?m)^([ \t]*)\[\[rules\.compliance\]\]", text)
     indent = m.group(1) if m else ""
 
-    # Rename the SOC-2 spelling to SOC2 everywhere first.
-    new_text = text.replace('framework = "SOC-2"', 'framework = "SOC2"')
+    # Rename the SOC-2 spelling to SOC2 everywhere first, and normalize the
+    # ISO 27001 blocks.
+    new_text = normalize_iso(text.replace('framework = "SOC-2"', 'framework = "SOC2"'))
     starts = [m.start() for m in re.finditer(r"(?m)^[ \t]*\[\[rules\]\][ \t]*$", new_text)]
     bounds = starts + [len(new_text)]
     out, rows = [new_text[: bounds[0]]], []
     for i, rule in enumerate(rules):
         seg = new_text[bounds[i] : bounds[i + 1]]
-        cat = classify(rule, path.name)
-        rows.append((path.name, rule.get("name", "?"), cat))
+        cat = classify(rule, path.name) or category_from_mapping(rule)
+        iso = iso_control(cat, rule_text(rule)) if cat else None
+        rows.append((path.name, rule.get("name", "?"), cat, iso))
         add = ""
         if cat is not None:
             have = {norm_fw(c.get("framework", "")) for c in rule.get("compliance", []) or []}
@@ -196,6 +375,8 @@ def process(path, report=False):
                 add += block(indent, "SOC2", soc2, SOC2[soc2])
             if gdpr and "gdpr" not in have:
                 add += block(indent, "GDPR", gdpr, GDPR[gdpr])
+            if not have & ISO_NAMES:
+                add += block(indent, ISO_FW, iso, iso_title(iso))
         if add:
             # Append after the rule's last line, keep the blank lines that
             # separated it from the next rule.
@@ -222,7 +403,7 @@ def main():
         old, new, rows = process(f)
         if report:
             for r in rows:
-                print(f"{r[2] or '-':10} {r[0]:36} {r[1]}")
+                print(f"{r[2] or '-':10} {r[3] or '-':7} {r[0]:36} {r[1]}")
             continue
         if old == new:
             continue

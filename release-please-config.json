@@ -43,6 +43,11 @@
         },
         {
           "type": "toml",
+          "path": "crates/kxn-paths/Cargo.toml",
+          "jsonpath": "$.package.version"
+        },
+        {
+          "type": "toml",
           "path": "Cargo.lock",
           "jsonpath": "$.package[?(@.name.value=='kxn-cli')].version"
         },
@@ -55,6 +60,11 @@
           "type": "toml",
           "path": "Cargo.lock",
           "jsonpath": "$.package[?(@.name.value=='kxn-rules')].version"
+        },
+        {
+          "type": "toml",
+          "path": "Cargo.lock",
+          "jsonpath": "$.package[?(@.name.value=='kxn-paths')].version"
         },
         {
           "type": "toml",

@@ -27,13 +27,20 @@ pub struct RuleFilter {
     pub frameworks: Vec<String>,
 }
 
-/// Whether two framework names are the same framework: case, spaces, dashes
-/// and dots are ignored (`soc-2` is `SOC2`, `nist 800-53` is `NIST-800-53`),
-/// and `RGPD` (its French name) is `GDPR`.
+/// Whether two framework names are the same framework: case, spaces, dashes,
+/// dots and slashes are ignored (`soc-2` is `SOC2`, `nist 800-53` is
+/// `NIST-800-53`), `RGPD` (its French name) is `GDPR`, and `iso`, `iso27001`,
+/// `ISO/IEC 27001:2022` or `iso27k` are `ISO-27001`.
 pub fn same_framework(a: &str, b: &str) -> bool {
     fn key(s: &str) -> String {
         let k: String = s.chars().filter(|c| c.is_ascii_alphanumeric()).collect::<String>().to_ascii_lowercase();
-        if k == "rgpd" { "gdpr".to_string() } else { k }
+        match k.as_str() {
+            "rgpd" => "gdpr".to_string(),
+            "iso" | "isoiec27001" | "iso270012022" | "isoiec270012022" | "iso27k" => {
+                "iso27001".to_string()
+            }
+            _ => k,
+        }
     }
     key(a) == key(b)
 }
@@ -297,6 +304,27 @@ mod tests {
         assert!(same_framework("nist 800-53", "NIST-800-53"));
         assert!(same_framework("CISA-SCuBA", "cisa scuba"));
         assert!(!same_framework("CIS", "CISA-SCuBA"));
+        for alias in ["iso", "ISO", "iso27001", "iso-27001", "ISO 27001", "ISO/IEC 27001:2022", "iso27k"] {
+            assert!(same_framework(alias, "ISO-27001"), "{alias}");
+        }
+        assert!(!same_framework("iso", "ISO-9001"));
+        assert!(!same_framework("iso27001", "ISO-27002"));
+    }
+
+    #[test]
+    fn test_filter_by_iso27001() {
+        let mut rule = make_rule("ssh-cis-5.2.10-no-root-login", 2, vec![]);
+        rule.compliance = vec![kxn_core::ComplianceRef {
+            framework: "ISO-27001".into(),
+            control: "A.8.5".into(),
+            section: Some("Secure authentication".into()),
+        }];
+        for alias in ["iso", "iso27001", "iso-27001"] {
+            let f = RuleFilter { frameworks: vec![alias.into()], ..Default::default() };
+            assert!(f.matches(&rule, &[]), "{alias}");
+        }
+        let gdpr = RuleFilter { frameworks: vec!["gdpr".into()], ..Default::default() };
+        assert!(!gdpr.matches(&rule, &[]));
     }
 
     fn make_rule(name: &str, level: u8, tags: Vec<String>) -> Rule {

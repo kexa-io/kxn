@@ -37,6 +37,7 @@ COPY crates/kxn-providers/Cargo.toml crates/kxn-providers/Cargo.toml
 COPY crates/kxn-mcp/Cargo.toml     crates/kxn-mcp/Cargo.toml
 COPY crates/kxn-cli/Cargo.toml     crates/kxn-cli/Cargo.toml
 COPY crates/kxn-wasm/Cargo.toml    crates/kxn-wasm/Cargo.toml
+COPY crates/kxn-paths/Cargo.toml   crates/kxn-paths/Cargo.toml
 
 # kxn-providers has a build.rs that invokes tonic-build; proto files are
 # needed even during the dummy compile so prost-build can generate stubs.
@@ -52,12 +53,14 @@ RUN mkdir -p \
       crates/kxn-mcp/src \
       crates/kxn-cli/src \
       crates/kxn-wasm/src \
+      crates/kxn-paths/src \
  && touch \
       crates/kxn-core/src/lib.rs \
       crates/kxn-rules/src/lib.rs \
       crates/kxn-providers/src/lib.rs \
       crates/kxn-mcp/src/lib.rs \
       crates/kxn-wasm/src/lib.rs \
+      crates/kxn-paths/src/lib.rs \
  && echo 'fn main() {}' > crates/kxn-cli/src/main.rs
 
 # kxn-providers also needs its build.rs so cargo can discover the codegen step.
@@ -75,6 +78,7 @@ RUN rm -rf \
       crates/kxn-mcp/src \
       crates/kxn-cli/src \
       crates/kxn-wasm/src \
+      crates/kxn-paths/src \
  && find target/release -name "*.d" -delete
 
 # 5. Copy the real source and run the final build.

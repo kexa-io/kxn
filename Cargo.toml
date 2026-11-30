@@ -7,6 +7,7 @@ members = [
     "crates/kxn-mcp",
     "crates/kxn-cli",
     "crates/kxn-wasm",
+    "crates/kxn-paths",
 ]
 
 [workspace.package]
@@ -86,3 +87,4 @@ kxn-core = { path = "crates/kxn-core" }
 kxn-rules = { path = "crates/kxn-rules" }
 kxn-providers = { path = "crates/kxn-providers" }
 kxn-mcp = { path = "crates/kxn-mcp" }
+kxn-paths = { path = "crates/kxn-paths" }

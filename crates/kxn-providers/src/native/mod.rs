@@ -57,7 +57,7 @@ pub const ALL_NATIVE_PROVIDERS: &[&str] = &[
 /// resource is compliant".
 pub fn native_catalog() -> Vec<(&'static str, &'static [&'static str])> {
     let mut catalog: Vec<(&'static str, &'static [&'static str])> = vec![
-        ("aws", aws::RESOURCE_TYPES),
+        ("aws", aws::RESOURCE_TYPES.as_slice()),
         ("azure", azure::RESOURCE_TYPES.as_slice()),
         ("cassandra", cassandra::RESOURCE_TYPES),
         ("cve", cve_feeds::RESOURCE_TYPES),

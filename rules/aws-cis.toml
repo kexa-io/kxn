@@ -47,6 +47,11 @@ tags = ["iam", "critical"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
 [[rules]]
 name = "aws-cis-1.5-mfa-enabled"
 description = "CIS 1.5 - Ensure MFA is enabled for all IAM users with console access"
@@ -86,6 +91,11 @@ tags = ["iam", "mfa"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 [[rules]]
 name = "aws-cis-1.8-iam-password-max-age"
 description = "CIS 1.8 - Ensure IAM password policy requires rotation within 90 days or less"
@@ -117,6 +127,11 @@ tags = ["iam", "password-policy"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
 
 [[rules]]
 name = "aws-cis-1.12-no-stale-access-keys"
@@ -150,6 +165,11 @@ tags = ["iam", "hygiene"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.18"
+  section = "Access rights"
+
 [[rules]]
 name = "aws-cis-1.14-no-access-key-at-setup"
 description = "CIS 1.14 - Ensure access keys are rotated every 90 days or less"
@@ -181,6 +201,11 @@ tags = ["iam", "key-rotation"]
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 [[rules]]
 name = "aws-cis-1.16-no-wildcard-iam-policies"
@@ -228,6 +253,11 @@ tags = ["iam", "least-privilege", "critical"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
 [[rules]]
 name = "aws-cis-1.17-no-inline-policies"
 description = "CIS 1.17 - Ensure IAM users receive permissions only through groups or managed policies"
@@ -264,6 +294,11 @@ tags = ["iam", "best-practice"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
+
 [[rules]]
 name = "aws-cis-2.1.1-s3-block-public-acls"
 description = "CIS 2.1.1 - Ensure S3 account-level block public ACLs is enabled"
@@ -295,6 +330,11 @@ tags = ["s3", "public-access"]
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
 
 [[rules]]
 name = "aws-cis-2.1.1-s3-block-public-policy"
@@ -328,6 +368,11 @@ tags = ["s3", "public-access"]
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
+
 [[rules]]
 name = "aws-cis-2.1.1-s3-ignore-public-acls"
 description = "CIS 2.1.1 - Ensure S3 account-level ignore public ACLs is enabled"
@@ -359,6 +404,11 @@ tags = ["s3", "public-access"]
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
 
 [[rules]]
 name = "aws-cis-2.1.1-s3-restrict-public-buckets"
@@ -395,6 +445,11 @@ tags = ["s3", "public-access"]
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
 
 [[rules]]
 name = "aws-cis-2.2.1-ebs-encryption-by-default"
@@ -437,6 +492,11 @@ tags = ["ebs", "encryption"]
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 [[rules]]
 name = "aws-cis-2.2.1-ebs-volume-encrypted"
 description = "CIS 2.2.1 - Ensure all EBS volumes are encrypted"
@@ -472,6 +532,11 @@ tags = ["ebs", "encryption"]
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 [[rules]]
 name = "aws-cis-2.3.1-rds-encryption-at-rest"
@@ -514,6 +579,11 @@ tags = ["rds", "encryption"]
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 [[rules]]
 name = "aws-cis-2.3.2-rds-auto-minor-version-upgrade"
 description = "CIS 2.3.2 - Ensure auto minor version upgrade is enabled for RDS instances"
@@ -551,6 +621,11 @@ tags = ["rds", "patching"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
+
 [[rules]]
 name = "aws-cis-2.3.3-rds-no-public-access"
 description = "CIS 2.3.3 - Ensure RDS instances are not publicly accessible"
@@ -582,6 +657,11 @@ tags = ["rds", "public-access", "critical"]
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
 
 [[rules]]
 name = "aws-cis-rds-cluster-encryption"
@@ -618,6 +698,11 @@ tags = ["rds", "encryption"]
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 [[rules]]
 name = "aws-cis-5.2-no-open-ssh"
@@ -663,6 +748,11 @@ tags = ["network", "ssh", "critical"]
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
 [[rules]]
 name = "aws-cis-5.3-no-open-rdp"
 description = "CIS 5.3 - Ensure no security group allows unrestricted ingress to port 3389 (RDP)"
@@ -702,6 +792,11 @@ tags = ["network", "rdp", "critical"]
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
 
 [[rules]]
 name = "aws-cis-5.4-no-open-all-traffic"
@@ -746,6 +841,11 @@ tags = ["network", "default-sg"]
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
 [[rules]]
 name = "aws-cis-3.9-vpc-flow-logs-enabled"
 description = "CIS 3.9 - Ensure VPC flow logging is enabled in all VPCs"
@@ -787,6 +887,11 @@ tags = ["network", "logging"]
   control = "33"
   section = "Notification of a personal data breach (detection)"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
+
 [[rules]]
 name = "aws-cis-eks-logging-enabled"
 description = "Ensure EKS cluster has control plane logging enabled"
@@ -818,6 +923,11 @@ tags = ["eks", "logging"]
   framework = "GDPR"
   control = "33"
   section = "Notification of a personal data breach (detection)"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
 
 [[rules]]
 name = "aws-cis-eks-no-public-endpoint"
@@ -855,6 +965,11 @@ tags = ["eks", "public-access"]
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
 
 [[rules]]
 name = "aws-cis-eks-secrets-encryption"
@@ -897,6 +1012,11 @@ tags = ["eks", "encryption"]
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 [[rules]]
 name = "aws-cis-3.1-cloudwatch-log-retention"
 description = "CIS 3.1 - Ensure CloudWatch log groups have a retention policy set"
@@ -933,6 +1053,11 @@ tags = ["logging", "retention"]
   framework = "GDPR"
   control = "33"
   section = "Notification of a personal data breach (detection)"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
 
 [[rules]]
 name = "aws-cis-3.1-cloudwatch-log-max-retention"
@@ -975,6 +1100,11 @@ tags = ["logging", "cost"]
   control = "33"
   section = "Notification of a personal data breach (detection)"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
+
 [[rules]]
 name = "aws-cis-lambda-no-public-access"
 description = "Ensure Lambda functions are not publicly accessible"
@@ -1011,6 +1141,11 @@ tags = ["lambda", "public-access", "critical"]
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
 
 [[rules]]
 name = "aws-cis-lambda-runtime-not-deprecated"
@@ -1053,6 +1188,11 @@ tags = ["lambda", "patching"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 [[rules]]
 name = "aws-cis-elb-https-listener"
 description = "Ensure load balancers use HTTPS/TLS listeners"
@@ -1090,6 +1230,11 @@ tags = ["elb", "encryption", "tls"]
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 [[rules]]
 name = "aws-cis-elb-deletion-protection"
@@ -1132,6 +1277,11 @@ tags = ["elb", "protection"]
   control = "32.1.c"
   section = "Ability to restore availability and access to personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
+
 [[rules]]
 name = "aws-cis-secrets-rotation-enabled"
 description = "Ensure Secrets Manager secrets have automatic rotation enabled"
@@ -1168,6 +1318,11 @@ tags = ["secrets", "rotation"]
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 [[rules]]
 name = "aws-cis-1.8-min-password-length"
 description = "CIS 1.8 - Ensure minimum password length is 14 or greater"
@@ -1199,6 +1354,11 @@ tags = ["iam", "password-policy"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
 
 [[rules]]
 name = "aws-cis-1.9-password-reuse-prevention"
@@ -1232,6 +1392,11 @@ tags = ["iam", "password-policy"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
+
 [[rules]]
 name = "aws-cis-1.10-require-uppercase"
 description = "CIS 1.10 - Ensure password policy requires at least one uppercase letter"
@@ -1263,6 +1428,11 @@ tags = ["iam", "password-policy"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
 
 [[rules]]
 name = "aws-cis-1.10-require-lowercase"
@@ -1296,6 +1466,11 @@ tags = ["iam", "password-policy"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
+
 [[rules]]
 name = "aws-cis-1.10-require-symbols"
 description = "CIS 1.10 - Ensure password policy requires at least one symbol"
@@ -1328,6 +1503,11 @@ tags = ["iam", "password-policy"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
+
 [[rules]]
 name = "aws-cis-1.10-require-numbers"
 description = "CIS 1.10 - Ensure password policy requires at least one number"
@@ -1359,6 +1539,11 @@ tags = ["iam", "password-policy"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
 
 [[rules]]
 name = "aws-cis-1.11-max-password-age"
@@ -1396,6 +1581,11 @@ tags = ["iam", "password-policy"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
+
 [[rules]]
 name = "aws-cis-2.1.2-s3-versioning"
 description = "CIS 2.1.2 - Ensure S3 bucket versioning is enabled"
@@ -1432,6 +1622,11 @@ tags = ["s3", "versioning"]
   framework = "GDPR"
   control = "32.1.c"
   section = "Ability to restore availability and access to personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
 
 [[rules]]
 name = "aws-cis-2.1.5-s3-encryption"
@@ -1474,6 +1669,11 @@ tags = ["s3", "encryption"]
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 [[rules]]
 name = "aws-cis-3.8-kms-key-rotation"
 description = "CIS 3.8 - Ensure KMS key rotation is enabled"
@@ -1515,6 +1715,11 @@ tags = ["kms", "encryption", "key-rotation"]
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 [[rules]]
 name = "aws-cis-2.8-ec2-imdsv2"
 description = "CIS 2.8 - Ensure EC2 instances use IMDSv2"
@@ -1546,6 +1751,11 @@ tags = ["ec2", "metadata", "imds"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
 
 [[rules]]
 name = "aws-cis-5.6-ec2-no-public-ip"
@@ -1587,6 +1797,11 @@ tags = ["ec2", "public-access", "network"]
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
 
 [[rules]]
 name = "aws-cis-3.1-cloudtrail-multi-region"
@@ -1630,6 +1845,11 @@ tags = ["cloudtrail", "logging"]
   control = "33"
   section = "Notification of a personal data breach (detection)"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
+
 [[rules]]
 name = "aws-cis-3.2-cloudtrail-log-file-validation"
 description = "CIS 3.2 - Ensure CloudTrail log file validation is enabled"
@@ -1666,6 +1886,11 @@ tags = ["cloudtrail", "logging", "integrity"]
   framework = "GDPR"
   control = "33"
   section = "Notification of a personal data breach (detection)"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
 
 [[rules]]
 name = "aws-cis-3.4-cloudtrail-cloudwatch-integration"
@@ -1704,6 +1929,11 @@ tags = ["cloudtrail", "logging", "cloudwatch"]
   control = "33"
   section = "Notification of a personal data breach (detection)"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
+
 [[rules]]
 name = "aws-cis-3.7-cloudtrail-s3-bucket-logging"
 description = "CIS 3.7 - Ensure CloudTrail logs are delivered to an S3 bucket"
@@ -1740,6 +1970,11 @@ tags = ["cloudtrail", "logging", "s3"]
   control = "33"
   section = "Notification of a personal data breach (detection)"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
+
 [[rules]]
 name = "aws-cis-3.15-sns-topic-encryption"
 description = "CIS 3.15 - Ensure SNS topics are encrypted with KMS"
@@ -1775,6 +2010,11 @@ tags = ["sns", "encryption"]
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 [[rules]]
 name = "aws-cis-2.5-ecr-scan-on-push"
@@ -1813,6 +2053,11 @@ tags = ["ecr", "scanning"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
+
 [[rules]]
 name = "aws-cis-2.5-ecr-kms-encryption"
 description = "CIS 2.5 - Ensure ECR repositories use KMS encryption (not default AES256)"
@@ -1849,6 +2094,11 @@ tags = ["ecr", "encryption"]
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 [[rules]]
 name = "aws-cis-sqs-queue-encryption"
 description = "CIS - Ensure SQS queues are encrypted with KMS"
@@ -1884,6 +2134,11 @@ tags = ["sqs", "encryption"]
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 [[rules]]
 name = "aws-cis-2.3.4-rds-multi-az"
@@ -1922,6 +2177,11 @@ tags = ["rds", "high-availability"]
   control = "32.1.c"
   section = "Ability to restore availability and access to personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.14"
+  section = "Redundancy of information processing facilities"
+
 [[rules]]
 name = "aws-cis-2.3.5-rds-backup-retention"
 description = "CIS 2.3.5 - Ensure RDS instances have backup retention enabled"
@@ -1959,6 +2219,11 @@ tags = ["rds", "backup"]
   control = "32.1.c"
   section = "Ability to restore availability and access to personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
+
 [[rules]]
 name = "aws-cis-2.3.6-rds-enhanced-monitoring"
 description = "CIS 2.3.6 - Ensure RDS instances have enhanced monitoring enabled"
@@ -1994,6 +2259,11 @@ tags = ["rds", "monitoring"]
   framework = "GDPR"
   control = "33"
   section = "Notification of a personal data breach (detection)"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.16"
+  section = "Monitoring activities"
 
 [[rules]]
 name = "aws-cis-5.5-alb-access-logging"
@@ -2031,3 +2301,8 @@ tags = ["elb", "logging"]
   framework = "GDPR"
   control = "33"
   section = "Notification of a personal data breach (detection)"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"

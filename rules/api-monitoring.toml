@@ -234,6 +234,11 @@ framework = "GDPR"
 control = "25"
 section = "Data protection by design and by default"
 
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.20"
+section = "Networks security"
+
 [[rules]]
 name = "api-no-sensitive-data-in-headers"
 description = "API should not leak sensitive info in custom headers"
@@ -277,6 +282,11 @@ section = "Logical access security and encryption"
 framework = "GDPR"
 control = "32.1.b"
 section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.5"
+section = "Secure authentication"
 
 [[rules]]
 name = "api-version-header-present"

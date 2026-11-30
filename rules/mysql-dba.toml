@@ -144,6 +144,11 @@ framework = "GDPR"
 control = "32.1.c"
 section = "Ability to restore availability and access to personal data"
 
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.14"
+section = "Redundancy of information processing facilities"
+
 [[rules]]
 name = "mysql-dba-replication-io-stopped"
 description = "Replication IO thread is not running"
@@ -175,6 +180,11 @@ framework = "GDPR"
 control = "32.1.c"
 section = "Ability to restore availability and access to personal data"
 
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.14"
+section = "Redundancy of information processing facilities"
+
 [[rules]]
 name = "mysql-dba-replication-sql-stopped"
 description = "Replication SQL thread is not running"
@@ -202,6 +212,11 @@ section = "Backup and recovery infrastructure"
 framework = "GDPR"
 control = "32.1.c"
 section = "Ability to restore availability and access to personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.14"
+section = "Redundancy of information processing facilities"
 
 [[rules]]
 name = "mysql-dba-replication-lag-warning"
@@ -363,6 +378,11 @@ section = "Backup and recovery infrastructure"
 framework = "GDPR"
 control = "32.1.c"
 section = "Ability to restore availability and access to personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.14"
+section = "Redundancy of information processing facilities"
 
 [[rules]]
 name = "mysql-dba-innodb-file-per-table"

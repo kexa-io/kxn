@@ -1,0 +1,582 @@
+[metadata]
+version = "1.0.0"
+provider = "aws"
+description = "Amazon S3: public access, TLS, encryption, versioning, logging, Object Lock (native S3 API)"
+tags = ["aws", "s3", "security", "storage"]
+
+# Rule names carry no benchmark number; each rule maps to the CIS AWS
+# Foundations Benchmark v3.0.0 control where one exists, and to the AWS
+# Foundational Security Best Practices (FSBP) control of AWS Security Hub.
+#
+# Objects: `s3_bucket` (one row per bucket of the scanned region) and
+# `s3_account_public_access_block` (the account-level switches). Both come
+# from the native S3 / S3 Control APIs; see docs/providers.md.
+#
+# Each rule carries a `# Fix:` comment with the CLI change.
+
+
+# =============================================================================
+# Public access
+# =============================================================================
+
+
+[[rules]]
+name = "aws-s3-account-block-public-access"
+description = "CIS 2.1.4 - Ensure S3 Block Public Access is enabled at the account level (all four settings)"
+level = 3
+object = "s3_account_public_access_block"
+tags = ["s3", "public-access", "critical"]
+  # Fix: aws s3control put-public-access-block --account-id <id> --public-access-block-configuration
+  #       BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "2.1.4"
+  section = "Storage"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "S3.1"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "all_enabled"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
+
+[[rules]]
+name = "aws-s3-bucket-block-public-access"
+description = "CIS 2.1.4 - Ensure S3 buckets are covered by Block Public Access (bucket settings, or all four account settings)"
+level = 2
+object = "s3_bucket"
+tags = ["s3", "public-access"]
+  # Fix: aws s3api put-public-access-block --bucket <bucket> --public-access-block-configuration
+  #       BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "2.1.4"
+  section = "Storage"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "S3.8"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "public_access_blocked"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
+
+[[rules]]
+name = "aws-s3-bucket-not-public"
+description = "Ensure S3 buckets are not publicly readable or writable (bucket policy or ACL open to everyone, not blocked by Block Public Access)"
+level = 3
+object = "s3_bucket"
+tags = ["s3", "public-access", "critical"]
+  # Fix: remove the public statements from the bucket policy and the AllUsers/AuthenticatedUsers ACL grants,
+  #      then enable Block Public Access on the bucket
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "S3.2"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "S3.3"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "is_public"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.3"
+  section = "Information access restriction"
+
+[[rules]]
+name = "aws-s3-bucket-policy-not-public"
+description = "Ensure S3 bucket policies do not grant access to everyone (Principal \"*\" without a condition on the caller)"
+level = 2
+object = "s3_bucket"
+tags = ["s3", "public-access", "policy"]
+  # Fix: edit the bucket policy: name the principals, or add a condition on aws:SourceAccount, aws:PrincipalOrgID or aws:SourceVpce
+
+  [[rules.conditions]]
+  property = "policy_public"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
+
+[[rules]]
+name = "aws-s3-bucket-acl-not-public"
+description = "Ensure S3 bucket ACLs grant nothing to AllUsers or AuthenticatedUsers"
+level = 2
+object = "s3_bucket"
+tags = ["s3", "public-access", "acl"]
+  # Fix: aws s3api put-bucket-acl --bucket <bucket> --acl private
+
+  [[rules.conditions]]
+  property = "acl_public"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
+[[rules]]
+name = "aws-s3-bucket-acls-disabled"
+description = "Ensure S3 buckets disable ACLs (Object Ownership: bucket owner enforced) and control access with policies"
+level = 1
+object = "s3_bucket"
+tags = ["s3", "acl"]
+  # Fix: aws s3api put-bucket-ownership-controls --bucket <bucket> --ownership-controls 'Rules=[{ObjectOwnership=BucketOwnerEnforced}]'
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "S3.12"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "acls_disabled"
+  condition = "EQUAL"
+  value = true
+
+# =============================================================================
+# Encryption
+# =============================================================================
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
+
+[[rules]]
+name = "aws-s3-bucket-deny-http"
+description = "CIS 2.1.1 - Ensure S3 bucket policies deny requests that do not use TLS (aws:SecureTransport false)"
+level = 2
+object = "s3_bucket"
+tags = ["s3", "tls"]
+  # Fix: add to the bucket policy: {"Effect":"Deny","Principal":"*","Action":"s3:*","Resource":["arn:aws:s3:::<bucket>","arn:aws:s3:::<bucket>/*"],
+  #       "Condition":{"Bool":{"aws:SecureTransport":"false"}}}
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "2.1.1"
+  section = "Storage"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "S3.5"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "policy_denies_insecure_transport"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.7"
+  section = "Protection of data in transmission"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
+[[rules]]
+name = "aws-s3-bucket-default-encryption"
+description = "Ensure S3 buckets have default server-side encryption configured"
+level = 2
+object = "s3_bucket"
+tags = ["s3", "encryption"]
+  # Fix: aws s3api put-bucket-encryption --bucket <bucket> --server-side-encryption-configuration
+  #       '{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"aws:kms"}}]}'
+
+  [[rules.conditions]]
+  property = "sse_algorithm"
+  condition = "DIFFERENT"
+  value = ""
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
+[[rules]]
+name = "aws-s3-bucket-kms-encryption"
+description = "Ensure S3 buckets encrypt by default with AWS KMS keys (SSE-KMS or DSSE-KMS)"
+level = 1
+object = "s3_bucket"
+tags = ["s3", "encryption", "kms"]
+  # Fix: aws s3api put-bucket-encryption --bucket <bucket> --server-side-encryption-configuration
+  #       '{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"aws:kms","KMSMasterKeyID":"<key-arn>"},"BucketKeyEnabled":true}]}'
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "S3.17"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "default_encryption_kms"
+  condition = "EQUAL"
+  value = true
+
+# =============================================================================
+# Data protection and logging
+# =============================================================================
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
+
+[[rules]]
+name = "aws-s3-bucket-versioning"
+description = "Ensure S3 bucket versioning is enabled"
+level = 2
+object = "s3_bucket"
+tags = ["s3", "versioning", "backup"]
+  # Fix: aws s3api put-bucket-versioning --bucket <bucket> --versioning-configuration Status=Enabled
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "S3.14"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "versioning_status"
+  condition = "EQUAL"
+  value = "Enabled"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
+
+[[rules]]
+name = "aws-s3-bucket-mfa-delete"
+description = "CIS 2.1.2 - Ensure MFA Delete is enabled on S3 buckets"
+level = 1
+object = "s3_bucket"
+tags = ["s3", "mfa", "versioning"]
+  # Fix: as the root user with its MFA device: aws s3api put-bucket-versioning --bucket <bucket>
+  #       --versioning-configuration Status=Enabled,MFADelete=Enabled --mfa '<serial> <code>'
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "2.1.2"
+  section = "Storage"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "S3.20"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "mfa_delete_enabled"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.j"
+  section = "Multi-factor authentication"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
+[[rules]]
+name = "aws-s3-bucket-access-logging"
+description = "Ensure S3 server access logging is enabled"
+level = 1
+object = "s3_bucket"
+tags = ["s3", "logging"]
+  # Fix: aws s3api put-bucket-logging --bucket <bucket> --bucket-logging-status
+  #       '{"LoggingEnabled":{"TargetBucket":"<log-bucket>","TargetPrefix":"<bucket>/"}}'
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "S3.9"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "logging_enabled"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"
+
+[[rules]]
+name = "aws-s3-bucket-object-lock"
+description = "Ensure S3 Object Lock is enabled on buckets that keep records (protection against deletion and ransomware)"
+level = 0
+object = "s3_bucket"
+tags = ["s3", "object-lock", "backup"]
+  # Fix: aws s3api put-object-lock-configuration --bucket <bucket> --object-lock-configuration ObjectLockEnabled=Enabled
+  #      (versioning must be on)
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "S3.15"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.c"
+  section = "Business continuity"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.2"
+  section = "Backup and recovery infrastructure"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.c"
+  section = "Ability to restore availability and access to personal data"
+
+  [[rules.conditions]]
+  property = "object_lock_enabled"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.13"
+  section = "Information backup"
+
+[[rules]]
+name = "aws-s3-bucket-lifecycle"
+description = "Ensure S3 buckets have at least one enabled lifecycle rule (expire or transition old data and versions)"
+level = 0
+object = "s3_bucket"
+tags = ["s3", "lifecycle"]
+  # Fix: aws s3api put-bucket-lifecycle-configuration --bucket <bucket> --lifecycle-configuration file://lifecycle.json
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "S3.13"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "lifecycle_rules_enabled"
+  condition = "SUP"
+  value = 0
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"

@@ -50,6 +50,11 @@ tags = ["owasp", "api1", "authorization"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 [[rules]]
 name = "api-owasp-2-no-basic-auth-over-http"
 description = "OWASP API2 - Basic auth should not be used over plain HTTP"
@@ -81,6 +86,11 @@ tags = ["owasp", "api2", "authentication", "critical"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
 
 [[rules]]
 name = "api-owasp-2-bearer-token-used"
@@ -119,6 +129,11 @@ tags = ["owasp", "api2", "authentication"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
 
 [[rules]]
 name = "api-owasp-3-no-sensitive-data-in-url"
@@ -159,6 +174,11 @@ tags = ["owasp", "api3", "data-exposure"]
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
 [[rules]]
 name = "api-owasp-4-rate-limiting"
 description = "OWASP API4 - API should implement rate limiting"
@@ -195,6 +215,11 @@ tags = ["owasp", "api4", "rate-limit"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 [[rules]]
 name = "api-owasp-4-no-429-status"
 description = "OWASP API4 - API should not be rate-limited during normal use"
@@ -230,6 +255,11 @@ tags = ["owasp", "api4", "rate-limit"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 [[rules]]
 name = "api-owasp-5-admin-endpoints-protected"
@@ -270,6 +300,11 @@ tags = ["owasp", "api5", "authorization", "critical"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
 [[rules]]
 name = "api-owasp-7-no-internal-ip-leak"
 description = "OWASP API7 - API should not expose internal IP addresses in response"
@@ -309,6 +344,11 @@ tags = ["owasp", "api7", "ssrf"]
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
 [[rules]]
 name = "api-owasp-8-https-only"
 description = "OWASP API8 - API should only be served over HTTPS"
@@ -340,6 +380,11 @@ tags = ["owasp", "api8", "tls", "critical"]
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 [[rules]]
 name = "api-owasp-8-hsts-header"
@@ -373,6 +418,11 @@ tags = ["owasp", "api8", "hsts"]
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 [[rules]]
 name = "api-owasp-8-no-server-version"
 description = "OWASP API8 - API should not leak server version"
@@ -405,6 +455,11 @@ tags = ["owasp", "api8", "information-disclosure"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 [[rules]]
 name = "api-owasp-8-cors-restricted"
 description = "OWASP API8 - API CORS should not allow all origins"
@@ -436,6 +491,11 @@ tags = ["owasp", "api8", "cors"]
   framework = "GDPR"
   control = "25"
   section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
 
 [[rules]]
 name = "api-owasp-8-no-debug-headers"
@@ -472,6 +532,11 @@ tags = ["owasp", "api8", "debug"]
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
 [[rules]]
 name = "api-owasp-8-content-type-json"
 description = "OWASP API8 - API should return proper content-type"
@@ -503,6 +568,11 @@ tags = ["owasp", "api8", "content-type"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 [[rules]]
 name = "api-owasp-8-x-content-type-options"
@@ -540,6 +610,11 @@ tags = ["owasp", "api8", "headers"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 [[rules]]
 name = "api-owasp-9-no-old-api-versions"
 description = "OWASP API9 - Deprecated API versions should return 410 Gone or redirect"
@@ -571,6 +646,11 @@ tags = ["owasp", "api9", "inventory"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 [[rules]]
 name = "api-owasp-9-openapi-available"
@@ -608,6 +688,11 @@ tags = ["owasp", "api9", "documentation"]
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
 [[rules]]
 name = "api-owasp-10-tls-version-minimum"
 description = "OWASP API10 - API TLS should be at least version 1.2"
@@ -643,6 +728,11 @@ tags = ["owasp", "api10", "tls"]
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 [[rules]]
 name = "api-owasp-10-cert-not-expired"
 description = "OWASP API10 - API TLS certificate should be valid"
@@ -674,3 +764,8 @@ tags = ["owasp", "api10", "tls", "critical"]
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"

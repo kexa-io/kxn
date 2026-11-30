@@ -2425,6 +2425,7 @@ dependencies = [
  "hmac 0.12.1",
  "kxn-core",
  "kxn-mcp",
+ "kxn-paths",
  "kxn-providers",
  "kxn-rules",
  "lettre",
@@ -2481,6 +2482,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "kxn-paths"
+version = "0.67.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "kxn-providers"
 version = "0.67.0"
 dependencies = [
@@ -2502,6 +2511,7 @@ dependencies = [
  "hyper-util",
  "jsonwebtoken",
  "kxn-core",
+ "kxn-paths",
  "mongodb",
  "mysql_async",
  "native-tls",

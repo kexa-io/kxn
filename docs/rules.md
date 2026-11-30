@@ -4,19 +4,40 @@ kxn uses TOML-based compliance rules to evaluate infrastructure resources. The p
 
 ## Rule Files
 
-67 rule files are included in the `rules/` directory (66 rule packs plus `compliance-mapping.toml`):
+89 rule files are included in the `rules/` directory (88 rule packs plus `compliance-mapping.toml`):
 
 | File | Domain |
 |------|--------|
 | `apache-cis.toml` | Apache HTTP Server CIS |
 | `api-monitoring.toml` | API health monitoring |
 | `api-security.toml` | API security (OWASP) |
+| `aws-acm.toml` | AWS Certificate Manager: expiry, key length, signature, transparency logging |
+| `aws-apigateway.toml` | AWS API Gateway: logging, WAF, TLS, authorization (REST, HTTP, WebSocket) |
+| `aws-attack-paths.toml` | AWS attack paths: internet or principal to administrator access or public data ([attack-paths.md](attack-paths.md)) |
 | `aws-cis.toml` | AWS CIS Benchmark |
+| `aws-cloudfront.toml` | AWS CloudFront: viewer/origin TLS, WAF, logging, origin access control |
+| `aws-cognito.toml` | Amazon Cognito user pools, app clients and identity pools |
+| `aws-containers.toml` | AWS ECS task definitions, services, clusters and EKS control planes |
+| `aws-ec2.toml` | AWS EC2, EBS, AMIs, launch templates and Auto Scaling |
+| `aws-elb.toml` | AWS Application, Network, Gateway and Classic Load Balancers |
 | `aws-iam-cis.toml` | AWS IAM CIS |
+| `aws-iam.toml` | AWS IAM, STS and Organizations in depth: CIS AWS Foundations v3.0.0 section 1, AWS FSBP, privilege escalation |
+| `aws-kms.toml` | AWS KMS: rotation, deletion, key policies, decryption grants |
+| `aws-lambda.toml` | AWS Lambda: runtimes, function URLs, secrets, network, tracing |
+| `aws-route53.toml` | AWS Route 53 hosted zones: query logging, DNSSEC |
 | `aws-secrets-rotation.toml` | AWS Secrets Manager / KMS rotation (Terraform `hashicorp/aws`) |
+| `aws-databases.toml` | RDS / Aurora, DynamoDB, ElastiCache, Redshift, OpenSearch hardening |
+| `aws-efs-backup.toml` | Amazon EFS and AWS Backup: encryption, backups, policies, Vault Lock |
+| `aws-logging.toml` | CloudTrail, AWS Config, CloudWatch Logs, CIS 4.x metric filters and alarms |
+| `aws-messaging.toml` | Amazon SNS and SQS: encryption, public policies, TLS |
+| `aws-s3.toml` | Amazon S3: public access, TLS-only policies, encryption, versioning, MFA delete, logging, Object Lock |
+| `aws-secretsmanager.toml` | AWS Secrets Manager: rotation, unused secrets, encryption, resource policies |
+| `aws-threat-detection.toml` | GuardDuty, Security Hub, Macie, Inspector |
+| `aws-vpc.toml` | AWS VPC: security groups, network ACLs, subnets, default VPC, peering, endpoints |
 | `azure-cis.toml` | CIS Microsoft Azure Foundations Benchmark v6.0.0 |
 | `azure-cis-entra.toml` | CIS Azure v6.0.0 Entra ID controls (`microsoft.graph`) |
 | `azure-best-practices.toml` | Azure hardening beyond CIS (compute, databases, containers, RBAC) |
+| `azure-data-residency.toml` | Data residency (GDPR art. 44): Azure resources that hold data in an EU or EEA region |
 | `azure-secrets-rotation.toml` | Azure Key Vault key and secret rotation |
 | `azure-sp-expiry.toml` | Azure service principal secret expiry (`microsoft.graph`) |
 | `compliance-mapping.toml` | Cross-framework compliance mappings |
@@ -25,6 +46,7 @@ kxn uses TOML-based compliance rules to evaluate infrastructure resources. The p
 | `docker-cis.toml` | Docker CIS Benchmark |
 | `gcp-cis.toml` | CIS Google Cloud Platform Foundations Benchmark v3.0.0 |
 | `gcp-best-practices.toml` | GCP hardening beyond CIS (IAM, storage, disks) |
+| `gcp-data-residency.toml` | Data residency (GDPR art. 44): every Google Cloud resource in an EU or EEA location |
 | `gcp-gke.toml` | GKE cluster hardening |
 | `gcp-sa-key-expiry.toml` | GCP service account key rotation |
 | `gcp-secrets-rotation.toml` | GCP Secret Manager rotation |
@@ -289,7 +311,7 @@ control = "2.2.4"
 [[rules.compliance]]
 framework = "ISO-27001"
 control = "A.8.5"
-section = "Secure Authentication"
+section = "Secure authentication"
 ```
 
 ### Frameworks used by the shipped packs
@@ -305,13 +327,14 @@ section = "Secure Authentication"
 - **PCI-DSS** -- Payment Card Industry Data Security Standard
 - **SOC2** -- SOC 2 Trust Services Criteria
 - **GDPR** -- EU General Data Protection Regulation
-- **ISO-27001** -- Information Security Management
+- **ISO-27001** -- ISO/IEC 27001:2022 Annex A (2022 numbering: A.5 to A.8)
+- **AWS-FSBP** -- AWS Foundational Security Best Practices (AWS Security Hub control ids such as `IAM.5` or `EC2.19`)
 - **OWASP-API** -- OWASP API Security Top 10
 - **HIPAA** -- Health Insurance Portability and Accountability Act
 
 A few packs also use `gRPC-Security`, `NIST-SP-800-57`, `CIS-Controls-v8` and `CISA`.
 
-Every security rule carries a NIS2, a SOC 2 and a GDPR control, written by
+Every security rule carries a NIS2, a SOC 2, a GDPR and an ISO 27001 control, written by
 `scripts/map-compliance.py`; `--framework` filters a scan on one of them. See
 [Compliance frameworks](compliance-frameworks.md).
 
