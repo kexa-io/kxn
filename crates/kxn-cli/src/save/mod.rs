@@ -11,6 +11,19 @@ pub(crate) fn resolve_url(url: &str) -> String {
     }
 }
 
+/// Fail with the server's own words when an HTTP save backend refuses a
+/// write. `error_for_status()` alone kept only the status ("InfluxDB write
+/// error"), dropping the body that names the cause (unknown bucket, bad
+/// token, unknown topic).
+pub(crate) async fn check_http_response(resp: reqwest::Response, what: &str) -> Result<()> {
+    let status = resp.status();
+    if status.is_success() {
+        return Ok(());
+    }
+    let body = resp.text().await.unwrap_or_default();
+    anyhow::bail!("{what} failed ({status}): {}", kxn_core::truncate(body.trim(), 300))
+}
+
 /// Apply payload compression to an HTTP save-backend body.
 ///
 /// Returns `(compressed_bytes, content_encoding_header_value)` when a
@@ -116,6 +129,36 @@ pub struct MetricRecord {
     pub value_num: Option<f64>,
     pub value_str: Option<String>,
     pub timestamp: chrono::DateTime<chrono::Utc>,
+    /// The gathered item the value was read from (`namespace/name`, `name`,
+    /// `id`, ...) when it has one. Several items of one resource type carry
+    /// the same metric names; a time-series store needs this to keep them
+    /// apart.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub object: Option<String>,
+}
+
+/// A short identity for a gathered item or a violation's object, from the
+/// fields providers use to name things: `namespace/name[/container]`, where
+/// the name is the first of `name`, `id`, `url`, `host`, `cve_id`, `pod`,
+/// `metadata.name`, else `phase` (rows counted per namespace and phase).
+pub(crate) fn object_name(item: &Value) -> Option<String> {
+    fn text(v: Option<&Value>) -> Option<&str> {
+        v.and_then(|v| v.as_str()).filter(|s| !s.is_empty())
+    }
+    let name = ["name", "id", "url", "host", "cve_id", "pod"]
+        .iter()
+        .find_map(|k| text(item.get(*k)))
+        .or_else(|| text(item.pointer("/metadata/name")))
+        .or_else(|| text(item.get("phase")))?;
+    let mut parts = Vec::new();
+    if let Some(ns) = text(item.get("namespace")).or_else(|| text(item.pointer("/metadata/namespace"))) {
+        parts.push(ns);
+    }
+    parts.push(name);
+    if let Some(container) = text(item.get("container")) {
+        parts.push(container);
+    }
+    Some(parts.join("/"))
 }
 
 /// A raw object scraped from a provider's `gather()` output, persisted on
@@ -240,12 +283,47 @@ fn with_block_tags(records: &[ScanRecord], tags: &toml::Table) -> Vec<ScanRecord
         .collect()
 }
 
+/// Mask the credentials of every URI a record carries before it leaves the
+/// process. The target name was already redacted, but the gathered object was
+/// stored as collected: scanning `http://user:pw@host` wrote the password in
+/// `object_content.url` of every violation, on every backend.
+///
+/// Only strings that are a single token holding `://` are rewritten, so free
+/// text (a config file, a log line) is not mangled by the URI pattern.
+fn redact_record(r: &mut ScanRecord) {
+    fn walk(v: &mut Value) {
+        match v {
+            Value::String(s) if s.contains("://") && !s.chars().any(char::is_whitespace) => {
+                let red = kxn_rules::secrets::redact(s);
+                if red != *s {
+                    *s = red;
+                }
+            }
+            Value::Array(items) => items.iter_mut().for_each(walk),
+            Value::Object(map) => map.values_mut().for_each(walk),
+            _ => {}
+        }
+    }
+    r.target = kxn_rules::secrets::redact(&r.target);
+    walk(&mut r.object_content);
+    walk(&mut r.conditions);
+}
+
 pub async fn save_all(
     configs: &[SaveConfig],
     records: &[ScanRecord],
     metrics: &[MetricRecord],
 ) -> Result<SaveOutcome> {
     let mut outcome = SaveOutcome::default();
+    let redacted: Vec<ScanRecord> = records
+        .iter()
+        .cloned()
+        .map(|mut r| {
+            redact_record(&mut r);
+            r
+        })
+        .collect();
+    let records = redacted.as_slice();
     for config in configs {
         // This block's [save.tags], on top of whatever the record carries.
         let tagged;
@@ -395,9 +473,11 @@ pub fn parse_save_uri(uri: &str) -> Result<SaveConfig> {
         ("sns".to_string(), uri.to_string())
     } else if uri.starts_with("pubsub://") {
         ("pubsub".to_string(), uri.to_string())
-    } else if uri.starts_with("redis://") {
+    } else if uri.starts_with("redis://") || uri.starts_with("redis+webdis://") {
         ("redis".to_string(), uri.to_string())
-    } else if uri.starts_with("splunkhec://") || uri.starts_with("splunk-hec://") {
+    } else if uri.starts_with("splunkhec://")
+        || uri.starts_with("splunkhec+http://")
+        || uri.starts_with("splunk-hec://") {
         ("splunkhec".to_string(), uri.to_string())
     } else if uri.starts_with("influxdb://") {
         ("influxdb".to_string(), uri.to_string())
@@ -508,6 +588,7 @@ pub fn scan_count_metrics(
         value_num: Some(value as f64),
         value_str: None,
         timestamp,
+        object: None,
     })
     .collect()
 }
@@ -546,6 +627,7 @@ pub fn flatten_gathered(
                 Some(o) => o,
                 None => continue,
             };
+            let object = object_name(item);
 
             for (key, value) in item_obj {
                 let (value_num, value_str) = extract_metric_value(value);
@@ -557,6 +639,7 @@ pub fn flatten_gathered(
                     value_num,
                     value_str,
                     timestamp,
+                    object: object.clone(),
                 });
             }
         }
@@ -699,6 +782,60 @@ mod parse_save_uri_tests {
         let msg = parse_save_uri("postgre://kxn:S3cr3t-pw@db:5432/kxn").unwrap_err().to_string();
         assert!(!msg.contains("S3cr3t-pw"), "{msg}");
         assert!(msg.contains("postgre://***:***@db:5432/kxn"), "{msg}");
+    }
+}
+
+#[cfg(test)]
+mod redact_record_tests {
+    use super::*;
+
+    #[test]
+    fn uri_credentials_in_the_object_are_masked_and_free_text_is_kept() {
+        let mut r = ScanRecord {
+            target: "http://u:pw@h".into(),
+            provider: "http".into(),
+            rule_name: "r".into(),
+            rule_description: String::new(),
+            level: 1,
+            level_label: "warning".into(),
+            object_type: "request".into(),
+            object_content: serde_json::json!({
+                "url": "http://kxnuser:S3cret-pw@nginx.svc/path?x=1",
+                "nested": [{ "dsn": "postgresql://app:pg-pw@db:5432/app" }],
+                "text": "see http://a:b c@d for details",
+            }),
+            error: true,
+            messages: vec![],
+            conditions: Value::Null,
+            compliance: vec![],
+            batch_id: "b".into(),
+            timestamp: chrono::Utc::now(),
+            tags: Default::default(),
+        };
+        redact_record(&mut r);
+        let out = r.object_content.to_string();
+        assert!(!out.contains("S3cret-pw") && !out.contains("pg-pw"), "{out}");
+        assert_eq!(r.object_content["url"], "http://***:***@nginx.svc/path?x=1");
+        assert_eq!(r.object_content["text"], "see http://a:b c@d for details");
+        assert_eq!(r.target, "http://***:***@h");
+    }
+}
+
+#[cfg(test)]
+mod object_name_tests {
+    use super::object_name;
+    use serde_json::json;
+
+    #[test]
+    fn names_items_the_way_providers_do() {
+        assert_eq!(object_name(&json!({"name": "api", "namespace": "web"})).as_deref(), Some("web/api"));
+        assert_eq!(
+            object_name(&json!({"namespace": "web", "pod": "api-1", "container": "app", "restart_count": 2})).as_deref(),
+            Some("web/api-1/app")
+        );
+        assert_eq!(object_name(&json!({"namespace": "web", "phase": "Running", "count": 3})).as_deref(), Some("web/Running"));
+        assert_eq!(object_name(&json!({"metadata": {"name": "n1"}})).as_deref(), Some("n1"));
+        assert_eq!(object_name(&json!({"cpu": 3})), None);
     }
 }
 

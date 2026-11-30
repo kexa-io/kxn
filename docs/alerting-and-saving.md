@@ -75,15 +75,15 @@ kxn ssh://root@host --save loki://loki.monitoring.svc:3100
 | **Elasticsearch** | `elasticsearch://host:9200/index` | Full-text search and analytics |
 | **OpenSearch** | `opensearch://host:9200/index` | Elasticsearch-compatible |
 | **S3** | `s3://bucket/prefix` | AWS object storage (JSON files). Region from `AWS_REGION` (default `us-east-1`); `AWS_ENDPOINT_URL` points it at an S3-compatible server such as MinIO |
-| **GCS** | `gs://bucket/prefix` | Google Cloud Storage |
-| **Azure Blob** | `az://container/prefix` | Azure Blob Storage (account from `AZURE_STORAGE_ACCOUNT`, auth via `AZURE_STORAGE_SAS` or `AZURE_STORAGE_KEY`) |
-| **Kafka** | `kafka://broker:8082/topic` | Event streaming via REST Proxy |
-| **Event Hubs** | `eventhubs://namespace.servicebus.windows.net/hub` | Azure Event Hubs (SAS token in `EVENTHUB_SAS`) |
-| **SNS** | `sns://region/arn:aws:sns:region:account:topic` | AWS Simple Notification Service |
-| **Pub/Sub** | `pubsub://project/topic` | Google Cloud Pub/Sub |
-| **Redis** | `redis://host:6379/channel` | `PUBLISH` to the channel through a [Webdis](https://webdis.org) HTTP proxy on `host:7379` (the port in the URI is ignored; no direct Redis protocol) |
-| **Splunk HEC** | `splunkhec://host:8088/index` | Splunk HTTP Event Collector over HTTPS (token via `SPLUNK_HEC_TOKEN` env var) |
-| **InfluxDB** | `influxdb://host:8086/bucket` | Time-series database (requires `INFLUXDB_TOKEN` and `INFLUXDB_ORG` env vars) |
+| **GCS** | `gs://bucket/prefix` | Google Cloud Storage. `STORAGE_EMULATOR_HOST` points it at an emulator such as fake-gcs-server (no credentials then) |
+| **Azure Blob** | `az://container/prefix` | Azure Blob Storage (account from `AZURE_STORAGE_ACCOUNT`, auth via `AZURE_STORAGE_SAS` or `AZURE_STORAGE_KEY`). `AZURE_STORAGE_ENDPOINT` replaces `https://<account>.blob.core.windows.net`, e.g. `http://azurite:10000/devstoreaccount1` for Azurite |
+| **Kafka** | `kafka://rest-proxy:8082/topic` | Through a Confluent-compatible Kafka REST Proxy (HTTP, `application/vnd.kafka.json.v2+json`), not the Kafka protocol: the host is the REST Proxy, not a broker. Logs go to `<topic>-logs` |
+| **Event Hubs** | `eventhubs://namespace.servicebus.windows.net/hub` | Azure Event Hubs over its HTTPS REST API (SAS token in `EVENTHUB_SAS`). Not usable with the Event Hubs emulator, which has no REST API |
+| **SNS** | `sns://region/arn:aws:sns:region:account:topic` | AWS Simple Notification Service. Each message is a JSON array of events, split to stay under the 256 KiB limit. `AWS_ENDPOINT_URL_SNS` or `AWS_ENDPOINT_URL` points it at an SNS-compatible endpoint such as LocalStack |
+| **Pub/Sub** | `pubsub://project/topic` | Google Cloud Pub/Sub, one message per event, published in batches of at most 1000. `PUBSUB_EMULATOR_HOST` points it at the Pub/Sub emulator (no credentials then) |
+| **Redis** | `redis://[user:password@]host:6379/channel` | Redis protocol: each event is appended to the stream `channel` (`XADD`, field `data`, capped near 100,000 entries) and published on the pub/sub channel of the same name. No TLS (`rediss://` is refused). `redis+webdis://host:7379/channel` publishes through a [Webdis](https://webdis.org) HTTP proxy instead |
+| **Splunk HEC** | `splunkhec://host:8088/index` | Splunk HTTP Event Collector over HTTPS (token via `SPLUNK_HEC_TOKEN` env var). `?insecure=true` accepts a certificate that does not verify, such as Splunk's default self-signed one; `splunkhec+http://` for a HEC with SSL turned off |
+| **InfluxDB** | `influxdb://host:8086/bucket` | InfluxDB v2 over plain HTTP (requires `INFLUXDB_TOKEN` and `INFLUXDB_ORG` env vars; the bucket must exist). Measurements `kxn_scan` (tags `provider`, `target`, `rule`, `object_type`, `object`) and `kxn_metric` (tags `provider`, `target`, `resource`, `object`; numeric values only) |
 | **Grafana Loki** | `loki://host:3100` (`loki+https://` for TLS) | Loki push API. Emits three streams labelled `{app="kxn", kind="scan|metric|log", origin=...}`. Optional auth via `LOKI_USER`/`LOKI_PASSWORD` (Basic), `LOKI_TOKEN` (Bearer / Grafana Cloud), or `LOKI_TENANT` (`X-Scope-OrgID`) env vars. `[save.tags]` are not sent. |
 | **File** | `file:///path/to/results.jsonl` | Local JSON Lines file |
 
@@ -199,6 +199,8 @@ FROM dbo.scans ORDER BY created_at DESC;
 #### Elasticsearch / OpenSearch
 
 The index is the path of the URL (`kxn` when empty). Scan records go to that index, metrics to `<index>-metrics` and log records to `<index>-logs`. Authentication uses the `ES_USER` and `ES_PASSWORD` environment variables.
+
+When an index does not exist, kxn creates it with its own mapping: `conditions` and `object_content` are kept in `_source` but not indexed, since their values change type from one rule to the next. An index created earlier by dynamic mapping keeps its mapping, and documents it refuses now fail the save with the reason instead of being dropped silently.
 
 ```toml
 [[save]]
@@ -369,7 +371,7 @@ origin = "kxn-prod"
 # docker-compose.yml
 services:
   kxn-monitor:
-    image: kexa/kxn:v0.65.0
+    image: kexa/kxn:v0.67.0
     restart: unless-stopped
     volumes:
       - ./kxn.toml:/etc/kxn/kxn.toml:ro

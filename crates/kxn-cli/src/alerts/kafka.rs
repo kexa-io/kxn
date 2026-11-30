@@ -2,7 +2,7 @@ use anyhow::{Context, Result};
 
 use crate::commands::watch::Violation;
 
-/// Parse Kafka URI: `kafka://broker1:9092,broker2:9092/topic`
+/// Parse Kafka URI: `kafka://rest-proxy:8082/topic`
 fn parse_config(url: &str) -> Result<(String, String)> {
     let rest = url
         .strip_prefix("kafka://")
@@ -10,7 +10,7 @@ fn parse_config(url: &str) -> Result<(String, String)> {
 
     let (brokers, topic) = rest
         .rsplit_once('/')
-        .context("Kafka URI must be: kafka://broker:9092/topic")?;
+        .context("Kafka URI must be: kafka://rest-proxy:8082/topic")?;
 
     if brokers.is_empty() || topic.is_empty() {
         anyhow::bail!("Kafka URI must include broker(s) and topic");
@@ -51,9 +51,7 @@ fn build_event(violations: &[Violation], target: &str) -> serde_json::Value {
 /// Uses Kafka REST Proxy: POST /topics/{topic}
 /// URI: kafka://rest-proxy-host:8082/topic-name
 ///
-/// For direct Kafka protocol, set KAFKA_DIRECT=1 env var — this will
-/// use the brokers as bootstrap servers via rdkafka (requires librdkafka).
-/// Default: REST Proxy mode (HTTP, no native dependency).
+/// There is no direct Kafka-protocol mode: the host must be a REST Proxy.
 pub async fn send(
     client: &reqwest::Client,
     url: &str,
@@ -71,14 +69,11 @@ pub async fn send(
 
     let api_url = format!("http://{}/topics/{}", brokers, topic);
 
-    client
+    let resp = client
         .post(&api_url)
         .header("Content-Type", "application/vnd.kafka.json.v2+json")
         .json(&payload)
         .send()
-        .await?
-        .error_for_status()
-        .context("Kafka REST Proxy error")?;
-
-    Ok(())
+        .await?;
+    crate::save::check_http_response(resp, "Kafka REST Proxy").await
 }
