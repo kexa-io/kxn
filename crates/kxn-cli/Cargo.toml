@@ -2,6 +2,7 @@
 name = "kxn-cli"
 version = "0.67.0"
 edition = "2021"
+license.workspace = true
 
 [[bin]]
 name = "kxn"
