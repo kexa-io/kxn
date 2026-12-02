@@ -231,4 +231,4 @@ Les donnees CVE proviennent de feeds publics (NVD, CISA, EPSS) et peuvent etre i
 
 ## Licence
 
-[MIT](LICENSE)
+[Apache-2.0](LICENSE)

@@ -232,4 +232,4 @@ CVEデータは公開フィード（NVD、CISA、EPSS）から取得されてお
 
 ## ライセンス
 
-[MIT](LICENSE)
+[Apache-2.0](LICENSE)
