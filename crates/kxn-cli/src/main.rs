@@ -147,6 +147,7 @@ fn parse_quick_args(args: Vec<String>) -> Result<commands::monitor::QuickScanArg
     let mut frameworks: Vec<String> = Vec::new();
     let mut output = "text".to_string();
     let mut verbose = false;
+    let mut preview_file = None;
 
     let mut i = 2;
     while i < args.len() {
@@ -196,6 +197,12 @@ fn parse_quick_args(args: Vec<String>) -> Result<commands::monitor::QuickScanArg
                     saves.push(args[i].clone());
                 }
             }
+            "--preview-file" => {
+                i += 1;
+                if i < args.len() {
+                    preview_file = Some(PathBuf::from(&args[i]));
+                }
+            }
             "-v" | "--verbose" => verbose = true,
             "--json" => output = "json".to_string(),
             // An unknown flag used to be skipped silently, so `--tag cis` or
@@ -203,11 +210,16 @@ fn parse_quick_args(args: Vec<String>) -> Result<commands::monitor::QuickScanArg
             // had filtered.
             other => anyhow::bail!(
                 "Unknown option '{}' for a quick scan. Supported: --compliance, --alert, \
-                 --save, --metrics, -R/--rules, -l/--min-level, --framework, -o/--output, --json, -v/--verbose",
+                 --save, --metrics, -R/--rules, -l/--min-level, --framework, -o/--output, --json, -v/--verbose, \
+                 --preview-file (pulumi:// only)",
                 other
             ),
         }
         i += 1;
+    }
+
+    if preview_file.is_some() && !uri.starts_with("pulumi://") {
+        anyhow::bail!("--preview-file only applies to a pulumi:// target");
     }
 
     if !QUICK_OUTPUT_FORMATS.contains(&output.as_str()) {
@@ -229,6 +241,7 @@ fn parse_quick_args(args: Vec<String>) -> Result<commands::monitor::QuickScanArg
         frameworks,
         output,
         verbose,
+        preview_file,
     })
 }
 
@@ -263,11 +276,15 @@ async fn main() -> Result<()> {
                 if uris.len() > 1 {
                     println!("\n=== {} ===", uri);
                 }
-                let code = commands::monitor::run_quick_code(commands::monitor::QuickScanArgs {
+                let one = commands::monitor::QuickScanArgs {
                     uri: uri.clone(),
                     ..args.clone()
-                })
-                .await;
+                };
+                let code = if uri.starts_with("pulumi://") {
+                    commands::pulumi::run_quick(one).await
+                } else {
+                    commands::monitor::run_quick_code(one).await
+                };
                 worst = worst.max(match code {
                     Ok(c) => c,
                     Err(e) if uris.len() > 1 => {
