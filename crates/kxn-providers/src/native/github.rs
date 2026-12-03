@@ -128,6 +128,96 @@ impl GithubProvider {
         }
     }
 
+    /// GET on `/automated-security-fixes`: GitHub answers 200 with
+    /// `{"enabled": bool, "paused": bool}` (older API versions answered 204).
+    async fn automated_security_fixes_enabled(&self, path: &str) -> bool {
+        let url = format!("https://api.github.com{}", path);
+        let resp = match self
+            .client
+            .get(&url)
+            .bearer_auth(&self.token)
+            .header("Accept", "application/vnd.github+json")
+            .header("X-GitHub-Api-Version", "2022-11-28")
+            .send()
+            .await
+        {
+            Ok(r) => r,
+            Err(_) => return false,
+        };
+        match resp.status().as_u16() {
+            204 => true,
+            200 => resp
+                .json::<Value>()
+                .await
+                .map(|v| security_fixes_active(&v))
+                .unwrap_or(false),
+            _ => false,
+        }
+    }
+
+    /// Count the items of a list endpoint by following `Link: rel="next"`.
+    /// Needed for endpoints with cursor pagination (Dependabot alerts
+    /// reject the `page` parameter with a 400). `Ok(None)` when the feature
+    /// is not in use: 404 (no code scanning analysis) or a 403 saying that
+    /// Advanced Security is off for the repository.
+    async fn api_count_linked(&self, path: &str) -> Result<Option<usize>, ProviderError> {
+        let separator = if path.contains('?') { '&' } else { '?' };
+        let mut next = Some(format!(
+            "https://api.github.com{}{}per_page=100",
+            path, separator
+        ));
+        let mut count = 0usize;
+        let mut pages = 0u32;
+        while let Some(url) = next.take() {
+            pages += 1;
+            if pages > 100 {
+                break;
+            }
+            let resp = self
+                .client
+                .get(&url)
+                .bearer_auth(&self.token)
+                .header("Accept", "application/vnd.github+json")
+                .header("X-GitHub-Api-Version", "2022-11-28")
+                .send()
+                .await
+                .map_err(|e| ProviderError::Connection(format!("GitHub API: {}", e)))?;
+            match resp.status().as_u16() {
+                404 => return Ok(None),
+                403 => {
+                    let body = resp.text().await.unwrap_or_default();
+                    if feature_unavailable(&body) {
+                        return Ok(None);
+                    }
+                    return Err(ProviderError::Connection(format!(
+                        "GitHub API 403 {}: {}",
+                        path,
+                        body.chars().take(200).collect::<String>()
+                    )));
+                }
+                _ => {}
+            }
+            if !resp.status().is_success() {
+                return Err(ProviderError::Connection(format!(
+                    "GitHub API {} {}",
+                    resp.status().as_u16(),
+                    path
+                )));
+            }
+            next = resp
+                .headers()
+                .get("link")
+                .and_then(|h| h.to_str().ok())
+                .and_then(next_link);
+            let body = resp
+                .json::<Value>()
+                .await
+                .map_err(|e| ProviderError::Connection(format!("GitHub JSON parse: {}", e)))?;
+            count += body.as_array().map(Vec::len).unwrap_or(0);
+        }
+        Ok(Some(count))
+    }
+
     /// Paginated GET — fetches all pages and returns a flat array.
     async fn api_get_all(&self, path: &str) -> Result<Vec<Value>, ProviderError> {
         let mut results = Vec::new();
@@ -338,113 +428,107 @@ impl GithubProvider {
 
             let mut r = repo.clone();
 
-            // Branch protection
-            let protection = self
+            // Branch protection: classic protection plus every ruleset
+            // (repository or organization) that applies to the branch.
+            let classic = self
                 .api_get(&format!(
                     "/repos/{}/{}/branches/{}/protection",
                     self.org, name, default_branch
                 ))
-                .await;
-
-            match protection {
-                Ok(bp) => {
-                    r["default_branch_protection"] = json!({
-                        "enabled": true,
-                        "required_pull_request_reviews": {
-                            "enabled": bp.get("required_pull_request_reviews").is_some(),
-                            "required_approving_review_count": bp
-                                .get("required_pull_request_reviews")
-                                .and_then(|pr| pr.get("required_approving_review_count"))
-                                .unwrap_or(&json!(0)),
-                            "dismiss_stale_reviews": bp
-                                .get("required_pull_request_reviews")
-                                .and_then(|pr| pr.get("dismiss_stale_reviews"))
-                                .unwrap_or(&json!(false)),
-                            "require_code_owner_reviews": bp
-                                .get("required_pull_request_reviews")
-                                .and_then(|pr| pr.get("require_code_owner_reviews"))
-                                .unwrap_or(&json!(false)),
-                        },
-                        "required_status_checks": {
-                            "enabled": bp.get("required_status_checks").is_some(),
-                            "strict": bp
-                                .get("required_status_checks")
-                                .and_then(|c| c.get("strict"))
-                                .unwrap_or(&json!(false)),
-                        },
-                        "enforce_admins": bp
-                            .get("enforce_admins")
-                            .and_then(|e| e.get("enabled"))
-                            .unwrap_or(&json!(false)),
-                        "allow_force_pushes": bp
-                            .get("allow_force_pushes")
-                            .and_then(|e| e.get("enabled"))
-                            .unwrap_or(&json!(false)),
-                        "allow_deletions": bp
-                            .get("allow_deletions")
-                            .and_then(|e| e.get("enabled"))
-                            .unwrap_or(&json!(false)),
-                        "required_signatures": bp
-                            .get("required_signatures")
-                            .and_then(|e| e.get("enabled"))
-                            .unwrap_or(&json!(false)),
-                        "required_linear_history": bp
-                            .get("required_linear_history")
-                            .and_then(|e| e.get("enabled"))
-                            .unwrap_or(&json!(false)),
-                        "required_conversation_resolution": bp
-                            .get("required_conversation_resolution")
-                            .and_then(|e| e.get("enabled"))
-                            .unwrap_or(&json!(false)),
-                    });
-                }
-                Err(_) => {
-                    r["default_branch_protection"] = json!({
-                        "enabled": false,
-                        "required_pull_request_reviews": { "enabled": false },
-                        "required_status_checks": { "enabled": false, "strict": false },
-                        "allow_force_pushes": true,
-                        "allow_deletions": true,
-                    });
-                }
-            }
+                .await
+                .ok();
+            let rules = match self
+                .api_get(&format!(
+                    "/repos/{}/{}/rules/branches/{}",
+                    self.org, name, default_branch
+                ))
+                .await
+            {
+                Ok(Value::Array(arr)) => arr,
+                _ => vec![],
+            };
+            r["default_branch_protection"] = effective_branch_protection(classic.as_ref(), &rules);
 
             // Vulnerability alerts (204 = enabled)
-            r["vulnerability_alerts_enabled"] = json!(self
-                .api_check(&format!(
+            r["vulnerability_alerts_enabled"] = json!(
+                self.api_check(&format!(
                     "/repos/{}/{}/vulnerability-alerts",
                     self.org, name
                 ))
-                .await);
+                .await
+            );
 
-            // Automated security fixes (204 = enabled)
-            r["automated_security_fixes_enabled"] = json!(self
-                .api_check(&format!(
+            // Automated security fixes (200 {"enabled": true} or 204 = enabled)
+            r["automated_security_fixes_enabled"] = json!(
+                self.automated_security_fixes_enabled(&format!(
                     "/repos/{}/{}/automated-security-fixes",
                     self.org, name
                 ))
-                .await);
+                .await
+            );
 
-            // Secret scanning push protection
-            if let Ok(settings) = self
-                .api_get(&format!(
-                    "/repos/{}/{}/code-security-and-analysis",
+            // The org listing leaves out some fields (merge settings, and
+            // `security_and_analysis` for non-admins): read them from the
+            // repository itself when they are missing.
+            if REPO_DETAIL_FIELDS
+                .iter()
+                .any(|k| repo.get(*k).is_none_or(Value::is_null))
+            {
+                if let Ok(full) = self.api_get(&format!("/repos/{}/{}", self.org, name)).await {
+                    for key in REPO_DETAIL_FIELDS {
+                        if r.get(key).is_none_or(Value::is_null) {
+                            if let Some(v) = full.get(key) {
+                                r[key] = v.clone();
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Secret scanning and Dependabot security updates live in the
+            // repository's `security_and_analysis` object.
+            let security = r
+                .get("security_and_analysis")
+                .filter(|v| v.is_object())
+                .cloned();
+            if let Some(settings) = security {
+                for key in [
+                    "secret_scanning",
+                    "secret_scanning_push_protection",
+                    "dependabot_security_updates",
+                ] {
+                    r[key] = settings
+                        .get(key)
+                        .cloned()
+                        .unwrap_or(json!({"status": "disabled"}));
+                }
+            }
+
+            // Open critical/high alerts. Left unset when the token cannot
+            // read them, so the rule reports the repo instead of passing it.
+            // Dependabot alerts turned off are reported by repo-4.
+            if let Ok(Some(n)) = self
+                .api_count_linked(&format!(
+                    "/repos/{}/{}/dependabot/alerts?state=open&severity=critical,high",
                     self.org, name
                 ))
                 .await
             {
-                r["secret_scanning"] = settings
-                    .get("secret_scanning")
-                    .cloned()
-                    .unwrap_or(json!({"status": "disabled"}));
-                r["secret_scanning_push_protection"] = settings
-                    .get("secret_scanning_push_protection")
-                    .cloned()
-                    .unwrap_or(json!({"status": "disabled"}));
-                r["dependabot_security_updates"] = settings
-                    .get("dependabot_security_updates")
-                    .cloned()
-                    .unwrap_or(json!({"status": "disabled"}));
+                r["dependabot_open_critical_high"] = json!(n);
+            }
+            match self
+                .api_count_linked(&format!(
+                    "/repos/{}/{}/code-scanning/alerts?state=open&severity=critical,high,error",
+                    self.org, name
+                ))
+                .await
+            {
+                Ok(Some(n)) => {
+                    r["code_scanning_enabled"] = json!(true);
+                    r["code_scanning_open_critical_high"] = json!(n);
+                }
+                Ok(None) => r["code_scanning_enabled"] = json!(false),
+                Err(_) => {}
             }
 
             enriched.push(r);
@@ -718,6 +802,156 @@ impl GithubProvider {
     }
 }
 
+/// Repository fields that `GET /orgs/{org}/repos` omits but rules read.
+const REPO_DETAIL_FIELDS: [&str; 2] = ["delete_branch_on_merge", "security_and_analysis"];
+
+/// A 403 body that means "this security feature is not available on the
+/// repository" rather than "this token may not read it".
+fn feature_unavailable(body: &str) -> bool {
+    body.contains("Advanced Security must be enabled")
+}
+
+/// `next` URL of a GitHub `Link` header, if any.
+fn next_link(header: &str) -> Option<String> {
+    header.split(',').find_map(|part| {
+        let (url, rel) = part.split_once(';')?;
+        if rel.contains("rel=\"next\"") {
+            Some(
+                url.trim()
+                    .trim_start_matches('<')
+                    .trim_end_matches('>')
+                    .to_string(),
+            )
+        } else {
+            None
+        }
+    })
+}
+
+/// Body of `GET /repos/{o}/{r}/automated-security-fixes` → active or not.
+fn security_fixes_active(body: &Value) -> bool {
+    body.get("enabled")
+        .and_then(Value::as_bool)
+        .unwrap_or(false)
+        && !body.get("paused").and_then(Value::as_bool).unwrap_or(false)
+}
+
+fn flag(v: Option<&Value>, key: &str) -> bool {
+    v.and_then(|o| o.get(key))
+        .and_then(|e| e.get("enabled"))
+        .and_then(Value::as_bool)
+        .unwrap_or(false)
+}
+
+/// Effective protection of a branch: classic branch protection (the
+/// `/branches/{b}/protection` body, if any) merged with the rules that
+/// apply to it from rulesets (`/rules/branches/{b}`). A setting is on
+/// when either source turns it on, as GitHub enforces both.
+fn effective_branch_protection(classic: Option<&Value>, rules: &[Value]) -> Value {
+    let reviews = classic.and_then(|bp| bp.get("required_pull_request_reviews"));
+    let checks = classic.and_then(|bp| bp.get("required_status_checks"));
+
+    let mut enabled = classic.is_some();
+    let mut pr_enabled = reviews.is_some();
+    let mut review_count = reviews
+        .and_then(|r| r.get("required_approving_review_count"))
+        .and_then(Value::as_u64)
+        .unwrap_or(0);
+    let mut dismiss_stale = reviews
+        .and_then(|r| r.get("dismiss_stale_reviews"))
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    let mut code_owners = reviews
+        .and_then(|r| r.get("require_code_owner_reviews"))
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    let mut checks_enabled = checks.is_some();
+    let mut strict = checks
+        .and_then(|c| c.get("strict"))
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    // Without any protection, force pushes and deletions are allowed.
+    let mut allow_force_pushes = classic.is_none() || flag(classic, "allow_force_pushes");
+    let mut allow_deletions = classic.is_none() || flag(classic, "allow_deletions");
+    let mut signatures = flag(classic, "required_signatures");
+    let mut linear = flag(classic, "required_linear_history");
+    let mut conversation = flag(classic, "required_conversation_resolution");
+
+    for rule in rules {
+        let params = rule.get("parameters");
+        let param_bool = |k: &str| {
+            params
+                .and_then(|p| p.get(k))
+                .and_then(Value::as_bool)
+                .unwrap_or(false)
+        };
+        match rule.get("type").and_then(Value::as_str).unwrap_or_default() {
+            "deletion" => {
+                enabled = true;
+                allow_deletions = false;
+            }
+            "non_fast_forward" => {
+                enabled = true;
+                allow_force_pushes = false;
+            }
+            "pull_request" => {
+                enabled = true;
+                pr_enabled = true;
+                review_count = review_count.max(
+                    params
+                        .and_then(|p| p.get("required_approving_review_count"))
+                        .and_then(Value::as_u64)
+                        .unwrap_or(0),
+                );
+                dismiss_stale |= param_bool("dismiss_stale_reviews_on_push");
+                code_owners |= param_bool("require_code_owner_review");
+                conversation |= param_bool("required_review_thread_resolution");
+            }
+            "required_status_checks" => {
+                enabled = true;
+                checks_enabled = true;
+                strict |= param_bool("strict_required_status_checks_policy");
+            }
+            "required_signatures" => {
+                enabled = true;
+                signatures = true;
+            }
+            "required_linear_history" => {
+                enabled = true;
+                linear = true;
+            }
+            _ => {}
+        }
+    }
+
+    let mut out = json!({
+        "enabled": enabled,
+        "source": match (classic.is_some(), enabled && !rules.is_empty()) {
+            (true, true) => "branch_protection+rulesets",
+            (true, false) => "branch_protection",
+            (false, true) => "rulesets",
+            (false, false) => "none",
+        },
+        "required_pull_request_reviews": {
+            "enabled": pr_enabled,
+            "required_approving_review_count": review_count,
+            "dismiss_stale_reviews": dismiss_stale,
+            "require_code_owner_reviews": code_owners,
+        },
+        "required_status_checks": { "enabled": checks_enabled, "strict": strict },
+        "allow_force_pushes": allow_force_pushes,
+        "allow_deletions": allow_deletions,
+        "required_signatures": signatures,
+        "required_linear_history": linear,
+        "required_conversation_resolution": conversation,
+    });
+    if classic.is_some() {
+        // Rulesets have no equivalent: bypass is per actor, not a flag.
+        out["enforce_admins"] = json!(flag(classic, "enforce_admins"));
+    }
+    out
+}
+
 #[async_trait::async_trait]
 impl Provider for GithubProvider {
     fn name(&self) -> &str {
@@ -759,5 +993,117 @@ impl Provider for GithubProvider {
                 resource_type.to_string(),
             )),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rulesets_alone_count_as_protection() {
+        // Rules returned for kexa-io/Kexa main by the `protected-main` ruleset.
+        let rules = vec![
+            json!({"type": "deletion"}),
+            json!({"type": "non_fast_forward"}),
+            json!({"type": "pull_request", "parameters": {
+                "required_approving_review_count": 1,
+                "dismiss_stale_reviews_on_push": true,
+                "require_code_owner_review": true,
+                "required_review_thread_resolution": true
+            }}),
+        ];
+        let p = effective_branch_protection(None, &rules);
+        assert_eq!(p["enabled"], true);
+        assert_eq!(p["source"], "rulesets");
+        assert_eq!(p["allow_deletions"], false);
+        assert_eq!(p["allow_force_pushes"], false);
+        assert_eq!(p["required_pull_request_reviews"]["enabled"], true);
+        assert_eq!(
+            p["required_pull_request_reviews"]["required_approving_review_count"],
+            1
+        );
+        assert_eq!(
+            p["required_pull_request_reviews"]["dismiss_stale_reviews"],
+            true
+        );
+        assert_eq!(p["required_conversation_resolution"], true);
+        assert_eq!(p["required_signatures"], false);
+        assert_eq!(p["required_status_checks"]["strict"], false);
+    }
+
+    #[test]
+    fn no_protection_at_all() {
+        let p = effective_branch_protection(None, &[]);
+        assert_eq!(p["enabled"], false);
+        assert_eq!(p["source"], "none");
+        assert_eq!(p["allow_force_pushes"], true);
+        assert_eq!(p["allow_deletions"], true);
+        assert_eq!(p["required_pull_request_reviews"]["enabled"], false);
+    }
+
+    #[test]
+    fn classic_and_rulesets_merge() {
+        let classic = json!({
+            "required_pull_request_reviews": {"required_approving_review_count": 2},
+            "allow_force_pushes": {"enabled": true},
+            "allow_deletions": {"enabled": false},
+            "enforce_admins": {"enabled": true}
+        });
+        let rules = vec![
+            json!({"type": "non_fast_forward"}),
+            json!({"type": "required_status_checks",
+                   "parameters": {"strict_required_status_checks_policy": true}}),
+            json!({"type": "required_signatures"}),
+            json!({"type": "pull_request",
+                   "parameters": {"required_approving_review_count": 1}}),
+        ];
+        let p = effective_branch_protection(Some(&classic), &rules);
+        assert_eq!(p["source"], "branch_protection+rulesets");
+        assert_eq!(p["allow_force_pushes"], false);
+        assert_eq!(p["required_status_checks"]["strict"], true);
+        assert_eq!(p["required_signatures"], true);
+        assert_eq!(
+            p["required_pull_request_reviews"]["required_approving_review_count"],
+            2
+        );
+        assert_eq!(p["enforce_admins"], true);
+    }
+
+    #[test]
+    fn security_fixes_body() {
+        assert!(security_fixes_active(
+            &json!({"enabled": true, "paused": false})
+        ));
+        assert!(!security_fixes_active(
+            &json!({"enabled": true, "paused": true})
+        ));
+        assert!(!security_fixes_active(
+            &json!({"enabled": false, "paused": false})
+        ));
+        assert!(!security_fixes_active(&json!({})));
+    }
+
+    #[test]
+    fn advanced_security_off_is_not_a_read_error() {
+        assert!(feature_unavailable(
+            r#"{"message":"Advanced Security must be enabled for this repository to use code scanning.","status":"403"}"#
+        ));
+        assert!(!feature_unavailable(
+            r#"{"message":"Resource not accessible by integration","status":"403"}"#
+        ));
+    }
+
+    #[test]
+    fn link_header_next() {
+        let h = r#"<https://api.github.com/x?after=abc>; rel="next", <https://api.github.com/x?before=z>; rel="prev""#;
+        assert_eq!(
+            next_link(h).as_deref(),
+            Some("https://api.github.com/x?after=abc")
+        );
+        assert_eq!(
+            next_link(r#"<https://api.github.com/x?before=z>; rel="prev""#),
+            None
+        );
     }
 }
