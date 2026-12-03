@@ -508,6 +508,88 @@ object = "repositories"
   section = "Management of technical vulnerabilities"
 
 [[rules]]
+name = "github-sec-repo-12-no-open-critical-dependabot-alerts"
+description = "Ensure no critical or high Dependabot alert is left open (alerts turned off are reported by repo-4)"
+level = 2
+object = "repositories"
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "vulnerability_alerts_enabled", condition = "EQUAL", value = false },
+    { property = "dependabot_open_critical_high", condition = "EQUAL", value = 0 },
+  ]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.e"
+  section = "Security in acquisition, development and maintenance"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.1"
+  section = "Detection of configuration changes and vulnerabilities"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
+
+[[rules]]
+name = "github-sec-repo-13-no-open-critical-code-scanning-alerts"
+description = "Ensure no critical, high or error code scanning alert is left open (no analysis is reported by repo-14)"
+level = 1
+object = "repositories"
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "code_scanning_enabled", condition = "EQUAL", value = false },
+    { property = "code_scanning_open_critical_high", condition = "EQUAL", value = 0 },
+  ]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.e"
+  section = "Security in acquisition, development and maintenance"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.1"
+  section = "Detection of configuration changes and vulnerabilities"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.28"
+  section = "Secure coding"
+
+[[rules]]
+name = "github-sec-repo-14-code-scanning-enabled"
+description = "Ensure code scanning (e.g. CodeQL) has analysed the repository"
+level = 1
+object = "repositories"
+
+  [[rules.conditions]]
+  property = "code_scanning_enabled"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.e"
+  section = "Security in acquisition, development and maintenance"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.1"
+  section = "Detection of configuration changes and vulnerabilities"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.28"
+  section = "Secure coding"
+
+[[rules]]
 name = "github-sec-repo-9-signed-commits"
 description = "Ensure signed commits are required on the default branch"
 level = 1
