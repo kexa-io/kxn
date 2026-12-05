@@ -8,6 +8,8 @@
 
 <p align="center">One Rust binary. No agent to install. 1,800+ rules (CIS, OWASP, CVEs). Open source, Apache-2.0.</p>
 
+<p align="center">The successor of <a href="https://github.com/kexa-io/Kexa">Kexa v2</a> (TypeScript, now archived).</p>
+
 <p align="center">
   <a href="https://github.com/kexa-io/kxn/releases/latest"><img src="https://img.shields.io/github/v/release/kexa-io/kxn?sort=semver" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="Apache-2.0 License"></a>
