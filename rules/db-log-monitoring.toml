@@ -16,6 +16,16 @@ tags = ["errors", "database"]
   condition = "EQUAL"
   value = 0
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
+
 [[rules]]
 name = "db-log-warnings"
 description = "Database warnings should be minimal"
@@ -34,4 +44,14 @@ tags = ["warnings", "database"]
 # is not installed by default — so the rule could never fire, and the missing
 # property was read as an empty string and reported as a violation on every
 # database instead.
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
 

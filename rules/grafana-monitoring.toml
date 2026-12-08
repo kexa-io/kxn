@@ -21,6 +21,16 @@ tags = ["health", "critical"]
   condition = "EQUAL"
   value = 200
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
+
 [[rules]]
 name = "grafana-health-response-time"
 description = "Grafana health endpoint should respond under 2000ms"
@@ -32,6 +42,16 @@ tags = ["health", "performance"]
   property = "delays"
   condition = "INF"
   value = 2000
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
 
 [[rules]]
 name = "grafana-database-ok"
@@ -46,6 +66,16 @@ tags = ["health", "database"]
   value = "ok"
 
 # --- Grafana Datasources ---
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
 
 [[rules]]
 name = "grafana-datasources-exist"
@@ -105,6 +135,16 @@ tags = ["alerting", "config"]
   condition = "DIFFERENT"
   value = 404
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
+
 [[rules]]
 name = "grafana-no-paused-alert-rules"
 description = "Alert rules should not be paused in production"
@@ -116,6 +156,16 @@ tags = ["alerting", "monitoring"]
   property = "body"
   condition = "NOT_ANY"
   value = { property = "is_paused", condition = "EQUAL", value = true }
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
 
 [[rules]]
 name = "grafana-alert-notification-channels"
@@ -130,6 +180,16 @@ tags = ["alerting", "notifications"]
   value = 0
 
 # --- Grafana Dashboards ---
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
 
 [[rules]]
 name = "grafana-dashboards-exist"
@@ -319,6 +379,16 @@ tags = ["performance", "api"]
   condition = "INF"
   value = 3000
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
+
 [[rules]]
 name = "grafana-search-response-time"
 description = "Grafana search/dashboard list should respond under 5000ms"
@@ -330,3 +400,13 @@ tags = ["performance", "dashboards"]
   property = "delays"
   condition = "INF"
   value = 5000
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"

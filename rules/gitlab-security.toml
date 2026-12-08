@@ -28,8 +28,8 @@ section = "Access control and asset management"
 
 [[rules.compliance]]
 framework = "SOC2"
-control = "CC6.1"
-section = "Logical access security and encryption"
+control = "CC6.2"
+section = "Registration, authorization and removal of user access"
 
 [[rules.compliance]]
 framework = "GDPR"
@@ -62,8 +62,8 @@ section = "Access control and asset management"
 
 [[rules.compliance]]
 framework = "SOC2"
-control = "CC6.1"
-section = "Logical access security and encryption"
+control = "CC6.3"
+section = "Role-based access, least privilege and segregation of duties"
 
 [[rules.compliance]]
 framework = "GDPR"

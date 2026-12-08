@@ -16,6 +16,16 @@ tags = ["errors", "system"]
   condition = "INF"
   value = 50
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
+
 [[rules]]
 name = "auth-failures"
 description = "Authentication failures should be minimal"
@@ -59,3 +69,13 @@ tags = ["kernel", "dmesg"]
   property = "dmesg_count"
   condition = "INF"
   value = 50
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"

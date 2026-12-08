@@ -16,6 +16,16 @@ tags = ["cache", "performance"]
   condition = "SUP"
   value = 95
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
+
 [[rules]]
 name = "pg-connections-high"
 description = "Active connections should not exceed 80% of max_connections"
@@ -27,6 +37,16 @@ tags = ["connections", "capacity"]
   property = "connections_total"
   condition = "INF"
   value = 400
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
 
 [[rules]]
 name = "pg-deadlocks"
@@ -40,6 +60,16 @@ tags = ["deadlocks", "critical"]
   condition = "EQUAL"
   value = 0
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
+
 [[rules]]
 name = "pg-long-running-queries"
 description = "No queries should run longer than 5 minutes"
@@ -51,6 +81,16 @@ tags = ["queries", "performance"]
   property = "long_running_queries"
   condition = "EQUAL"
   value = 0
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
 
 [[rules]]
 name = "pg-replication-lag"
@@ -64,6 +104,16 @@ tags = ["replication", "critical"]
   condition = "INF"
   value = 30
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
+
 [[rules]]
 name = "pg-temp-files-high"
 description = "Temp files indicate queries spilling to disk"
@@ -75,6 +125,16 @@ tags = ["temp", "performance"]
   property = "temp_files"
   condition = "INF"
   value = 1000
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
 
 [[rules]]
 name = "pg-dead-tuples-high"
@@ -88,6 +148,16 @@ tags = ["vacuum", "maintenance"]
   condition = "INF"
   value = 1000000
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
+
 [[rules]]
 name = "pg-idle-in-transaction"
 description = "Idle-in-transaction connections should be minimal"
@@ -99,6 +169,16 @@ tags = ["connections", "warning"]
   property = "connections_idle_in_transaction"
   condition = "INF"
   value = 10
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
 
 [[rules]]
 name = "pg-long-running-transaction"
@@ -112,6 +192,16 @@ tags = ["transactions", "autovacuum", "performance"]
   condition = "INF"
   value = 1800
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
+
 [[rules]]
 name = "pg-idle-in-transaction-long"
 description = "An idle-in-transaction backend has been holding a snapshot for too long"
@@ -123,3 +213,13 @@ tags = ["transactions", "connections", "warning"]
   property = "longest_idle_in_transaction_age_seconds"
   condition = "INF"
   value = 600
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
