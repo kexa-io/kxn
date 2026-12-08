@@ -38,6 +38,8 @@ pub(crate) const RESOURCE_TYPES: &[&str] = &[
     "auth_stats",
     "fail2ban_status",
     "listening_ports",
+    // Proxmox VE datacenter security, read with pvesh: see oscfg/proxmox.rs.
+    "proxmox_config",
     // Network devices (routers, switches, firewalls): the only object they
     // produce. See netdev.rs.
     "device",
@@ -1483,7 +1485,7 @@ impl Provider for SshProvider {
     }
 
     async fn gather(&self, resource_type: &str) -> Result<Vec<Value>, ProviderError> {
-        use super::oscfg::{apache, linux, nginx, sshmon};
+        use super::oscfg::{apache, linux, nginx, proxmox, sshmon};
 
         // A network device produces `device` only, a Windows host the
         // windows_* objects, a Linux host everything else: the other kinds'
@@ -1516,6 +1518,7 @@ impl Provider for SshProvider {
             "auth_stats" => Some((sshmon::AUTH_STATS_COMMAND, sshmon::parse_auth_stats)),
             "fail2ban_status" => Some((sshmon::FAIL2BAN_COMMAND, sshmon::parse_fail2ban)),
             "listening_ports" => Some((sshmon::LISTENING_PORTS_COMMAND, sshmon::parse_listening_ports)),
+            "proxmox_config" => Some((proxmox::PROXMOX_COMMAND, proxmox::parse)),
             _ => None,
         };
         if let Some((command, parse)) = oscfg {

@@ -81,10 +81,10 @@ SOC2_REFINE = {
         # longer needed.
         (r"inactive|unused|stale|dormant|last.?(login|logon|used|activity)|"
          r"orphan|deprovision|offboard|disabled.?users?", "CC6.2"),
-        # Secrets and passwords stay "logical access security".
-        (r"password|passwd|credential|api.?key|access.?key|ssh.?key|\btokens?\b|secret", "CC6.1"),
         (r"privileg|\badmin|administrator|superuser|\broles?\b|rbac|least|wildcard|cluster.?admin|"
          r"system.?masters|global.?admin|full.?access|\bsudo\b|\broot\b|\*:\*", "CC6.3"),
+        # Other secrets and passwords stay "logical access security".
+        (r"password|passwd|credential|api.?key|access.?key|ssh.?key|\btokens?\b|secret", "CC6.1"),
         # Who may create an account: self sign-up, registration approval.
         (r"sign.?up|self.?regist|registration", "CC6.2"),
     ],
@@ -289,7 +289,7 @@ CATEGORIES = [
 # Packs whose rules are hardening controls even when no keyword matches.
 HARDENING_PACK = re.compile(r"(cis|security|scuba|best-practices|hardening)", re.I)
 # Packs of performance / capacity rules: only an explicit security match counts.
-OPS_PACK = re.compile(r"(monitoring|dba|resources|^kubernetes\.toml$|proxmox)", re.I)
+OPS_PACK = re.compile(r"(monitoring|dba|resources|^kubernetes\.toml$|^proxmox\.toml$)", re.I)
 SKIP_FILES = {"compliance-mapping.toml"}
 # In those ops packs, a rule is tagged only when its text names a security
 # subject; "sessions high", "work_mem" or "schema size" are not controls.
