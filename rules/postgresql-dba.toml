@@ -205,6 +205,16 @@ tags = ["locks", "contention", "best-practice"]
   condition = "INF"
   value = 60
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
+
 [[rules]]
 name = "pg-dba-critical-lock-wait"
 description = "Lock wait exceeds 5 minutes — likely blocking other transactions"
@@ -221,6 +231,16 @@ tags = ["locks", "contention", "best-practice"]
 # Tablespaces (object = "tablespaces")
 # =============================================================================
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
+
 [[rules]]
 name = "pg-dba-tablespace-large"
 description = "Tablespace exceeds 50GB — monitor disk usage"
@@ -232,6 +252,16 @@ tags = ["capacity", "disk", "info"]
   property = "size_bytes"
   condition = "INF"
   value = 53687091200
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
 
 [[rules]]
 name = "pg-dba-tablespace-very-large"
@@ -249,6 +279,16 @@ tags = ["capacity", "disk", "best-practice"]
 # Settings DBA (object = "settings")
 # =============================================================================
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
+
 [[rules]]
 name = "pg-dba-shared-buffers"
 description = "Best Practice - shared_buffers should be explicitly configured (not default 128kB)"
@@ -264,6 +304,16 @@ tags = ["memory", "performance", "best-practice"]
   [[rules.remediation]]
   type = "sql"
   query = "ALTER SYSTEM SET shared_buffers = '256MB'"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
 
 [[rules]]
 name = "pg-dba-work-mem"
@@ -312,6 +362,16 @@ tags = ["memory", "performance", "best-practice"]
   [[rules.remediation]]
   type = "sql"
   query = "ALTER SYSTEM SET effective_cache_size = '1GB'"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
 
 [[rules]]
 name = "pg-dba-wal-level"
@@ -403,6 +463,16 @@ tags = ["replication", "best-practice"]
   type = "sql"
   query = "ALTER SYSTEM SET max_wal_senders = 10"
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
+
 [[rules]]
 name = "pg-dba-random-page-cost"
 description = "Best Practice - random_page_cost should be <= 1.5 for SSD storage"
@@ -484,3 +554,13 @@ tags = ["checkpoint", "wal", "best-practice"]
     { property = "checkpoints_timed", condition = "SUP", value = 0 },
     { property = "checkpoints_req", condition = "EQUAL", value = 0 },
   ]
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"

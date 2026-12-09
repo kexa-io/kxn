@@ -36,8 +36,8 @@ tags = ["root", "access-keys", "critical"]
 
   [[rules.compliance]]
   framework = "SOC2"
-  control = "CC6.1"
-  section = "Logical access security and encryption"
+  control = "CC6.3"
+  section = "Role-based access, least privilege and segregation of duties"
 
   [[rules.compliance]]
   framework = "GDPR"
@@ -161,8 +161,8 @@ tags = ["root", "usage", "critical"]
 
   [[rules.compliance]]
   framework = "SOC2"
-  control = "CC6.1"
-  section = "Logical access security and encryption"
+  control = "CC6.3"
+  section = "Role-based access, least privilege and segregation of duties"
 
   [[rules.compliance]]
   framework = "GDPR"
@@ -276,8 +276,8 @@ tags = ["credentials", "stale"]
 
   [[rules.compliance]]
   framework = "SOC2"
-  control = "CC6.1"
-  section = "Logical access security and encryption"
+  control = "CC6.2"
+  section = "Registration, authorization and removal of user access"
 
   [[rules.compliance]]
   framework = "GDPR"
@@ -429,8 +429,8 @@ tags = ["policies", "best-practice"]
 
   [[rules.compliance]]
   framework = "SOC2"
-  control = "CC6.1"
-  section = "Logical access security and encryption"
+  control = "CC6.3"
+  section = "Role-based access, least privilege and segregation of duties"
 
   [[rules.compliance]]
   framework = "GDPR"
@@ -475,8 +475,8 @@ tags = ["policies", "admin", "critical"]
 
   [[rules.compliance]]
   framework = "SOC2"
-  control = "CC6.1"
-  section = "Logical access security and encryption"
+  control = "CC6.3"
+  section = "Role-based access, least privilege and segregation of duties"
 
   [[rules.compliance]]
   framework = "GDPR"
@@ -512,8 +512,8 @@ tags = ["support", "role"]
 
   [[rules.compliance]]
   framework = "SOC2"
-  control = "CC6.1"
-  section = "Logical access security and encryption"
+  control = "CC6.3"
+  section = "Role-based access, least privilege and segregation of duties"
 
   [[rules.compliance]]
   framework = "GDPR"
@@ -695,8 +695,8 @@ tags = ["policies", "least-privilege"]
 
   [[rules.compliance]]
   framework = "SOC2"
-  control = "CC6.1"
-  section = "Logical access security and encryption"
+  control = "CC6.3"
+  section = "Role-based access, least privilege and segregation of duties"
 
   [[rules.compliance]]
   framework = "GDPR"
@@ -731,8 +731,8 @@ tags = ["policies", "least-privilege", "critical"]
 
   [[rules.compliance]]
   framework = "SOC2"
-  control = "CC6.1"
-  section = "Logical access security and encryption"
+  control = "CC6.3"
+  section = "Role-based access, least privilege and segregation of duties"
 
   [[rules.compliance]]
   framework = "GDPR"
@@ -767,8 +767,8 @@ tags = ["cross-account", "confused-deputy"]
 
   [[rules.compliance]]
   framework = "SOC2"
-  control = "CC6.1"
-  section = "Logical access security and encryption"
+  control = "CC6.3"
+  section = "Role-based access, least privilege and segregation of duties"
 
   [[rules.compliance]]
   framework = "GDPR"
@@ -808,8 +808,8 @@ tags = ["trust-policy", "critical"]
 
   [[rules.compliance]]
   framework = "SOC2"
-  control = "CC6.1"
-  section = "Logical access security and encryption"
+  control = "CC6.3"
+  section = "Role-based access, least privilege and segregation of duties"
 
   [[rules.compliance]]
   framework = "GDPR"
@@ -849,8 +849,8 @@ tags = ["permissions-boundary", "best-practice"]
 
   [[rules.compliance]]
   framework = "SOC2"
-  control = "CC6.1"
-  section = "Logical access security and encryption"
+  control = "CC6.3"
+  section = "Role-based access, least privilege and segregation of duties"
 
   [[rules.compliance]]
   framework = "GDPR"

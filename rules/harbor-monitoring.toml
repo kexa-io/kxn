@@ -18,3 +18,13 @@ object = "docker_containers"
     { property = "workdir", condition = "DIFFERENT", value = "/opt/harbor" },
     { property = "state", condition = "EQUAL", value = "running" },
   ]
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"

@@ -16,6 +16,16 @@ tags = ["locks", "performance"]
   condition = "EQUAL"
   value = 0
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
+
 [[rules]]
 name = "mongo-cursors-timed-out"
 description = "Timed-out cursors indicate client issues"
@@ -27,6 +37,16 @@ tags = ["cursors", "warning"]
   property = "cursors_timed_out"
   condition = "INF"
   value = 100
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
 
 [[rules]]
 name = "mongo-cache-usage-high"
@@ -40,6 +60,16 @@ tags = ["cache", "performance"]
   condition = "INF"
   value = 8589934592
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
+
 [[rules]]
 name = "mongo-memory-resident-high"
 description = "Resident memory should stay under control"
@@ -51,6 +81,16 @@ tags = ["memory", "performance"]
   property = "memory_resident_mb"
   condition = "INF"
   value = 4096
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
 
 [[rules]]
 name = "mongo-replication-secondary"
@@ -94,6 +134,16 @@ object = "db_stats"
   property = "connections_used_percent"
   condition = "INF"
   value = 80
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
 
 
 [[rules]]
@@ -140,6 +190,16 @@ apply_to = "active=true"
   condition = "INF"
   value = 300
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
+
 
 [[rules]]
 name = "mongo-log-errors"
@@ -151,6 +211,16 @@ object = "logs"
   property = "error_count"
   condition = "EQUAL"
   value = 0
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
 
 
 [[rules]]

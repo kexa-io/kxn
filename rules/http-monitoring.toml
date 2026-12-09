@@ -18,6 +18,16 @@ tags = ["availability", "critical"]
   condition = "EQUAL"
   value = "ok"
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
+
 [[rules]]
 name = "http-no-5xx-errors"
 description = "Endpoint should not return 5xx server errors"
@@ -29,6 +39,16 @@ tags = ["availability", "critical"]
   property = "code"
   condition = "INF"
   value = 500
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
 
 [[rules]]
 name = "http-no-4xx-errors"
@@ -46,6 +66,16 @@ tags = ["availability", "warning"]
 
 # --- Response Time ---
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
+
 [[rules]]
 name = "http-response-time-critical"
 description = "Response time should not exceed 10000ms"
@@ -58,6 +88,16 @@ tags = ["performance", "critical"]
   condition = "INF"
   value = 10000
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
+
 [[rules]]
 name = "http-response-time-warning"
 description = "Response time should not exceed 3000ms"
@@ -69,6 +109,16 @@ tags = ["performance", "warning"]
   property = "delays"
   condition = "INF"
   value = 3000
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
 
 [[rules]]
 name = "http-response-time-fast"
@@ -83,6 +133,16 @@ tags = ["performance", "info"]
   value = 1000
 
 # --- TLS / Certificate ---
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
 
 [[rules]]
 name = "http-tls-handshake-success"
@@ -228,6 +288,16 @@ tags = ["dns", "critical"]
 
 # --- Content ---
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
+
 [[rules]]
 name = "http-response-not-empty"
 description = "Response body should not be empty"
@@ -239,6 +309,16 @@ tags = ["content", "warning"]
   property = "content_length"
   condition = "SUP"
   value = 0
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
 
 [[rules]]
 name = "http-no-redirect-loop"
@@ -252,6 +332,16 @@ tags = ["redirects", "availability"]
   condition = "DIFFERENT"
   value = "too_many_redirects"
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
+
 [[rules]]
 name = "http-no-timeout"
 description = "Endpoint should not timeout"
@@ -263,6 +353,16 @@ tags = ["timeout", "critical"]
   property = "status"
   condition = "DIFFERENT"
   value = "timeout"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
 
 [[rules]]
 name = "http-no-connection-refused"
@@ -277,6 +377,16 @@ tags = ["connection", "critical"]
   value = "connection_refused"
 
 # --- HTTPS / TLS Deep Checks ---
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
 
 [[rules]]
 name = "https-tls-version-1-2-minimum"

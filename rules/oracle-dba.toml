@@ -17,6 +17,16 @@ object = "tablespaces"
   condition = "INF_OR_EQUAL"
   value = 80
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
+
 [[rules]]
 name = "oracle-dba-ts-usage-critical"
 description = "Tablespace usage exceeds 90% - immediate attention required"
@@ -28,6 +38,16 @@ object = "tablespaces"
   condition = "INF_OR_EQUAL"
   value = 90
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
+
 [[rules]]
 name = "oracle-dba-ts-usage-fatal"
 description = "Tablespace usage exceeds 95% - risk of application failure"
@@ -38,6 +58,16 @@ object = "tablespaces"
   property = "used_percent"
   condition = "INF_OR_EQUAL"
   value = 95
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
 
 [[rules]]
 name = "oracle-dba-ts-assm"
@@ -52,6 +82,16 @@ object = "tablespaces"
     { property = "segment_space_management", condition = "EQUAL", value = "AUTO" },
   ]
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
+
 [[rules]]
 name = "oracle-dba-ts-logging"
 description = "Tablespace should have LOGGING enabled for recoverability"
@@ -62,6 +102,16 @@ object = "tablespaces"
   property = "logging"
   condition = "EQUAL"
   value = "LOGGING"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
 
 [[rules]]
 name = "oracle-dba-ts-online"
@@ -76,6 +126,16 @@ object = "tablespaces"
 
 # ── Datafiles ───────────────────────────────────────────────────────
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
+
 [[rules]]
 name = "oracle-dba-df-autoextend"
 description = "Datafile should have autoextensible enabled to prevent space exhaustion"
@@ -87,6 +147,16 @@ object = "datafiles"
   condition = "EQUAL"
   value = "YES"
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
+
 [[rules]]
 name = "oracle-dba-df-unlimited-maxsize"
 description = "Datafile with unlimited max size (max_bytes=0) - risk of filling disk"
@@ -97,6 +167,16 @@ object = "datafiles"
   property = "max_bytes"
   condition = "DIFFERENT"
   value = 0
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
 
 [[rules]]
 name = "oracle-dba-df-large-file"
@@ -111,6 +191,16 @@ object = "datafiles"
 
 # ── Redo Logs ───────────────────────────────────────────────────────
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
+
 [[rules]]
 name = "oracle-dba-redo-min-size"
 description = "Redo log groups should be at least 100MB for production workloads"
@@ -121,6 +211,16 @@ object = "redo_logs"
   property = "size_mb"
   condition = "SUP_OR_EQUAL"
   value = 100
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
 
 [[rules]]
 name = "oracle-dba-redo-members"
@@ -397,3 +497,13 @@ object = "parameters"
   [[rules.remediation]]
   type = "sql"
   query = "ALTER SYSTEM SET db_block_size=8192 SCOPE=SPFILE"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
