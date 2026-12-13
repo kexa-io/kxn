@@ -29,6 +29,16 @@ tags = ["nodes", "cpu", "capacity"]
   condition = "INF"
   value = 90
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
+
 [[rules]]
 name = "k8s-node-memory-usage-high"
 description = "Node memory usage above 90% of allocatable — eviction risk"
@@ -43,6 +53,16 @@ tags = ["nodes", "memory", "capacity"]
 
 # ── Containers close to their limits ───────────────────────────────────────
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
+
 [[rules]]
 name = "k8s-container-memory-near-limit"
 description = "Container memory above 90% of its limit — OOMKill imminent, raise the limit or fix the leak"
@@ -54,6 +74,16 @@ tags = ["pods", "memory", "oom"]
   property = "memory_limit_pct"
   condition = "INF"
   value = 90
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
 
 [[rules]]
 name = "k8s-container-cpu-near-limit"
@@ -69,6 +99,16 @@ tags = ["pods", "cpu", "throttling"]
 
 # ── Missing requests / limits ──────────────────────────────────────────────
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
+
 [[rules]]
 name = "k8s-container-no-cpu-request"
 description = "Container has no CPU request — the scheduler cannot place it reliably"
@@ -81,6 +121,16 @@ tags = ["pods", "cpu", "best-practice"]
   condition = "EQUAL"
   value = true
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
+
 [[rules]]
 name = "k8s-container-no-memory-request"
 description = "Container has no memory request — the scheduler cannot place it reliably"
@@ -92,6 +142,16 @@ tags = ["pods", "memory", "best-practice"]
   property = "has_memory_request"
   condition = "EQUAL"
   value = true
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
 
 [[rules]]
 name = "k8s-container-no-memory-limit"
@@ -109,6 +169,16 @@ tags = ["pods", "memory", "best-practice"]
 # Fires only when a request is set, is large enough to matter, and usage sits
 # far below it. Tune the 10% / 20% floors and the 250m / 256Mi sizes to taste.
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
+
 [[rules]]
 name = "k8s-container-cpu-overprovisioned"
 description = "Container uses less than 10% of a CPU request of 250m or more — lower the request"
@@ -124,6 +194,16 @@ tags = ["pods", "cpu", "finops", "right-sizing"]
     { property = "cpu_request_pct", condition = "SUP", value = 10 },
   ]
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
+
 [[rules]]
 name = "k8s-container-memory-overprovisioned"
 description = "Container uses less than 20% of a memory request of 256Mi or more — lower the request"
@@ -138,3 +218,13 @@ tags = ["pods", "memory", "finops", "right-sizing"]
     { property = "memory_request_mib", condition = "INF", value = 256 },
     { property = "memory_request_pct", condition = "SUP", value = 20 },
   ]
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"

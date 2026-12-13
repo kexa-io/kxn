@@ -25,6 +25,16 @@ object = "collection_stats"
   value = 1073741824
 
 # Collections with no indexes (only _id) and many documents
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
 [[rules]]
 name = "mongodb-dba-coll-no-indexes"
 description = "Collection with >10k documents has no secondary indexes — queries will full-scan"
@@ -63,6 +73,16 @@ object = "collection_stats"
   value = true
 
 # Documents with avg_obj_size > 1MB
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
 [[rules]]
 name = "mongodb-dba-coll-large-documents"
 description = "Average document size exceeds 1MB — consider restructuring or GridFS"
@@ -83,6 +103,16 @@ object = "collection_stats"
 # =============================================================================
 
 # Sparse index informational
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
 [[rules]]
 name = "mongodb-dba-idx-sparse-index"
 description = "Sparse index found — ensure queries match sparse semantics"
@@ -439,6 +469,16 @@ object = "db_stats"
   value = 1073741824
 
 # Global lock active clients high
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
 [[rules]]
 name = "mongodb-dba-stats-global-lock-clients"
 description = "More than 100 active clients holding global lock — contention risk"
@@ -456,6 +496,16 @@ object = "db_stats"
   value = 100
 
 # Connection pressure — available connections low
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
 [[rules]]
 name = "mongodb-dba-stats-low-connections"
 description = "Available connections below 100 — connection pool may be exhausted"
@@ -473,6 +523,16 @@ object = "db_stats"
   value = 100
 
 # High cursor timeout rate
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
 [[rules]]
 name = "mongodb-dba-stats-cursors-timed-out"
 description = "Cursors timed out count is high — clients may not be closing cursors properly"
@@ -511,6 +571,16 @@ object = "db_stats"
 # =============================================================================
 
 # Storage engine should be wiredTiger
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
 [[rules]]
 name = "mongodb-dba-opts-storage-engine"
 description = "Storage engine should be wiredTiger for production workloads"

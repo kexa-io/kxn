@@ -562,8 +562,8 @@ tags = ["oauth", "third-party", "data-access"]
 
   [[rules.compliance]]
   framework = "SOC2"
-  control = "CC6.1"
-  section = "Logical access security and encryption"
+  control = "CC6.3"
+  section = "Role-based access, least privilege and segregation of duties"
 
   [[rules.compliance]]
   framework = "GDPR"
@@ -635,8 +635,8 @@ tags = ["chromeos", "mdm", "inventory"]
 
   [[rules.compliance]]
   framework = "SOC2"
-  control = "CC6.1"
-  section = "Logical access security and encryption"
+  control = "CC6.2"
+  section = "Registration, authorization and removal of user access"
 
   [[rules.compliance]]
   framework = "GDPR"

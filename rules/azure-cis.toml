@@ -262,8 +262,8 @@ object = "subscription"
 
   [[rules.compliance]]
   framework = "SOC2"
-  control = "CC6.1"
-  section = "Logical access security and encryption"
+  control = "CC6.3"
+  section = "Role-based access, least privilege and segregation of duties"
 
   [[rules.compliance]]
   framework = "GDPR"
@@ -304,8 +304,8 @@ object = "subscription"
 
   [[rules.compliance]]
   framework = "SOC2"
-  control = "CC6.1"
-  section = "Logical access security and encryption"
+  control = "CC6.3"
+  section = "Role-based access, least privilege and segregation of duties"
 
   [[rules.compliance]]
   framework = "GDPR"
@@ -1846,8 +1846,8 @@ apply_to = "name=VirtualMachines"
 
   [[rules.compliance]]
   framework = "SOC2"
-  control = "CC7.1"
-  section = "Detection of configuration changes and vulnerabilities"
+  control = "CC6.8"
+  section = "Prevention and detection of unauthorized or malicious software"
 
   [[rules.compliance]]
   framework = "GDPR"
@@ -2270,8 +2270,8 @@ object = "subscription"
 
   [[rules.compliance]]
   framework = "SOC2"
-  control = "CC7.1"
-  section = "Detection of configuration changes and vulnerabilities"
+  control = "CC6.8"
+  section = "Prevention and detection of unauthorized or malicious software"
 
   [[rules.compliance]]
   framework = "GDPR"

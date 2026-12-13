@@ -34,6 +34,10 @@ def iso_of(r):
     return [(c["control"], c.get("section")) for c in r.get("compliance", []) if c["framework"] == "ISO-27001"]
 
 
+def soc2_of(r):
+    return [c["control"] for c in r.get("compliance", []) if c["framework"] == "SOC2"]
+
+
 class IsoMapping(unittest.TestCase):
     def setUp(self):
         import tempfile
@@ -119,8 +123,44 @@ class IsoMapping(unittest.TestCase):
         fws = [c["framework"] for c in rules[0]["compliance"]]
         self.assertEqual(fws, ["NIS2", "SOC2", "GDPR", "ISO-27001"])
 
-    def test_performance_rule_gets_nothing(self):
-        self.assertIsNone(self.control("cpu-high", "CPU usage above 90%", fname="ssh-monitoring.toml"))
+    def test_performance_rule_is_availability(self):
+        # Capacity: SOC 2 A1.1 and ISO A.8.6, no NIS2 nor GDPR block.
+        rules, _, _ = run(self.tmp, "ssh-monitoring.toml", rule("cpu-high", "CPU usage above 90%"))
+        self.assertEqual(soc2_of(rules[0]), ["A1.1"])
+        self.assertEqual(iso_of(rules[0]), [("A.8.6", "Capacity management")])
+        self.assertEqual([c["framework"] for c in rules[0]["compliance"]], ["SOC2", "ISO-27001"])
+        # Health of a component: monitoring for anomalies, CC7.2 and A.8.16.
+        rules, _, _ = run(self.tmp, "kubernetes.toml", rule("nodes-not-ready", "Nodes are not Ready"))
+        self.assertEqual(soc2_of(rules[0]), ["CC7.2"])
+        self.assertEqual(iso_of(rules[0])[0][0], "A.8.16")
+
+    def test_tuning_advice_gets_nothing(self):
+        self.assertIsNone(self.control("unused-index", "Index never used", fname="mysql-dba.toml"))
+        self.assertIsNone(self.control("json-type", "Response has a JSON content type", fname="api-monitoring.toml"))
+
+    def test_soc2_criterion_is_refined(self):
+        cases = {
+            ("stale-keys", "Ensure access keys unused for 45 days are disabled"): "CC6.2",
+            ("no-admin", "Ensure no user has the AdministratorAccess policy"): "CC6.3",
+            ("pw-len", "Ensure minimum password length is 14"): "CC6.1",
+            ("malware", "Ensure antivirus is installed"): "CC6.8",
+            ("signup", "Ensure self sign-up is disabled"): "CC6.2",
+        }
+        for (name, desc), want in cases.items():
+            rules, _, _ = run(self.tmp, "x-cis.toml", rule(name, desc))
+            self.assertEqual(soc2_of(rules[0]), [want], name)
+
+    def test_generated_soc2_block_is_refined_hand_written_kept(self):
+        gen = '[[rules.compliance]]\nframework = "SOC2"\ncontrol = "CC6.1"\nsection = "Logical access security and encryption"\n'
+        rules, text, _ = run(self.tmp, "x-cis.toml", rule("no-admin", "Ensure no admin policy", compliance=gen))
+        self.assertEqual(soc2_of(rules[0]), ["CC6.3"])
+        path = Path(self.tmp) / "x-cis.toml"
+        path.write_text(text)
+        before, after, _ = mc.process(path)
+        self.assertEqual(before, after)
+        hand = '[[rules.compliance]]\nframework = "SOC2"\ncontrol = "CC6.1"\nsection = "Our own wording"\n'
+        rules, _, _ = run(self.tmp, "x-cis.toml", rule("no-admin", "Ensure no admin policy", compliance=hand))
+        self.assertEqual(soc2_of(rules[0]), ["CC6.1"])
 
     def test_hand_written_block_wins(self):
         hand = '[[rules.compliance]]\nframework = "ISO-27001"\ncontrol = "A.8.6"\nsection = "Capacity management"\n'

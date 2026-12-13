@@ -114,6 +114,16 @@ object = "keyspaces"
   condition = "EQUAL"
   value = true
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
+
 
 [[rules]]
 name = "cassandra-client-tls"
@@ -156,3 +166,13 @@ object = "db_stats"
   property = "thread_pool_pending"
   condition = "INF"
   value = 100
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"

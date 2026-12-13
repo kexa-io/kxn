@@ -231,6 +231,16 @@ object = "replication"
     { property = "Seconds_Behind_Master", condition = "INF_OR_EQUAL", value = 60 },
   ]
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
+
 [[rules]]
 name = "mysql-dba-replication-lag-critical"
 description = "Replication lag exceeds 300 seconds"
@@ -248,6 +258,16 @@ object = "replication"
 # Schema Sizes (object = "schema_sizes")
 # =============================================================================
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
+
 [[rules]]
 name = "mysql-dba-schema-size-large"
 description = "Database size exceeds 10GB"
@@ -263,6 +283,16 @@ object = "schema_sizes"
   condition = "INF_OR_EQUAL"
   value = "10737418240"
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
+
 [[rules]]
 name = "mysql-dba-schema-size-very-large"
 description = "Database size exceeds 50GB — monitor growth"
@@ -273,6 +303,16 @@ object = "schema_sizes"
   property = "total_bytes"
   condition = "INF_OR_EQUAL"
   value = "53687091200"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
 
 [[rules]]
 name = "mysql-dba-schema-high-fragmentation"
@@ -303,6 +343,16 @@ object = "variables"
   condition = "SUP_OR_EQUAL"
   value = "134217728"
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
+
 [[rules]]
 name = "mysql-dba-innodb-log-file-too-small"
 description = "innodb_log_file_size < 48MB — may cause excessive checkpoint writes"
@@ -319,6 +369,16 @@ object = "variables"
     { property = "innodb_log_file_size", condition = "SUP_OR_EQUAL", value = "50331648" },
   ]
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
+
 [[rules]]
 name = "mysql-dba-innodb-flush-log-durability"
 description = "innodb_flush_log_at_trx_commit should be 1 for full durability"
@@ -333,6 +393,16 @@ object = "variables"
   [[rules.remediation]]
   type = "sql"
   query = "SET GLOBAL innodb_flush_log_at_trx_commit = 1"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
 
 [[rules]]
 name = "mysql-dba-sync-binlog"
@@ -421,6 +491,16 @@ object = "variables"
   condition = "INF_OR_EQUAL"
   value = "500"
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
+
 [[rules]]
 name = "mysql-dba-thread-cache-size"
 description = "thread_cache_size should be > 0 to avoid thread creation overhead"
@@ -435,6 +515,16 @@ object = "variables"
   [[rules.remediation]]
   type = "sql"
   query = "SET GLOBAL thread_cache_size = 16"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
 
 [[rules]]
 name = "mysql-dba-query-cache-off"
@@ -475,6 +565,16 @@ object = "variables"
 # =============================================================================
 # Status DBA (object = "status")
 # =============================================================================
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
 
 [[rules]]
 name = "mysql-dba-threads-running-warning"

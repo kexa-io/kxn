@@ -13,4 +13,5 @@
 pub(crate) mod apache;
 pub(crate) mod linux;
 pub(crate) mod nginx;
+pub(crate) mod proxmox;
 pub(crate) mod sshmon;

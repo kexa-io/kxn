@@ -44,6 +44,7 @@ Connects via SSH to gather system configuration and state.
 | `auth_stats` | Recent SSH authentication failures/successes from the auth log |
 | `fail2ban_status` | fail2ban jails and bans |
 | `listening_ports` | Listening TCP/UDP sockets |
+| `proxmox_config` | Proxmox VE datacenter security read with `pvesh` (needs root or `sudo -n`): firewall, two-factor authentication, API tokens, backup coverage, certificates. Empty on a host that is not a Proxmox node |
 
 The OS and service collectors return nothing (rules reported as not evaluated) when the software is absent or the account cannot read what they need, rather than reporting a violation.
 
@@ -1402,7 +1403,7 @@ Runs the same checks as the `ssh` provider but against the machine kxn itself is
 
 **URI scheme:** `local://`
 
-**Resource types (18):** `sshd_config`, `sysctl`, `users`, `services`, `file_permissions`, `os_info`, `packages`, `apache_config`, `apache_permissions`, `nginx_config`, `nginx_permissions`, `pam_config`, `audit_config`, `firewall_config`, `filesystem_config`, `auth_stats`, `fail2ban_status`, `listening_ports` (same parsers as `ssh`, run locally). Not available locally: `system_stats`, `packages_cve`, `logs`, `kubelet_config`, `k8s_master_config`, `user_audit`.
+**Resource types (19):** `sshd_config`, `sysctl`, `users`, `services`, `file_permissions`, `os_info`, `packages`, `apache_config`, `apache_permissions`, `nginx_config`, `nginx_permissions`, `pam_config`, `audit_config`, `firewall_config`, `filesystem_config`, `auth_stats`, `fail2ban_status`, `listening_ports`, `proxmox_config` (same parsers as `ssh`, run locally). Not available locally: `system_stats`, `packages_cve`, `logs`, `kubelet_config`, `k8s_master_config`, `user_audit`.
 
 ## Terraform Providers (3000+)
 

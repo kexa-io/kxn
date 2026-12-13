@@ -90,7 +90,8 @@ kxn uses TOML-based compliance rules to evaluate infrastructure resources. The p
 | `postgresql-cis.toml` | CIS PostgreSQL 17 Benchmark v1.1.0 (42 controls) |
 | `postgresql-dba.toml` | PostgreSQL DBA checks |
 | `postgresql-monitoring.toml` | PostgreSQL monitoring |
-| `proxmox.toml` | Proxmox VE |
+| `proxmox.toml` | Proxmox VE nodes and VMs: availability, capacity (Terraform `bpg/proxmox`) |
+| `proxmox-security.toml` | Proxmox VE security: firewall, two-factor authentication, API tokens, backups, certificates (`ssh`, `pvesh`) |
 | `ssh-cis.toml` | SSH CIS Benchmark |
 | `ssh-cve-2026-119618.toml` | CVE-2026-119618 (Apache httpd mod_http2) via installed packages |
 | `ssh-monitoring.toml` | SSH monitoring |
