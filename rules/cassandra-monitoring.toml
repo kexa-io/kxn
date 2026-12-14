@@ -31,6 +31,11 @@ framework = "GDPR"
 control = "32.1.c"
 section = "Ability to restore availability and access to personal data"
 
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.14"
+section = "Redundancy of information processing facilities"
+
 
 [[rules]]
 name = "cassandra-keyspace-replication"
@@ -58,6 +63,11 @@ section = "Backup and recovery infrastructure"
 framework = "GDPR"
 control = "32.1.c"
 section = "Ability to restore availability and access to personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.14"
+section = "Redundancy of information processing facilities"
 
 
 [[rules]]
@@ -87,6 +97,11 @@ framework = "GDPR"
 control = "32.1.c"
 section = "Ability to restore availability and access to personal data"
 
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.14"
+section = "Redundancy of information processing facilities"
+
 
 [[rules]]
 name = "cassandra-durable-writes"
@@ -98,6 +113,16 @@ object = "keyspaces"
   property = "durable_writes"
   condition = "EQUAL"
   value = true
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
 
 
 [[rules]]
@@ -126,6 +151,11 @@ framework = "GDPR"
 control = "32.1.a"
 section = "Pseudonymisation and encryption of personal data"
 
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
+
 [[rules]]
 name = "cassandra-thread-pool-backlog"
 description = "Thread pools should not have more than 100 pending tasks"
@@ -136,3 +166,13 @@ object = "db_stats"
   property = "thread_pool_pending"
   condition = "INF"
   value = 100
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"

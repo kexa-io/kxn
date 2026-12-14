@@ -6,11 +6,13 @@
 
 <p align="center"><strong>Find what's misconfigured or vulnerable in your servers, databases, Kubernetes, cloud and websites — with one command.</strong></p>
 
-<p align="center">One Rust binary. No agent to install. 1000+ rules (CIS, OWASP, CVEs). Open source, MIT.</p>
+<p align="center">One Rust binary. No agent to install. 1,800+ rules (CIS, OWASP, CVEs). Open source, Apache-2.0.</p>
+
+<p align="center">The successor of <a href="https://github.com/kexa-io/Kexa">Kexa v2</a> (TypeScript, now archived).</p>
 
 <p align="center">
   <a href="https://github.com/kexa-io/kxn/releases/latest"><img src="https://img.shields.io/github/v/release/kexa-io/kxn?sort=semver" alt="Latest release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="Apache-2.0 License"></a>
   <a href="https://github.com/kexa-io/kxn/releases"><img src="https://img.shields.io/github/downloads/kexa-io/kxn/total" alt="Downloads"></a>
   <a href="https://hub.docker.com/r/kexa/kxn"><img src="https://img.shields.io/docker/pulls/kexa/kxn" alt="Docker pulls"></a>
   <a href="https://github.com/kexa-io/homebrew-tap"><img src="https://img.shields.io/badge/homebrew-kexa--io%2Ftap-orange" alt="Homebrew"></a>
@@ -28,6 +30,7 @@
   <a href="docs/providers.md"><img src="https://img.shields.io/badge/MySQL-555?logo=mysql&logoColor=white" alt="MySQL"></a>
   <a href="docs/providers.md"><img src="https://img.shields.io/badge/MongoDB-555?logo=mongodb&logoColor=white" alt="MongoDB"></a>
   <a href="docs/providers.md"><img src="https://img.shields.io/badge/Websites_%26_APIs-555?logo=letsencrypt&logoColor=white" alt="Websites and APIs"></a>
+  <a href="docs/pulumi.md"><img src="https://img.shields.io/badge/Pulumi-555?logo=pulumi&logoColor=white" alt="Pulumi"></a>
   <br>
   <a href="docs/providers.md"><img src="https://img.shields.io/badge/GitHub-555?logo=github&logoColor=white" alt="GitHub"></a>
   <a href="docs/providers.md"><img src="https://img.shields.io/badge/GitLab-555?logo=gitlab&logoColor=white" alt="GitLab"></a>
@@ -68,7 +71,7 @@ code 1 when a rule fails, so it drops straight into CI.
 |---|---|
 | Homebrew (macOS, Linux) | `brew install kexa-io/tap/kxn` |
 | Cargo (from source, needs `protoc`) | `cargo install --git https://github.com/kexa-io/kxn kxn-cli` |
-| Docker | `docker run --rm kexa/kxn:v0.58.0 <target>` |
+| Docker | `docker run --rm kexa/kxn:v0.67.0 <target>` <!-- x-release-please-version --> |
 | Development build (latest pre-release) | `curl -fsSL https://raw.githubusercontent.com/kexa-io/kxn/main/install.sh \| KXN_VERSION=dev sh` |
 | Windows, or any binary | Download from the [releases page](https://github.com/kexa-io/kxn/releases) (x86_64 and arm64) |
 
@@ -77,7 +80,7 @@ provenance attestation, so you can check it was built by this repository's CI:
 
 ```bash
 gh attestation verify kxn-x86_64-unknown-linux-gnu.tar.gz --repo kexa-io/kxn
-gh attestation verify oci://docker.io/kexa/kxn:v0.58.0 --repo kexa-io/kxn
+gh attestation verify oci://docker.io/kexa/kxn:v0.67.0 --repo kexa-io/kxn # x-release-please-version
 ```
 
 ## What it checks
@@ -98,6 +101,7 @@ Give kxn a target; it loads every rule pack for that kind of target.
 | GitLab | `kxn gitlab://gitlab.example.com` (uses `GITLAB_TOKEN`, scope `read_api`) | Version, sign-up, 2FA for every user, token lifetime |
 | GitHub organization | `kxn github://my-org` (uses `GITHUB_TOKEN` or your `gh` login) | 2FA, branch protection, Dependabot, secret scanning, Actions |
 | Docker, Forgejo, Google Workspace | `kxn docker://`, `kxn forgejo://git.example.com/owner/repo`, `kxn googleworkspace://example.com` | Container, CI and identity checks |
+| Pulumi program, before deployment | `kxn pulumi://./infra` (runs `pulumi preview` on a throwaway local stack with fake credentials), or `--preview-file preview.json` | The AWS, Azure, GCP and Kubernetes rules above, on the resources the program would create, pointing at their URN and source line ([how it works](docs/pulumi.md)) |
 | 3000+ Terraform providers | `kxn gather -p hashicorp/<name> -t <data source>` | Raw resources as JSON, to check with rules |
 
 ### Cloud and SaaS benchmarks, one command each
@@ -106,8 +110,8 @@ Give kxn a target; it loads every rule pack for that kind of target.
 written for that provider; add `--rules` with one pack to run a single
 benchmark (pulled packs live in `~/.cache/kxn/rules/<provider>/`),
 `--compliance` for a table per control of every framework, `--framework nis2`
-(or `soc2`, `gdpr`...) to keep one framework, `-o json`, `-o csv` or `-o html`
-for a report. Every security rule maps to NIS2, SOC 2 and GDPR
+(or `soc2`, `gdpr`, `iso27001`...) to keep one framework, `-o json`, `-o csv` or `-o html`
+for a report. Every security rule maps to NIS2, SOC 2, GDPR and ISO 27001:2022
 ([compliance frameworks](docs/compliance-frameworks.md)).
 
 | Platform | Command | Benchmarks run | Credentials (read-only) |
@@ -116,7 +120,7 @@ for a report. Every security rule maps to NIS2, SOC 2 and GDPR
 | Microsoft Azure | `kxn azure://<subscription-id>` | CIS Azure v6.0.0, best practices, Key Vault rotation | `az login`, or a service principal (`AZURE_TENANT_ID` / `AZURE_CLIENT_ID` / `AZURE_CLIENT_SECRET`) with Reader and Security Reader |
 | Microsoft 365 | `kxn m365://` | CIS Microsoft 365 v7.0.0, CISA SCuBA (ScubaGear), Intune devices | An app registration: Graph read permissions, `Exchange.ManageAsApp`, Global Reader ([setup](docs/providers.md#m365)) — `AZURE_TENANT_ID` / `AZURE_CLIENT_ID` / `AZURE_CLIENT_SECRET` |
 | Google Workspace | `kxn googleworkspace://example.com` | CIS Google Workspace v1.4.0, CISA SCuBA (ScubaGoggles), Workspace audit | A super admin through an *Internal* OAuth client, or a service account with domain-wide delegation ([setup](docs/google-workspace.md)) |
-| AWS | `kxn aws://eu-west-1` | CIS AWS, IAM, secrets rotation | `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`, or the AWS CLI's login (e.g. the `SecurityAudit` policy) |
+| AWS | `kxn aws://eu-west-1` | CIS AWS and AWS Foundational Security Best Practices: IAM in depth, KMS, Secrets Manager, ACM, Cognito, Organizations, EC2, VPC, ELB, Lambda, ECS/EKS, API Gateway, CloudFront, Route 53, S3, databases, logging, threat detection; attack paths with `kxn paths` | `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`, or the AWS CLI's login (e.g. the `SecurityAudit` policy) |
 
 ```bash
 kxn rules pull
@@ -182,6 +186,10 @@ Oh My Pi, Hermes, Windsurf (Devin Desktop), Cline, Roo Code, Kilo Code, Google
 Antigravity and Kimi. See [agent integration](docs/agent-integration.md) for
 the file each one uses.
 
+**Privacy:** kxn sends no usage statistics unless you opt in (`kxn init` asks
+once, `kxn telemetry on|off|status`, `DO_NOT_TRACK=1` always wins). Even then,
+never a target, host, credential or finding: see [telemetry](docs/telemetry.md).
+
 ## FAQ
 
 <details>
@@ -231,7 +239,7 @@ binary, and keeps watching them.
 <details>
 <summary><b>What does it cost?</b></summary>
 
-Nothing. kxn is open source under the [MIT License](LICENSE).
+Nothing. kxn is open source under the [Apache License 2.0](LICENSE).
 
 </details>
 
@@ -248,6 +256,7 @@ Nothing. kxn is open source under the [MIT License](LICENSE).
 | [CVE detection](docs/cve-detection.md) | Package vulnerabilities |
 | [Reference](docs/reference.md) | Every command and option |
 | [Architecture](docs/architecture.md) | How kxn is built |
+| [Telemetry](docs/telemetry.md) | Opt-in usage statistics: every field sent, and how to turn it off |
 
 ## Contributing
 
@@ -256,5 +265,5 @@ test with `cargo test`.
 
 ## License
 
-[MIT](LICENSE). kxn reports known misconfigurations and vulnerabilities; it does
+[Apache-2.0](LICENSE). kxn reports known misconfigurations and vulnerabilities; it does
 not replace a security audit.

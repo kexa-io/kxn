@@ -234,9 +234,41 @@ control = "21.2.b"
     }
 
     #[test]
+    fn iso_27001_table_by_annex_a_control() {
+        let rule = |name: &str, control: &str, section: &str| {
+            format!(
+                "[[rules]]\nname = \"{name}\"\ndescription = \"d\"\nlevel = 1\nobject = \"o\"\n\
+                 [[rules.conditions]]\nproperty = \"x\"\ncondition = \"EQUAL\"\nvalue = 1\n\
+                 [[rules.compliance]]\nframework = \"ISO-27001\"\ncontrol = \"{control}\"\nsection = \"{section}\"\n\n"
+            )
+        };
+        let toml = [
+            rule("tls", "A.8.24", "Use of cryptography"),
+            rule("cis", "A.8.9", "Configuration management"),
+            rule("grant", "A.5.15", "Access control"),
+            rule("ntp", "A.8.17", "Clock synchronization"),
+        ]
+        .concat();
+        let files = vec![("pack".to_string(), kxn_rules::parse_string(&toml).unwrap())];
+        let summary = ScanSummary {
+            violations: vec![Violation { rule: "tls".into(), ..Default::default() }],
+            ..Default::default()
+        };
+        // `iso` is an alias of the ISO-27001 name the packs use.
+        let out = strip(&render(&files, &summary, &["iso".into()]));
+        assert!(out.contains("ISO-27001 | 4 controls | 4 rules: 3 passed, 1 failed, 0 not evaluated"), "{out}");
+        let pos: Vec<usize> = ["A.5.15", "A.8.9", "A.8.17", "A.8.24"].iter().map(|c| out.find(c).unwrap()).collect();
+        assert!(pos.windows(2).all(|w| w[0] < w[1]), "{out}");
+        assert!(out.lines().any(|l| l.contains("A.8.24") && l.contains("Use of cryptography")), "{out}");
+    }
+
+    #[test]
     fn controls_sort_naturally() {
         let mut ids = vec!["CC6.10", "CC6.2", "32.1.a", "5", "25", "CC6.1"];
         ids.sort_by_key(|id| control_key(id));
         assert_eq!(ids, vec!["5", "25", "32.1.a", "CC6.1", "CC6.2", "CC6.10"]);
+        let mut iso = vec!["A.8.24", "A.8.9", "A.5.15", "A.8.10", "A.5.7"];
+        iso.sort_by_key(|id| control_key(id));
+        assert_eq!(iso, vec!["A.5.7", "A.5.15", "A.8.9", "A.8.10", "A.8.24"]);
     }
 }

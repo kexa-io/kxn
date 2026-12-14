@@ -30,13 +30,18 @@ tags = ["privileges", "critical"]
 
   [[rules.compliance]]
   framework = "SOC2"
-  control = "CC6.1"
-  section = "Logical access security and encryption"
+  control = "CC6.3"
+  section = "Role-based access, least privilege and segregation of duties"
 
   [[rules.compliance]]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 
 [[rules]]
 name = "oracle-sec-no-grant-any-object"
@@ -62,13 +67,18 @@ tags = ["privileges", "critical"]
 
   [[rules.compliance]]
   framework = "SOC2"
-  control = "CC6.1"
-  section = "Logical access security and encryption"
+  control = "CC6.3"
+  section = "Role-based access, least privilege and segregation of duties"
 
   [[rules.compliance]]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 
 [[rules]]
 name = "oracle-sec-no-alter-system"
@@ -102,6 +112,11 @@ tags = ["privileges", "critical"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
 [[rules]]
 name = "oracle-sec-no-create-library"
 description = "CREATE LIBRARY enables OS code execution - restrict"
@@ -133,6 +148,11 @@ tags = ["privileges", "critical"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 
 [[rules]]
 name = "oracle-sec-no-exempt-access-policy"
@@ -166,6 +186,11 @@ tags = ["privileges", "critical"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
 [[rules]]
 name = "oracle-sec-no-create-any-procedure"
 description = "CREATE ANY PROCEDURE should be restricted"
@@ -197,6 +222,11 @@ tags = ["privileges"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 
 [[rules]]
 name = "oracle-sec-no-create-any-trigger"
@@ -230,6 +260,11 @@ tags = ["privileges"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
 [[rules]]
 name = "oracle-sec-no-create-any-job"
 description = "CREATE ANY JOB can be abused for privilege escalation"
@@ -254,13 +289,18 @@ tags = ["privileges"]
 
   [[rules.compliance]]
   framework = "SOC2"
-  control = "CC6.1"
-  section = "Logical access security and encryption"
+  control = "CC6.3"
+  section = "Role-based access, least privilege and segregation of duties"
 
   [[rules.compliance]]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 
 [[rules]]
 name = "oracle-sec-no-grant-any-role"
@@ -288,13 +328,18 @@ tags = ["privileges"]
 
   [[rules.compliance]]
   framework = "SOC2"
-  control = "CC6.1"
-  section = "Logical access security and encryption"
+  control = "CC6.3"
+  section = "Role-based access, least privilege and segregation of duties"
 
   [[rules.compliance]]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 
 [[rules]]
 name = "oracle-sec-no-admin-option"
@@ -317,13 +362,18 @@ tags = ["privileges", "admin"]
 
   [[rules.compliance]]
   framework = "SOC2"
-  control = "CC6.1"
-  section = "Logical access security and encryption"
+  control = "CC6.3"
+  section = "Role-based access, least privilege and segregation of duties"
 
   [[rules.compliance]]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 
 [[rules]]
 name = "oracle-sec-no-unlimited-tablespace"
@@ -346,13 +396,18 @@ tags = ["tablespace", "privileges"]
 
   [[rules.compliance]]
   framework = "SOC2"
-  control = "CC6.1"
-  section = "Logical access security and encryption"
+  control = "CC6.3"
+  section = "Role-based access, least privilege and segregation of duties"
 
   [[rules.compliance]]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 
 [[rules]]
 name = "oracle-sec-disabled-triggers"
@@ -383,6 +438,11 @@ tags = ["triggers", "integrity"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 [[rules]]
 name = "oracle-sec-views-read-only"
 description = "Views in application schemas should be read-only when possible"
@@ -412,6 +472,11 @@ tags = ["views", "info"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 [[rules]]
 name = "oracle-sec-table-logging"
 description = "Tables should have logging enabled for recoverability"
@@ -438,3 +503,8 @@ tags = ["tables", "recovery"]
   framework = "GDPR"
   control = "33"
   section = "Notification of a personal data breach (detection)"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.15"
+  section = "Logging"

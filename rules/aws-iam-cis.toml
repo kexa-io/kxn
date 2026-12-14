@@ -36,13 +36,18 @@ tags = ["root", "access-keys", "critical"]
 
   [[rules.compliance]]
   framework = "SOC2"
-  control = "CC6.1"
-  section = "Logical access security and encryption"
+  control = "CC6.3"
+  section = "Role-based access, least privilege and segregation of duties"
 
   [[rules.compliance]]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 
 [[rules]]
 name = "aws-iam-cis-1.5-root-mfa"
@@ -81,6 +86,11 @@ tags = ["root", "mfa", "critical"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 [[rules]]
 name = "aws-iam-cis-1.6-root-hardware-mfa"
 description = "CIS 1.6 - Ensure hardware MFA is enabled for the root account"
@@ -118,6 +128,11 @@ tags = ["root", "mfa", "hardware"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 [[rules]]
 name = "aws-iam-cis-1.7-no-root-usage"
 description = "CIS 1.7 - Eliminate use of the root account for daily tasks"
@@ -146,13 +161,18 @@ tags = ["root", "usage", "critical"]
 
   [[rules.compliance]]
   framework = "SOC2"
-  control = "CC6.1"
-  section = "Logical access security and encryption"
+  control = "CC6.3"
+  section = "Role-based access, least privilege and segregation of duties"
 
   [[rules.compliance]]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 
 [[rules]]
 name = "aws-iam-cis-1.8-password-min-length"
@@ -185,6 +205,11 @@ tags = ["password", "policy"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
 
 [[rules]]
 name = "aws-iam-cis-1.9-password-reuse"
@@ -222,6 +247,11 @@ tags = ["password", "policy"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
+
 [[rules]]
 name = "aws-iam-cis-1.12-no-stale-credentials-45"
 description = "CIS 1.12 - Ensure credentials unused for 45 days are disabled"
@@ -246,13 +276,18 @@ tags = ["credentials", "stale"]
 
   [[rules.compliance]]
   framework = "SOC2"
-  control = "CC6.1"
-  section = "Logical access security and encryption"
+  control = "CC6.2"
+  section = "Registration, authorization and removal of user access"
 
   [[rules.compliance]]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.18"
+  section = "Access rights"
 
 [[rules]]
 name = "aws-iam-cis-1.13-single-active-access-key"
@@ -286,6 +321,11 @@ tags = ["access-keys", "hygiene"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.17"
+  section = "Authentication information"
+
 [[rules]]
 name = "aws-iam-cis-1.14-access-key-rotation-90"
 description = "CIS 1.14 - Ensure access keys are rotated every 90 days or less"
@@ -317,6 +357,11 @@ tags = ["access-keys", "rotation"]
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 [[rules]]
 name = "aws-iam-cis-1.15-mfa-console-users"
@@ -355,6 +400,11 @@ tags = ["mfa", "console", "critical"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 [[rules]]
 name = "aws-iam-cis-1.16-no-inline-policies"
 description = "CIS 1.16 - Ensure IAM policies are attached only to groups or roles"
@@ -379,13 +429,18 @@ tags = ["policies", "best-practice"]
 
   [[rules.compliance]]
   framework = "SOC2"
-  control = "CC6.1"
-  section = "Logical access security and encryption"
+  control = "CC6.3"
+  section = "Role-based access, least privilege and segregation of duties"
 
   [[rules.compliance]]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
 
 [[rules]]
 name = "aws-iam-cis-1.17-no-admin-policy"
@@ -420,13 +475,18 @@ tags = ["policies", "admin", "critical"]
 
   [[rules.compliance]]
   framework = "SOC2"
-  control = "CC6.1"
-  section = "Logical access security and encryption"
+  control = "CC6.3"
+  section = "Role-based access, least privilege and segregation of duties"
 
   [[rules.compliance]]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 
 [[rules]]
 name = "aws-iam-cis-1.18-support-role"
@@ -452,13 +512,18 @@ tags = ["support", "role"]
 
   [[rules.compliance]]
   framework = "SOC2"
-  control = "CC6.1"
-  section = "Logical access security and encryption"
+  control = "CC6.3"
+  section = "Role-based access, least privilege and segregation of duties"
 
   [[rules.compliance]]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
 
 [[rules]]
 name = "aws-iam-cis-1.19-no-expired-certs"
@@ -492,6 +557,11 @@ tags = ["certificates", "hygiene"]
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 [[rules]]
 name = "aws-iam-cis-1.20-access-analyzer"
 description = "CIS 1.20 - Ensure IAM Access Analyzer is enabled in all regions"
@@ -524,6 +594,11 @@ tags = ["access-analyzer", "detection"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
+
 [[rules]]
 name = "aws-iam-cis-1.21-centralized-iam"
 description = "CIS 1.21 - Ensure IAM users are managed centrally via Identity Center (SSO)"
@@ -555,6 +630,11 @@ tags = ["sso", "identity-center"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
 
 [[rules]]
 name = "aws-iam-cis-1.22-cloudshell-access"
@@ -592,6 +672,11 @@ tags = ["cloudshell", "access"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
+
 [[rules]]
 name = "aws-iam-no-wildcard-resource"
 description = "IAM policies should not use wildcard (*) on Resource"
@@ -610,13 +695,18 @@ tags = ["policies", "least-privilege"]
 
   [[rules.compliance]]
   framework = "SOC2"
-  control = "CC6.1"
-  section = "Logical access security and encryption"
+  control = "CC6.3"
+  section = "Role-based access, least privilege and segregation of duties"
 
   [[rules.compliance]]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 
 [[rules]]
 name = "aws-iam-no-wildcard-action"
@@ -641,13 +731,18 @@ tags = ["policies", "least-privilege", "critical"]
 
   [[rules.compliance]]
   framework = "SOC2"
-  control = "CC6.1"
-  section = "Logical access security and encryption"
+  control = "CC6.3"
+  section = "Role-based access, least privilege and segregation of duties"
 
   [[rules.compliance]]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.2"
+  section = "Privileged access rights"
 
 [[rules]]
 name = "aws-iam-no-cross-account-confused-deputy"
@@ -672,13 +767,18 @@ tags = ["cross-account", "confused-deputy"]
 
   [[rules.compliance]]
   framework = "SOC2"
-  control = "CC6.1"
-  section = "Logical access security and encryption"
+  control = "CC6.3"
+  section = "Role-based access, least privilege and segregation of duties"
 
   [[rules.compliance]]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
 
 [[rules]]
 name = "aws-iam-no-star-principal"
@@ -708,13 +808,18 @@ tags = ["trust-policy", "critical"]
 
   [[rules.compliance]]
   framework = "SOC2"
-  control = "CC6.1"
-  section = "Logical access security and encryption"
+  control = "CC6.3"
+  section = "Role-based access, least privilege and segregation of duties"
 
   [[rules.compliance]]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
 
 [[rules]]
 name = "aws-iam-permissions-boundary"
@@ -744,10 +849,15 @@ tags = ["permissions-boundary", "best-practice"]
 
   [[rules.compliance]]
   framework = "SOC2"
-  control = "CC6.1"
-  section = "Logical access security and encryption"
+  control = "CC6.3"
+  section = "Role-based access, least privilege and segregation of duties"
 
   [[rules.compliance]]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"

@@ -1,6 +1,6 @@
 # Getting Started with kxn
 
-kxn is a multi-cloud compliance scanner written in Rust. Single binary, no runtime dependencies, 1,500+ community rules.
+kxn is a multi-cloud compliance scanner written in Rust. Single binary, no runtime dependencies, 1,800+ community rules.
 
 ## Installation
 

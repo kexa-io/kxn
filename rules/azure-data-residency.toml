@@ -36,6 +36,11 @@ framework = "SOC2"
 control = "C1.1"
 section = "Confidential information"
 
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.5.34"
+section = "Privacy and protection of PII"
+
 [[rules]]
 name = "azure-residency-sql-servers"
 description = "Azure SQL servers are in an EU or EEA region (GDPR art. 44: transfers of personal data outside the EU)"
@@ -61,6 +66,11 @@ section = "Access control and asset management"
 framework = "SOC2"
 control = "C1.1"
 section = "Confidential information"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.5.34"
+section = "Privacy and protection of PII"
 
 [[rules]]
 name = "azure-residency-postgresql"
@@ -88,6 +98,11 @@ framework = "SOC2"
 control = "C1.1"
 section = "Confidential information"
 
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.5.34"
+section = "Privacy and protection of PII"
+
 [[rules]]
 name = "azure-residency-mysql"
 description = "MySQL flexible servers are in an EU or EEA region (GDPR art. 44: transfers of personal data outside the EU)"
@@ -113,6 +128,11 @@ section = "Access control and asset management"
 framework = "SOC2"
 control = "C1.1"
 section = "Confidential information"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.5.34"
+section = "Privacy and protection of PII"
 
 [[rules]]
 name = "azure-residency-cosmosdb"
@@ -140,6 +160,11 @@ framework = "SOC2"
 control = "C1.1"
 section = "Confidential information"
 
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.5.34"
+section = "Privacy and protection of PII"
+
 [[rules]]
 name = "azure-residency-virtual-machines"
 description = "Virtual machines are in an EU or EEA region (GDPR art. 44: transfers of personal data outside the EU)"
@@ -165,6 +190,11 @@ section = "Access control and asset management"
 framework = "SOC2"
 control = "C1.1"
 section = "Confidential information"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.5.34"
+section = "Privacy and protection of PII"
 
 [[rules]]
 name = "azure-residency-disks"
@@ -192,6 +222,11 @@ framework = "SOC2"
 control = "C1.1"
 section = "Confidential information"
 
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.5.34"
+section = "Privacy and protection of PII"
+
 [[rules]]
 name = "azure-residency-web-apps"
 description = "App Service and Functions apps are in an EU or EEA region (GDPR art. 44: transfers of personal data outside the EU)"
@@ -217,6 +252,11 @@ section = "Access control and asset management"
 framework = "SOC2"
 control = "C1.1"
 section = "Confidential information"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.5.34"
+section = "Privacy and protection of PII"
 
 [[rules]]
 name = "azure-residency-aks"
@@ -244,6 +284,11 @@ framework = "SOC2"
 control = "C1.1"
 section = "Confidential information"
 
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.5.34"
+section = "Privacy and protection of PII"
+
 [[rules]]
 name = "azure-residency-key-vaults"
 description = "Key vaults are in an EU or EEA region (GDPR art. 44: transfers of personal data outside the EU)"
@@ -269,6 +314,11 @@ section = "Access control and asset management"
 framework = "SOC2"
 control = "C1.1"
 section = "Confidential information"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.5.34"
+section = "Privacy and protection of PII"
 
 [[rules]]
 name = "azure-residency-container-registries"
@@ -296,6 +346,11 @@ framework = "SOC2"
 control = "C1.1"
 section = "Confidential information"
 
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.5.34"
+section = "Privacy and protection of PII"
+
 [[rules]]
 name = "azure-residency-log-analytics"
 description = "Log Analytics workspaces are in an EU or EEA region (GDPR art. 44: transfers of personal data outside the EU)"
@@ -322,6 +377,11 @@ framework = "SOC2"
 control = "C1.1"
 section = "Confidential information"
 
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.5.34"
+section = "Privacy and protection of PII"
+
 [[rules]]
 name = "azure-residency-backup-vaults"
 description = "Recovery Services (backup) vaults are in an EU or EEA region (GDPR art. 44: transfers of personal data outside the EU)"
@@ -347,3 +407,8 @@ section = "Access control and asset management"
 framework = "SOC2"
 control = "C1.1"
 section = "Confidential information"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.5.34"
+section = "Privacy and protection of PII"

@@ -40,6 +40,11 @@ tags = ["tls", "critical"]
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 [[rules]]
 name = "grpc-sec-tls-1-2-minimum"
 description = "gRPC TLS should use version 1.2 or higher"
@@ -74,6 +79,11 @@ tags = ["tls", "version"]
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 [[rules]]
 name = "grpc-sec-no-sslv3"
 description = "gRPC should not use SSLv3"
@@ -105,6 +115,11 @@ tags = ["tls", "critical"]
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 [[rules]]
 name = "grpc-sec-cert-valid"
@@ -138,6 +153,11 @@ tags = ["tls", "certificate", "critical"]
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 [[rules]]
 name = "grpc-sec-cert-not-expiring"
 description = "gRPC TLS certificate should not expire within 30 days"
@@ -169,6 +189,11 @@ tags = ["tls", "certificate"]
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 [[rules]]
 name = "grpc-sec-mutual-tls"
@@ -206,6 +231,11 @@ tags = ["tls", "mtls"]
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 [[rules]]
 name = "grpc-sec-auth-unauthenticated-rejected"
 description = "gRPC should reject unauthenticated requests with UNAUTHENTICATED"
@@ -240,6 +270,11 @@ tags = ["auth", "access-control"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
 
 [[rules]]
 name = "grpc-sec-no-reflection-in-production"
@@ -277,6 +312,11 @@ tags = ["information-disclosure", "hardening"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 [[rules]]
 name = "grpc-sec-health-protocol-implemented"
 description = "gRPC should implement the standard health check protocol"
@@ -308,6 +348,11 @@ tags = ["health", "availability"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 [[rules]]
 name = "grpc-sec-not-overloaded"
@@ -341,6 +386,11 @@ tags = ["capacity", "critical"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 [[rules]]
 name = "grpc-sec-deadline-handling"
 description = "gRPC should not timeout under normal conditions"
@@ -372,6 +422,11 @@ tags = ["timeout", "resilience"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 [[rules]]
 name = "grpc-sec-all-services-serving"
@@ -409,6 +464,11 @@ tags = ["availability", "health"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 [[rules]]
 name = "grpc-sec-no-internal-errors"
 description = "gRPC should not return INTERNAL errors (may leak implementation details)"
@@ -440,6 +500,11 @@ tags = ["errors", "information-disclosure"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
 
 [[rules]]
 name = "grpc-sec-no-unknown-errors"
@@ -477,6 +542,11 @@ tags = ["errors", "quality"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 [[rules]]
 name = "grpc-sec-response-time-reasonable"
 description = "gRPC health check latency should be under 1000ms"
@@ -509,6 +579,11 @@ tags = ["performance", "dos-protection"]
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
 [[rules]]
 name = "grpc-sec-connection-time-reasonable"
 description = "gRPC connection time should be under 3000ms"
@@ -540,3 +615,8 @@ tags = ["performance", "connectivity"]
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"

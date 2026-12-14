@@ -1,0 +1,417 @@
+[metadata]
+version = "1.0.0"
+provider = "ssh"
+description = "Proxmox VE datacenter security: firewall, two-factor authentication, API tokens, backups, certificates"
+tags = ["proxmox", "security", "hardening"]
+
+# Read on a Proxmox VE node over SSH (or with `kxn local://` on the node), with
+# `pvesh`, from the cluster configuration every node shares. `pvesh` needs
+# root: scan as root, or give the SSH user passwordless sudo for
+# /usr/bin/pvesh. On a host that is not a Proxmox node, every rule here is
+# reported as not evaluated.
+#
+#   kxn ssh://root@pve01 -R rules/proxmox-security.toml
+#   kxn ssh://root@pve01 --framework soc2
+
+# --- Network ---
+
+[[rules]]
+name = "pve-firewall-enabled"
+description = "The datacenter firewall must be enabled"
+level = 2
+object = "proxmox_config"
+tags = ["firewall", "network"]
+
+  [[rules.conditions]]
+  property = "firewall_enabled"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.remediation]]
+  type = "shell"
+  command = "pvesh set /cluster/firewall/options --enable 1"
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.i"
+section = "Access control and asset management"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.6"
+section = "Protection against threats from outside system boundaries"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "25"
+section = "Data protection by design and by default"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.20"
+section = "Networks security"
+
+[[rules]]
+name = "pve-firewall-default-drop"
+description = "The datacenter firewall must drop inbound traffic no rule allows"
+level = 2
+object = "proxmox_config"
+tags = ["firewall", "network"]
+
+  [[rules.conditions]]
+  property = "firewall_policy_in"
+  condition = "IN"
+  value = ["DROP", "REJECT"]
+
+  [[rules.remediation]]
+  type = "shell"
+  command = "pvesh set /cluster/firewall/options --policy_in DROP"
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.i"
+section = "Access control and asset management"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.6"
+section = "Protection against threats from outside system boundaries"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "25"
+section = "Data protection by design and by default"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.20"
+section = "Networks security"
+
+[[rules]]
+name = "pve-migration-encrypted"
+description = "Live migration traffic must be encrypted in transit (type=secure), not sent in clear (type=insecure)"
+level = 2
+object = "proxmox_config"
+tags = ["tls", "encryption", "in-transit"]
+
+  [[rules.conditions]]
+  property = "migration_insecure"
+  condition = "EQUAL"
+  value = false
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.h"
+section = "Cryptography"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.7"
+section = "Protection of data in transmission"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.a"
+section = "Pseudonymisation and encryption of personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
+
+[[rules]]
+name = "pve-certificate-not-expiring"
+description = "The node TLS certificate must be valid for at least 30 more days"
+level = 2
+object = "proxmox_config"
+tags = ["tls", "certificate"]
+
+  [[rules.conditions]]
+  property = "certificate_min_days_left"
+  condition = "SUP_OR_EQUAL"
+  value = 30
+
+# --- Authentication ---
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.h"
+section = "Cryptography"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.7"
+section = "Protection of data in transmission"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.a"
+section = "Pseudonymisation and encryption of personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
+
+[[rules]]
+name = "pve-root-two-factor"
+description = "root@pam must have two-factor authentication (TOTP, WebAuthn or YubiKey)"
+level = 3
+object = "proxmox_config"
+tags = ["mfa", "authentication"]
+
+  [[rules.conditions]]
+  property = "root_tfa"
+  condition = "EQUAL"
+  value = true
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.j"
+section = "Multi-factor authentication"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.1"
+section = "Logical access security and encryption"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.b"
+section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.5"
+section = "Secure authentication"
+
+[[rules]]
+name = "pve-users-two-factor"
+description = "Every enabled Proxmox VE user must have two-factor authentication"
+level = 2
+object = "proxmox_config"
+tags = ["mfa", "authentication"]
+
+  [[rules.conditions]]
+  property = "users_without_tfa"
+  condition = "COUNT"
+  value = 0
+
+# --- API tokens ---
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.j"
+section = "Multi-factor authentication"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.1"
+section = "Logical access security and encryption"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.b"
+section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.5"
+section = "Secure authentication"
+
+[[rules]]
+name = "pve-tokens-privilege-separated"
+description = "API tokens must have privilege separation: a token without it holds every privilege of its user"
+level = 2
+object = "proxmox_config"
+tags = ["least-privilege", "token", "privileged"]
+
+  [[rules.conditions]]
+  property = "tokens_without_privsep"
+  condition = "COUNT"
+  value = 0
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.i"
+section = "Access control and asset management"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.3"
+section = "Role-based access, least privilege and segregation of duties"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.b"
+section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.2"
+section = "Privileged access rights"
+
+[[rules]]
+name = "pve-no-token-administrator-on-root"
+description = "No API token may hold the Administrator role on / (the whole datacenter)"
+level = 3
+object = "proxmox_config"
+tags = ["least-privilege", "token", "admin"]
+
+  [[rules.conditions]]
+  property = "tokens_admin_on_root"
+  condition = "COUNT"
+  value = 0
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.i"
+section = "Access control and asset management"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.3"
+section = "Role-based access, least privilege and segregation of duties"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.b"
+section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.2"
+section = "Privileged access rights"
+
+[[rules]]
+name = "pve-tokens-expire"
+description = "API tokens must have an expiration date, so that they are rotated"
+level = 1
+object = "proxmox_config"
+tags = ["token", "rotation"]
+
+  [[rules.conditions]]
+  property = "tokens_without_expiry"
+  condition = "COUNT"
+  value = 0
+
+# --- Backups ---
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.h"
+section = "Cryptography"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.1"
+section = "Logical access security and encryption"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.a"
+section = "Pseudonymisation and encryption of personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
+
+[[rules]]
+name = "pve-backup-job-enabled"
+description = "At least one backup job must be scheduled and enabled"
+level = 3
+object = "proxmox_config"
+tags = ["backup"]
+
+  [[rules.conditions]]
+  property = "backup_jobs_enabled"
+  condition = "SUP"
+  value = 0
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.c"
+section = "Business continuity"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.2"
+section = "Backup and recovery infrastructure"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.c"
+section = "Ability to restore availability and access to personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.13"
+section = "Information backup"
+
+[[rules]]
+name = "pve-all-guests-backed-up"
+description = "Every VM and container must be covered by a backup job"
+level = 2
+object = "proxmox_config"
+tags = ["backup"]
+
+  [[rules.conditions]]
+  property = "guests_not_backed_up"
+  condition = "COUNT"
+  value = 0
+
+# --- Lifecycle ---
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.c"
+section = "Business continuity"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.2"
+section = "Backup and recovery infrastructure"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.c"
+section = "Ability to restore availability and access to personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.13"
+section = "Information backup"
+
+[[rules]]
+name = "pve-version-supported"
+description = "Proxmox VE must be a supported major version (8 or later; 7 reached end of life in July 2024)"
+level = 2
+object = "proxmox_config"
+tags = ["eol", "patch"]
+
+  [[rules.conditions]]
+  property = "pve_major"
+  condition = "SUP_OR_EQUAL"
+  value = 8
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.e"
+section = "Security in acquisition, development and maintenance"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.1"
+section = "Detection of configuration changes and vulnerabilities"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.b"
+section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.8"
+section = "Management of technical vulnerabilities"
+

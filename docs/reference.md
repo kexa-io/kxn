@@ -62,6 +62,7 @@ kxn k8s://my-context                         # 70 resource types, CIS K8s benchm
 kxn aws://eu-west-1                          # region is required
 kxn azure://<subscription-id>
 kxn gcp://my-project
+kxn paths aws://eu-west-1                    # attack paths: internet/principal -> admin, public data
 
 # Web / APIs
 kxn https://example.com                      # TLS, headers, OWASP
@@ -99,10 +100,11 @@ Quick-scan formats: `text`, `json`, `csv`, `toml`, `html`, `minimal`, `quiet`, `
 kxn ssh://root@server --framework nis2            # NIS2 rules only, then a table per NIS2 measure
 kxn azure://<subscription> --framework gdpr,soc2  # several frameworks (rgpd = gdpr)
 kxn list-rules -R rules --framework soc2          # the rules that count for SOC 2
+kxn k8s://prod --framework iso                    # ISO 27001:2022, a table per Annex A control
 ```
 
-Every security rule maps to NIS2 (art. 21(2)), SOC 2 and GDPR, on every
-provider. See [Compliance frameworks](compliance-frameworks.md).
+Every security rule maps to NIS2 (art. 21(2)), SOC 2, GDPR and ISO/IEC
+27001:2022 Annex A, on every provider. See [Compliance frameworks](compliance-frameworks.md).
 
 ## Fix violations
 
@@ -167,6 +169,7 @@ kxn is built for AI agents. Any agent (Claude, GPT, Gemini, Copilot) can scan, v
 # Register the MCP server with every installed agent (21 supported)
 kxn init --mcp-only
 kxn init --mcp-only --client cursor          # one agent; repeatable
+kxn init --mcp-only --no-input               # never ask (telemetry stays off); alias --yes
 # claude-code, claude-desktop, copilot, vscode, cursor, gemini, codex, vibe, droid,
 # trae, opencode, openclaw, pi, omp, hermes, windsurf, cline, roo, kilocode,
 # antigravity, kimi. See docs/agent-integration.md for each config file.
@@ -291,7 +294,7 @@ Full list at runtime: `kxn list-providers` — see [docs/providers.md](providers
 
 ## Rules
 
-1,500+ TOML rules covering CIS benchmarks, OWASP API Top 10, CVE detection, IAM, TLS, monitoring, each security rule mapped to NIS2, SOC 2 and GDPR.
+1,800+ TOML rules covering CIS benchmarks, OWASP API Top 10, CVE detection, IAM, TLS, monitoring, each security rule mapped to NIS2, SOC 2, GDPR and ISO 27001.
 
 ```toml
 [[rules]]
@@ -390,6 +393,18 @@ origin = "kxn-prod"
 ```
 
 Secret interpolation: `${VAR}` or `${secret:env:VAR}`, `${secret:aws:name/key}`, `${secret:azure:vault/name}`, `${secret:vault:path/key}`, `${secret:gcp:project/name}`. Azure and GCP references are split on the first `/`, so the vault or project name cannot contain a `/`; AWS and Vault references are split on the last `/`, so a secret name or KV path may contain `/` and the last segment is the key. Backends need credentials: AWS from env or the `aws` CLI, Azure Key Vault from `AZURE_CLIENT_ID`/`AZURE_CLIENT_SECRET`/`AZURE_TENANT_ID`, Vault from `VAULT_ADDR`+`VAULT_TOKEN` (or `HCP_*`), GCP from application default credentials. See [docs/configuration.md](configuration.md).
+
+## Telemetry
+
+Off unless you opt in. Details and every field: [telemetry](telemetry.md).
+
+```bash
+kxn telemetry status    # decision, what decided it, exact JSON a run would send
+kxn telemetry on|off
+KXN_TELEMETRY=0|1       # overrides the stored answer and kxn.toml [telemetry]
+DO_NOT_TRACK=1          # always off
+KXN_TELEMETRY_URL=...   # collector (default https://telemetry.kexa.io/v1/events)
+```
 
 ## Development
 

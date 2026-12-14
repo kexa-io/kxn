@@ -232,4 +232,4 @@ CVE数据来源于公开源（NVD、CISA、EPSS），可能不完整、存在延
 
 ## 许可证
 
-[MIT](LICENSE)
+[Apache-2.0](LICENSE)

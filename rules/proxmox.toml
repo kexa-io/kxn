@@ -17,6 +17,16 @@ tags = ["availability"]
   condition = "NOT_INCLUDE"
   value = false
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
+
 [[rules]]
 name = "pve-node-cpu-utilization"
 description = "No node should have CPU utilization above 90%"
@@ -28,6 +38,16 @@ tags = ["performance"]
   property = "cpu_utilization"
   condition = "NOT_ANY"
   value = { property = ".", condition = "SUP", value = "0.90" }
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
 
 [[rules]]
 name = "pve-node-memory-usage"
@@ -46,6 +66,16 @@ tags = ["performance"]
 
 # --- VMs ---
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
+
 [[rules]]
 name = "pve-no-stopped-vms"
 description = "Alert on stopped VMs (potential waste or issue)"
@@ -57,6 +87,16 @@ tags = ["hygiene"]
   property = "vms"
   condition = "NOT_ANY"
   value = { property = "status", condition = "EQUAL", value = "stopped" }
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
 
 [[rules]]
 name = "pve-vms-have-tags"
@@ -83,3 +123,23 @@ tags = ["security"]
   property = "release"
   condition = "REGEX"
   value = "^(8|9|10|11|12)\\."
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.e"
+section = "Security in acquisition, development and maintenance"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.1"
+section = "Detection of configuration changes and vulnerabilities"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.b"
+section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.8"
+section = "Management of technical vulnerabilities"

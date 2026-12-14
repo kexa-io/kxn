@@ -74,6 +74,10 @@ pub struct InitArgs {
     /// Do not install the kxn skill (SKILL.md) next to the MCP config
     #[arg(long)]
     pub no_skill: bool,
+
+    /// Never ask a question; keep the defaults (anonymous usage statistics stay off)
+    #[arg(long = "no-input", visible_alias = "yes")]
+    pub no_input: bool,
 }
 
 /// The kxn agent skill, embedded at build time from `skills/kxn/SKILL.md`.
@@ -256,6 +260,7 @@ pub async fn run(args: InitArgs) -> Result<()> {
         println!("  Not installed, skipped: {}", not_found.join(", "));
         println!("  Force one with:  kxn init --client <name>");
     }
+    crate::telemetry::ask_on_init(args.no_input);
     Ok(())
 }
 

@@ -232,4 +232,4 @@ CVE डेटा सार्वजनिक फ़ीड (NVD, CISA, EPSS) स�
 
 ## लाइसेंस
 
-[MIT](LICENSE)
+[Apache-2.0](LICENSE)

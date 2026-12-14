@@ -111,7 +111,8 @@ pub struct WatchArgs {
     #[arg(short = 'l', long = "min-level")]
     pub min_level: Option<u8>,
     /// Only rules mapped to this compliance framework: NIS2, SOC2, GDPR (or
-    /// RGPD), CIS, DORA... Repeat it or separate with commas for several
+    /// RGPD), ISO-27001 (or iso), CIS, DORA... Repeat it or separate with
+    /// commas for several
     #[arg(long = "framework", value_delimiter = ',')]
     pub frameworks: Vec<String>,
 
@@ -2278,7 +2279,9 @@ pub fn run_scan_pub(
     files: &[(String, RuleFile)],
     resources: &Value,
 ) -> ScanSummary {
-    run_scan(target_name, provider_name, files, resources)
+    let summary = run_scan(target_name, provider_name, files, resources);
+    crate::telemetry::record_results(summary.total, summary.failed);
+    summary
 }
 
 pub fn build_generic_alert_payload(violations: &[Violation], target_uri: &str) -> Value {

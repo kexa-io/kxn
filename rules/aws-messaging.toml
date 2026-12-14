@@ -1,0 +1,273 @@
+[metadata]
+version = "1.0.0"
+provider = "aws"
+description = "Amazon SNS and SQS: encryption at rest, public access policies, plain-HTTP endpoints (native APIs)"
+tags = ["aws", "sns", "sqs", "messaging", "security"]
+
+# AWS Foundational Security Best Practices (FSBP) controls. Objects
+# `sns_topic` and `sqs_queue` come from the native SNS and SQS APIs; the
+# encryption rules of rules/aws-cis.toml read the same objects. Each rule carries a
+# `# Fix:` comment.
+
+
+# =============================================================================
+# SNS
+# =============================================================================
+
+
+[[rules]]
+name = "aws-sns-topic-encrypted"
+description = "Ensure SNS topics are encrypted at rest with AWS KMS"
+level = 1
+object = "sns_topic"
+tags = ["sns", "encryption", "kms"]
+  # Fix: aws sns set-topic-attributes --topic-arn <arn> --attribute-name KmsMasterKeyId --attribute-value <key>
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "SNS.1"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "encrypted"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
+[[rules]]
+name = "aws-sns-topic-not-public"
+description = "Ensure SNS topic policies do not allow access to everyone"
+level = 3
+object = "sns_topic"
+tags = ["sns", "public-access", "critical"]
+  # Fix: aws sns set-topic-attributes --topic-arn <arn> --attribute-name Policy --attribute-value file://policy.json
+  #      (name the principals, or add an aws:SourceAccount / aws:SourceArn condition)
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "SNS.4"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "policy_public"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
+[[rules]]
+name = "aws-sns-no-http-subscriptions"
+description = "Ensure SNS topics have no subscription to a plain HTTP endpoint (use HTTPS)"
+level = 2
+object = "sns_topic"
+tags = ["sns", "tls"]
+  # Fix: aws sns unsubscribe --subscription-arn <arn>, then subscribe the https:// endpoint
+
+  [[rules.conditions]]
+  property = "http_subscription_count"
+  condition = "EQUAL"
+  value = 0
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.7"
+  section = "Protection of data in transmission"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
+[[rules]]
+name = "aws-sns-deny-insecure-transport"
+description = "Ensure SNS topic policies deny publishing without TLS (aws:SecureTransport false)"
+level = 0
+object = "sns_topic"
+tags = ["sns", "tls"]
+  # Fix: add a Deny statement on "sns:*" (or "*") for Principal "*" with Condition {"Bool": {"aws:SecureTransport": "false"}}
+
+  [[rules.conditions]]
+  property = "policy_denies_insecure_transport"
+  condition = "EQUAL"
+  value = true
+
+# =============================================================================
+# SQS
+# =============================================================================
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.7"
+  section = "Protection of data in transmission"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
+
+[[rules]]
+name = "aws-sqs-queue-encrypted"
+description = "Ensure SQS queues are encrypted at rest (SSE-SQS or SSE-KMS)"
+level = 2
+object = "sqs_queue"
+tags = ["sqs", "encryption"]
+  # Fix: aws sqs set-queue-attributes --queue-url <url> --attributes SqsManagedSseEnabled=true  (or KmsMasterKeyId=<key>)
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "SQS.1"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "encrypted"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
+[[rules]]
+name = "aws-sqs-queue-not-public"
+description = "Ensure SQS queue policies do not allow access to everyone"
+level = 3
+object = "sqs_queue"
+tags = ["sqs", "public-access", "critical"]
+  # Fix: aws sqs set-queue-attributes --queue-url <url> --attributes Policy=file://policy.json  (name the principals)
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "SQS.3"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "policy_public"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
+[[rules]]
+name = "aws-sqs-deny-insecure-transport"
+description = "Ensure SQS queue policies deny requests without TLS (aws:SecureTransport false)"
+level = 0
+object = "sqs_queue"
+tags = ["sqs", "tls"]
+  # Fix: add a Deny statement on "sqs:*" for Principal "*" with Condition {"Bool": {"aws:SecureTransport": "false"}}
+
+  [[rules.conditions]]
+  property = "policy_denies_insecure_transport"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.7"
+  section = "Protection of data in transmission"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"

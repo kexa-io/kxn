@@ -39,6 +39,11 @@ object = "organization"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 [[rules]]
 name = "github-sec-org-2-default-permissions-read"
 description = "Ensure default repository permissions are set to read or none"
@@ -71,6 +76,11 @@ object = "organization"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
 
 [[rules]]
 name = "github-sec-org-3-no-public-fork"
@@ -107,6 +117,11 @@ object = "organization"
   control = "25"
   section = "Data protection by design and by default"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
 [[rules]]
 name = "github-sec-repo-1-branch-protection"
 description = "Ensure default branch has branch protection enabled"
@@ -131,6 +146,11 @@ object = "repositories"
   [[rules.compliance]]
   framework = "SOC2"
   control = "CC8.1"
+  section = "Change management"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.32"
   section = "Change management"
 
 [[rules]]
@@ -161,6 +181,11 @@ object = "repositories"
   control = "CC8.1"
   section = "Change management"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.32"
+  section = "Change management"
+
 [[rules]]
 name = "github-sec-repo-3-dismiss-stale-reviews"
 description = "Ensure stale pull request reviews are dismissed on new commits"
@@ -185,6 +210,11 @@ object = "repositories"
   [[rules.compliance]]
   framework = "SOC2"
   control = "CC8.1"
+  section = "Change management"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.32"
   section = "Change management"
 
 [[rules]]
@@ -218,6 +248,11 @@ object = "repositories"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
+
 [[rules]]
 name = "github-sec-repo-5-no-force-push-default"
 description = "Ensure force pushes are blocked on the default branch"
@@ -242,6 +277,11 @@ object = "repositories"
   [[rules.compliance]]
   framework = "SOC2"
   control = "CC8.1"
+  section = "Change management"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.32"
   section = "Change management"
 
 [[rules]]
@@ -274,6 +314,11 @@ object = "repositories"
   control = "CC8.1"
   section = "Change management"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.32"
+  section = "Change management"
+
 [[rules]]
 name = "github-sec-webhook-1-ssl-verification"
 description = "Ensure webhook SSL verification is enabled"
@@ -304,6 +349,11 @@ object = "webhooks"
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 [[rules]]
 name = "github-sec-webhook-2-https-url"
@@ -340,6 +390,11 @@ object = "webhooks"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 [[rules]]
 name = "github-sec-actions-1-secret-not-exposed"
 description = "Ensure Actions secrets are scoped to selected repositories, not the entire organization"
@@ -375,6 +430,11 @@ object = "actions_org_secrets"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 [[rules]]
 name = "github-sec-repo-7-secret-scanning"
 description = "Ensure secret scanning is enabled on the repository"
@@ -405,6 +465,11 @@ object = "repositories"
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 [[rules]]
 name = "github-sec-repo-8-automated-security-fixes"
@@ -437,6 +502,11 @@ object = "repositories"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
+
 [[rules]]
 name = "github-sec-repo-9-signed-commits"
 description = "Ensure signed commits are required on the default branch"
@@ -461,6 +531,11 @@ object = "repositories"
   [[rules.compliance]]
   framework = "SOC2"
   control = "CC8.1"
+  section = "Change management"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.32"
   section = "Change management"
 
 [[rules]]
@@ -489,6 +564,11 @@ object = "repositories"
   control = "CC8.1"
   section = "Change management"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.32"
+  section = "Change management"
+
 [[rules]]
 name = "github-sec-repo-11-delete-branch-on-merge"
 description = "Ensure branches are automatically deleted after merging"
@@ -512,6 +592,11 @@ object = "repositories"
   [[rules.compliance]]
   framework = "SOC2"
   control = "CC8.1"
+  section = "Change management"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.32"
   section = "Change management"
 
 [[rules]]
@@ -549,6 +634,11 @@ object = "actions_permissions"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
+
 [[rules]]
 name = "github-sec-webhook-3-has-secret"
 description = "Ensure webhooks have a secret configured for payload validation"
@@ -579,3 +669,8 @@ object = "webhooks"
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"

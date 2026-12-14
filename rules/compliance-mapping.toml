@@ -105,19 +105,21 @@ version = "2017"
 [[frameworks]]
 name = "ISO-27001"
 version = "2022"
+# Annex A, 2022 numbering and titles. Every security rule also carries its own
+# ISO-27001 block, written by scripts/map-compliance.py.
 
   [[frameworks.controls]]
   id = "A.8.2"
-  title = "Access Control"
-  description = "Privileged access rights and multi-factor authentication"
-  applies_to = ["auth", "mfa"]
+  title = "Privileged access rights"
+  description = "The allocation and use of privileged access rights is restricted and managed"
+  applies_to = ["auth", "admin"]
   rule_patterns = []
 
   [[frameworks.controls]]
   id = "A.8.5"
-  title = "Secure Authentication"
-  description = "Secure authentication technologies and procedures"
-  applies_to = ["ssh-auth", "db-auth", "password-policy"]
+  title = "Secure authentication"
+  description = "Secure authentication technologies and procedures are implemented"
+  applies_to = ["ssh-auth", "db-auth", "password-policy", "mfa"]
   rule_patterns = [
     "ssh-cis-5.2.10-no-root-login",
     "ssh-cis-5.2.19-disable-empty-passwords",
@@ -125,9 +127,21 @@ version = "2022"
   ]
 
   [[frameworks.controls]]
+  id = "A.8.6"
+  title = "Capacity management"
+  description = "The use of resources is monitored and adjusted in line with current and expected capacity requirements"
+  applies_to = ["monitoring"]
+  rule_patterns = [
+    "cpu-usage-critical",
+    "memory-usage-critical",
+    "disk-usage-critical",
+    "oom-killer-invocations",
+  ]
+
+  [[frameworks.controls]]
   id = "A.8.9"
-  title = "Configuration Management"
-  description = "Configurations including security configurations are established and managed"
+  title = "Configuration management"
+  description = "Configurations, including security configurations, are established, documented, implemented, monitored and reviewed"
   applies_to = ["cis-hardening", "system-config"]
   rule_patterns = [
     "ssh-cis-5.2.4-protocol-2",
@@ -139,20 +153,15 @@ version = "2022"
   [[frameworks.controls]]
   id = "A.8.15"
   title = "Logging"
-  description = "Logs that record activities, exceptions, faults are produced and stored"
-  applies_to = ["audit-logs", "monitoring"]
-  rule_patterns = [
-    "cpu-usage-critical",
-    "memory-usage-critical",
-    "disk-usage-critical",
-    "oom-killer-invocations",
-  ]
+  description = "Logs that record activities, exceptions, faults and other relevant events are produced, stored, protected and analysed"
+  applies_to = ["audit-logs"]
+  rule_patterns = []
 
   [[frameworks.controls]]
   id = "A.8.20"
-  title = "Network Security"
+  title = "Networks security"
   description = "Networks and network devices are secured, managed and controlled"
-  applies_to = ["network", "firewall", "tls", "http-headers"]
+  applies_to = ["network", "firewall", "http-headers"]
   rule_patterns = [
     "http-hsts-header",
     "http-x-frame-options",
@@ -161,8 +170,8 @@ version = "2022"
 
   [[frameworks.controls]]
   id = "A.8.24"
-  title = "Cryptography"
-  description = "Rules for effective use of cryptography including key management"
+  title = "Use of cryptography"
+  description = "Rules for the effective use of cryptography, including cryptographic key management"
   applies_to = ["tls", "ciphers", "encryption"]
   rule_patterns = [
     "http-tls-certificate-present",

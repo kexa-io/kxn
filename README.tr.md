@@ -232,4 +232,4 @@ CVE verileri herkese açık akışlardan (NVD, CISA, EPSS) sağlanmaktadır ve e
 
 ## Lisans
 
-[MIT](LICENSE)
+[Apache-2.0](LICENSE)

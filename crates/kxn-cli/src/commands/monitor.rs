@@ -15,7 +15,7 @@ fn parse_target_uri(uri: &str) -> Result<(String, Value)> {
 ///
 /// Default: *-monitoring.toml files matching the provider
 /// --compliance: adds *-cis.toml files matching the provider
-fn auto_select_rules(
+pub(crate) fn auto_select_rules(
     provider: &str,
     _compliance: bool,
     rules_dir: &std::path::Path,
@@ -117,6 +117,10 @@ pub struct QuickScanArgs {
 
     /// Show verbose output
     pub verbose: bool,
+
+    /// `pulumi://` only: read this `pulumi preview --json` output instead of
+    /// running Pulumi.
+    pub preview_file: Option<PathBuf>,
 }
 
 #[derive(Args)]
@@ -156,7 +160,7 @@ pub struct MonitorArgs {
     #[arg(short = 'l', long = "min-level")]
     pub min_level: Option<u8>,
 
-    /// Only rules mapped to this compliance framework (NIS2, SOC2, GDPR...)
+    /// Only rules mapped to this compliance framework (NIS2, SOC2, GDPR, ISO-27001...)
     #[arg(long = "framework", value_delimiter = ',')]
     pub frameworks: Vec<String>,
 
@@ -305,7 +309,7 @@ pub async fn run_quick_code(args: QuickScanArgs) -> Result<i32> {
         .map_err(|e| anyhow::anyhow!("{}", e))?;
 
     // Scan
-    let summary = super::watch::run_scan_pub("target", &provider, &files, &gathered);
+    let summary = super::watch::run_scan_pub(&shown_uri, &provider, &files, &gathered);
 
     // Output
     print!("{}", crate::output::format_output(&summary, &args.output, &shown_uri));
@@ -331,9 +335,9 @@ pub async fn run_quick_code(args: QuickScanArgs) -> Result<i32> {
             .collect::<Result<_>>()?;
         let now = chrono::Utc::now();
         let records = violations_to_records(&summary.violations, &provider, now);
-        let mut metrics = crate::save::flatten_gathered(&gathered, "target", &provider, now);
+        let mut metrics = crate::save::flatten_gathered(&gathered, &shown_uri, &provider, now);
         metrics.extend(crate::save::scan_count_metrics(
-            "target", &provider, summary.total, summary.passed, summary.failed, summary.not_evaluated, now,
+            &shown_uri, &provider, summary.total, summary.passed, summary.failed, summary.not_evaluated, now,
         ));
         match crate::save::save_all(&save_configs, &records, &metrics).await {
             Err(e) => eprintln!("Save error: {}", kxn_rules::secrets::redact_urls(&format!("{:#}", e))),
@@ -497,7 +501,7 @@ pub async fn run_monitor(args: MonitorArgs) -> Result<()> {
             }
         };
 
-        let summary = super::watch::run_scan_pub("target", &provider, &files, &gathered);
+        let summary = super::watch::run_scan_pub(&shown_uri, &provider, &files, &gathered);
 
         // Output
         match args.output.as_str() {
@@ -540,9 +544,9 @@ pub async fn run_monitor(args: MonitorArgs) -> Result<()> {
         if !save_configs.is_empty() {
             let now = chrono::Utc::now();
             let records = violations_to_records(&summary.violations, &provider, now);
-            let mut metrics = crate::save::flatten_gathered(&gathered, "target", &provider, now);
+            let mut metrics = crate::save::flatten_gathered(&gathered, &shown_uri, &provider, now);
             metrics.extend(crate::save::scan_count_metrics(
-                "target", &provider, summary.total, summary.passed, summary.failed, summary.not_evaluated, now,
+                &shown_uri, &provider, summary.total, summary.passed, summary.failed, summary.not_evaluated, now,
             ));
             if let Err(e) = crate::save::save_all(&save_configs, &records, &metrics)
                 .await
@@ -607,7 +611,7 @@ fn timestamp() -> String {
 /// Convert violations into ScanRecords for save backends
 /// `now` is also the timestamp of the cycle's count metrics: dashboards find
 /// the violations of a target's last cycle by that exact time.
-fn violations_to_records(
+pub(crate) fn violations_to_records(
     violations: &[super::watch::Violation],
     provider: &str,
     now: chrono::DateTime<chrono::Utc>,

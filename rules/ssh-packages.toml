@@ -29,6 +29,11 @@ framework = "GDPR"
 control = "32.1.b"
 section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.8"
+section = "Management of technical vulnerabilities"
+
 [[rules]]
 name = "ssh-packages-critical-upgradable"
 description = "Critical alert when more than 50 packages need upgrading"
@@ -54,6 +59,11 @@ section = "Detection of configuration changes and vulnerabilities"
 framework = "GDPR"
 control = "32.1.b"
 section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.8"
+section = "Management of technical vulnerabilities"
 
 [[rules]]
 name = "ssh-packages-security-libs"
@@ -81,3 +91,8 @@ section = "Detection of configuration changes and vulnerabilities"
 framework = "GDPR"
 control = "32.1.b"
 section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.8"
+section = "Management of technical vulnerabilities"

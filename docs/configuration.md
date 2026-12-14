@@ -69,7 +69,7 @@ min_level = 0          # Minimum severity: 0=info, 1=warning, 2=error, 3=fatal
 # include = ["ssh-cis-*"]      # Glob patterns: keep only these rule names
 # exclude = ["*-deprecated"]   # Glob patterns to exclude rules by name
 # tags = ["cis"]               # Keep only rules carrying all of these tags
-# frameworks = ["NIS2", "GDPR"] # Keep only rules mapped to one of these frameworks
+# frameworks = ["NIS2", "GDPR", "ISO-27001"] # Keep only rules mapped to one of these frameworks
 # source = "https://github.com/kexa-io/kxn-rules/archive/refs/heads/main.tar.gz"
 # refresh = "24h"              # How often downloaded rules are checked for changes
 ```
@@ -188,12 +188,12 @@ Supported `type` values:
 | `mssql` / `sqlserver`        | `mssql://user:pass@host:1433/db?trust_server_certificate=true` |
 | `elasticsearch` / `opensearch` | `elasticsearch://host:9200/index`                 |
 | `s3` / `gcs` / `azure`      | `s3://bucket/prefix`, `gs://bucket/prefix`, `az://container/prefix` |
-| `kafka`                      | `kafka://broker:8082/topic`                         |
+| `kafka`                      | `kafka://rest-proxy:8082/topic` (Kafka REST Proxy)  |
 | `eventhubs`                  | `eventhubs://namespace.servicebus.windows.net/hub`  |
 | `sns`                        | `sns://region/arn:aws:sns:region:account:topic`     |
 | `pubsub`                     | `pubsub://project/topic`                            |
-| `redis`                      | `redis://host:6379/channel`                         |
-| `splunkhec`                  | `splunkhec://host:8088/index` (HTTPS; token in `SPLUNK_HEC_TOKEN`) |
+| `redis`                      | `redis://[user:password@]host:6379/channel` (`XADD` + `PUBLISH`) |
+| `splunkhec`                  | `splunkhec://host:8088/index` (HTTPS, `?insecure=true` for a self-signed certificate; `splunkhec+http://` for plain HTTP; token in `SPLUNK_HEC_TOKEN`) |
 | `loki` / `grafana-loki`      | `loki://host:3100`, `loki+https://host`             |
 | `influxdb`                   | `influxdb://host:8086/bucket`                       |
 | `file` / `jsonl`             | `file:///path/to/results.jsonl`                     |
@@ -313,6 +313,17 @@ fatal   = ["slack://hooks.slack.com/services/${secret:aws:kxn-alerts/slack_fatal
 ```
 
 Routes add to the existing `webhook` settings; they do not replace them. The same deduplication window (`--alert-interval`) applies. Secrets are resolved in every route.
+
+## `[telemetry]` — usage statistics for runs using this file
+
+```toml
+[telemetry]
+enabled = false   # or true
+```
+
+Overrides each user's own `kxn telemetry on|off` answer for runs that use this
+kxn.toml; `DO_NOT_TRACK` and `KXN_TELEMETRY` still win over it. Unset leaves
+the choice to the user (off by default). See [telemetry](telemetry.md).
 
 ## Secret interpolation
 

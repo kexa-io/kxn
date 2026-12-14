@@ -1,0 +1,92 @@
+name: kxn-fixture-k8s-yaml
+runtime: yaml
+description: >
+  kxn test fixture: Kubernetes workloads, one hardened and two not, scanned
+  before deployment by `kxn pulumi://`. Never deployed.
+
+resources:
+  apps:
+    type: kubernetes:core/v1:Namespace
+    properties:
+      metadata:
+        name: apps
+
+  # Compliant: non-root, read-only root filesystem, limits, probes, its own
+  # service account, in its own namespace.
+  api:
+    type: kubernetes:apps/v1:Deployment
+    properties:
+      metadata:
+        name: api
+        namespace: apps
+      spec:
+        replicas: 2
+        selector:
+          matchLabels: { app: api }
+        template:
+          metadata:
+            labels: { app: api }
+          spec:
+            serviceAccountName: api
+            automountServiceAccountToken: false
+            securityContext:
+              runAsNonRoot: true
+              runAsUser: 10001
+            containers:
+              - name: api
+                image: ghcr.io/kexa-io/demo-api:1.4.2
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  readOnlyRootFilesystem: true
+                resources:
+                  requests: { cpu: 100m, memory: 128Mi }
+                  limits: { cpu: 500m, memory: 256Mi }
+                livenessProbe:
+                  httpGet: { path: /healthz, port: 8080 }
+                readinessProbe:
+                  httpGet: { path: /ready, port: 8080 }
+
+  # FINDINGS: host network, root user, no runAsNonRoot, default namespace,
+  # default service account with its token mounted, no resource limits.
+  legacy:
+    type: kubernetes:apps/v1:Deployment
+    properties:
+      metadata:
+        name: legacy
+        namespace: default
+      spec:
+        selector:
+          matchLabels: { app: legacy }
+        template:
+          metadata:
+            labels: { app: legacy }
+          spec:
+            hostNetwork: true
+            securityContext:
+              runAsUser: 0
+            containers:
+              - name: legacy
+                image: docker.io/library/nginx:1.27
+                securityContext:
+                  privileged: true
+
+  # FINDING: shares the host PID namespace. No namespace set, so the
+  # namespace rules are not evaluable before deployment.
+  debug:
+    type: kubernetes:core/v1:Pod
+    properties:
+      metadata:
+        name: debug
+      spec:
+        hostPID: true
+        serviceAccountName: debug
+        automountServiceAccountToken: false
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1000
+        containers:
+          - name: shell
+            image: docker.io/library/busybox:1.37
+            command: ["sleep", "3600"]
+            resources:
+              limits: { cpu: 100m, memory: 64Mi }

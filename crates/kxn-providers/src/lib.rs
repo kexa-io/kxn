@@ -10,6 +10,7 @@ pub mod http;
 pub mod kubeconfig;
 pub mod native;
 pub mod profile;
+pub mod pulumi;
 pub mod secrets;
 pub mod terraform;
 pub mod traits;

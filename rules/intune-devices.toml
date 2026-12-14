@@ -46,6 +46,11 @@ object = "intune_managed_devices"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.1"
+  section = "User endpoint devices"
+
 
 [[rules]]
 name = "intune-device-encrypted"
@@ -82,6 +87,11 @@ object = "intune_managed_devices"
   framework = "GDPR"
   control = "32.1.a"
   section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 
 [[rules]]
@@ -120,6 +130,11 @@ object = "intune_managed_devices"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.1"
+  section = "User endpoint devices"
+
 
 [[rules]]
 name = "intune-device-checked-in-30-days"
@@ -157,6 +172,11 @@ object = "intune_managed_devices"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
 
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
+
 
 [[rules]]
 name = "intune-compliance-policy-per-platform"
@@ -193,3 +213,8 @@ object = "tenant"
   framework = "GDPR"
   control = "32.1.b"
   section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.1"
+  section = "User endpoint devices"

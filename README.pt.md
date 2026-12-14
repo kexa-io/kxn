@@ -232,4 +232,4 @@ Os dados de CVE são provenientes de feeds públicos (NVD, CISA, EPSS) e podem e
 
 ## Licença
 
-[MIT](LICENSE)
+[Apache-2.0](LICENSE)

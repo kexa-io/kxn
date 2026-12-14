@@ -288,7 +288,7 @@ jobs:
             desc "Kexa Next Gen — multi-cloud compliance scanner in Rust"
             homepage "https://github.com/kexa-io/kxn"
             version "VERSION_PLACEHOLDER"
-            license "MIT"
+            license "Apache-2.0"
 
             on_macos do
               on_intel do

@@ -2,6 +2,7 @@
 name = "kxn-rules"
 version = "0.67.0"
 edition = "2021"
+license.workspace = true
 
 [dependencies]
 kxn-core = { workspace = true }

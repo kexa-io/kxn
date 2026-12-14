@@ -21,6 +21,7 @@ pub mod output;
 pub mod pdf;
 pub mod remediation;
 mod save;
+pub mod telemetry;
 pub mod table;
 pub mod utils;
 
@@ -52,6 +53,8 @@ enum Commands {
     Top(commands::get::TopArgs),
     /// Build an infrastructure graph (nodes + edges) with inter-object relations
     Graph(commands::graph::GraphArgs),
+    /// Attack paths of an AWS account: internet or principal -> admin / public data
+    Paths(commands::paths::PathsArgs),
     /// List rules from TOML files
     ListRules(commands::list_rules::ListRulesArgs),
     /// List available providers
@@ -83,6 +86,40 @@ enum Commands {
     Remediate(commands::remediate::RemediateArgs),
     /// Kubernetes CPU/memory right-sizing: usage vs requests → recommendations (text, json, toon, pdf)
     Recommend(commands::recommend::RecommendArgs),
+    /// Anonymous usage statistics (opt-in): kxn telemetry on|off|status
+    Telemetry(telemetry::TelemetryArgs),
+}
+
+impl Commands {
+    /// The command name telemetry reports, `None` for no event.
+    fn telemetry_name(&self) -> Option<&'static str> {
+        Some(match self {
+            Commands::Init(_) => "init",
+            Commands::Check(_) => "check",
+            Commands::Scan(_) => "scan",
+            Commands::Gather(_) => "gather",
+            Commands::Get(_) => "get",
+            Commands::Top(_) => "top",
+            Commands::Graph(_) => "graph",
+            Commands::ListRules(_) => "list-rules",
+            Commands::ListProviders(_) => "list-providers",
+            Commands::Serve(a) if a.mcp => "mcp",
+            Commands::Serve(_) => "serve",
+            Commands::Rules(_) => "rules",
+            Commands::Logs(_) => "logs",
+            Commands::Update(_) => "update",
+            Commands::Watch { action: None, .. } => "watch",
+            Commands::Watch { .. } => "watch-service",
+            Commands::Monitor(_) => "monitor",
+            Commands::ListTargets(_) => "list-targets",
+            Commands::CveUpdate(_) => "cve-update",
+            Commands::Tools(_) => "tools",
+            Commands::Remediate(_) => "remediate",
+            Commands::Recommend(_) => "recommend",
+            Commands::Paths(_) => "paths",
+            Commands::Telemetry(_) => return None,
+        })
+    }
 }
 
 /// Does this first argument name a target rather than a subcommand?
@@ -110,6 +147,7 @@ fn parse_quick_args(args: Vec<String>) -> Result<commands::monitor::QuickScanArg
     let mut frameworks: Vec<String> = Vec::new();
     let mut output = "text".to_string();
     let mut verbose = false;
+    let mut preview_file = None;
 
     let mut i = 2;
     while i < args.len() {
@@ -159,6 +197,12 @@ fn parse_quick_args(args: Vec<String>) -> Result<commands::monitor::QuickScanArg
                     saves.push(args[i].clone());
                 }
             }
+            "--preview-file" => {
+                i += 1;
+                if i < args.len() {
+                    preview_file = Some(PathBuf::from(&args[i]));
+                }
+            }
             "-v" | "--verbose" => verbose = true,
             "--json" => output = "json".to_string(),
             // An unknown flag used to be skipped silently, so `--tag cis` or
@@ -166,11 +210,16 @@ fn parse_quick_args(args: Vec<String>) -> Result<commands::monitor::QuickScanArg
             // had filtered.
             other => anyhow::bail!(
                 "Unknown option '{}' for a quick scan. Supported: --compliance, --alert, \
-                 --save, --metrics, -R/--rules, -l/--min-level, --framework, -o/--output, --json, -v/--verbose",
+                 --save, --metrics, -R/--rules, -l/--min-level, --framework, -o/--output, --json, -v/--verbose, \
+                 --preview-file (pulumi:// only)",
                 other
             ),
         }
         i += 1;
+    }
+
+    if preview_file.is_some() && !uri.starts_with("pulumi://") {
+        anyhow::bail!("--preview-file only applies to a pulumi:// target");
     }
 
     if !QUICK_OUTPUT_FORMATS.contains(&output.as_str()) {
@@ -192,6 +241,7 @@ fn parse_quick_args(args: Vec<String>) -> Result<commands::monitor::QuickScanArg
         frameworks,
         output,
         verbose,
+        preview_file,
     })
 }
 
@@ -216,29 +266,46 @@ async fn main() -> Result<()> {
     // Quick scan: `kxn postgresql://user:pass@host:5432`
     let raw_args: Vec<String> = std::env::args().collect();
     if raw_args.len() > 1 && looks_like_uri(&raw_args[1]) {
+        telemetry::begin("quick-scan", &raw_args);
         let args = parse_quick_args(raw_args)?;
         update_notice::start();
-        let uris = targets::expand(&args.uri).await?;
-        let mut worst = 0;
-        for uri in &uris {
-            if uris.len() > 1 {
-                println!("\n=== {} ===", uri);
-            }
-            let code = commands::monitor::run_quick_code(commands::monitor::QuickScanArgs {
-                uri: uri.clone(),
-                ..args.clone()
-            })
-            .await;
-            worst = worst.max(match code {
-                Ok(c) => c,
-                Err(e) if uris.len() > 1 => {
-                    eprintln!("  skipped: {}", targets::short_error(&e));
-                    2
+        let outcome: Result<i32> = async {
+            let uris = targets::expand(&args.uri).await?;
+            let mut worst = 0;
+            for uri in &uris {
+                if uris.len() > 1 {
+                    println!("\n=== {} ===", uri);
                 }
-                Err(e) => return Err(e),
-            });
+                let one = commands::monitor::QuickScanArgs {
+                    uri: uri.clone(),
+                    ..args.clone()
+                };
+                let code = if uri.starts_with("pulumi://") {
+                    commands::pulumi::run_quick(one).await
+                } else {
+                    commands::monitor::run_quick_code(one).await
+                };
+                worst = worst.max(match code {
+                    Ok(c) => c,
+                    Err(e) if uris.len() > 1 => {
+                        eprintln!("  skipped: {}", targets::short_error(&e));
+                        2
+                    }
+                    Err(e) => return Err(e),
+                });
+            }
+            Ok(worst)
         }
-        update_notice::finish().await;
+        .await;
+        let (result, worst) = match outcome {
+            Ok(w) => (Ok(()), w),
+            Err(e) => (Err(e), 0),
+        };
+        tokio::join!(
+            update_notice::finish(),
+            telemetry::finish_with(telemetry::quick_outcome(&result, worst))
+        );
+        result?;
         if worst != 0 {
             std::process::exit(worst);
         }
@@ -255,6 +322,9 @@ async fn main() -> Result<()> {
     if let Some(path) = &cli.config {
         config::set_explicit_config(path.clone());
     }
+    if let Some(name) = cli.command.telemetry_name() {
+        telemetry::begin(name, &raw_args);
+    }
 
     let result = match cli.command {
         Commands::Init(args) => commands::init::run(args).await,
@@ -264,6 +334,7 @@ async fn main() -> Result<()> {
         Commands::Get(args) => commands::get::run_get(args).await,
         Commands::Top(args) => commands::get::run_top(args).await,
         Commands::Graph(args) => commands::graph::run(args).await,
+        Commands::Paths(args) => commands::paths::run(args).await,
         Commands::ListRules(args) => commands::list_rules::run(args),
         Commands::ListProviders(args) => commands::list_providers::run(args),
         Commands::Serve(mut args) => {
@@ -286,7 +357,8 @@ async fn main() -> Result<()> {
         Commands::Tools(args) => commands::tools::run(args),
         Commands::Remediate(args) => commands::remediate::run(args).await,
         Commands::Recommend(args) => commands::recommend::run(args, cli.config).await,
+        Commands::Telemetry(args) => telemetry::run(args),
     };
-    update_notice::finish().await;
+    tokio::join!(update_notice::finish(), telemetry::finish(&result));
     result
 }
