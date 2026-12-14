@@ -371,7 +371,7 @@ origin = "kxn-prod"
 # docker-compose.yml
 services:
   kxn-monitor:
-    image: kexa/kxn:v0.67.0
+    image: kexa/kxn:v0.68.0
     restart: unless-stopped
     volumes:
       - ./kxn.toml:/etc/kxn/kxn.toml:ro
