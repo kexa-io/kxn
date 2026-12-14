@@ -7,7 +7,7 @@
 //! control fails when any target fails any of its rules, and the report lists
 //! each failing (target, rule) pair so the evidence can be traced back.
 
-use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 use kxn_rules::{same_framework, RuleFile};
 use serde::Serialize;
@@ -123,9 +123,13 @@ struct ControlAcc {
     checks: BTreeMap<(usize, String), Verdict>,
 }
 
+/// Rules that failed, rules that passed, and (violating resources, level) of
+/// each failing rule, for one target.
+type TargetVerdicts<'a> = (HashSet<&'a str>, HashSet<&'a str>, HashMap<&'a str, (usize, String)>);
+
 pub fn build(targets: &[TargetResult], frameworks: &[String], generated_at: String) -> Report {
     // Verdict and violating resource count of every rule, per target.
-    let per_target: Vec<(HashSet<&str>, HashSet<&str>, HashMap<&str, (usize, String)>)> = targets
+    let per_target: Vec<TargetVerdicts> = targets
         .iter()
         .map(|t| match &t.summary {
             Some(s) => {
@@ -272,16 +276,36 @@ pub fn build(targets: &[TargetResult], frameworks: &[String], generated_at: Stri
         reports.push(out);
     }
 
+    // Counted per rule, like the controls: the scan summary counts failed
+    // resources, which would not add up with the rule total.
     let target_status = targets
         .iter()
-        .map(|t| TargetStatus {
-            name: t.name.clone(),
-            provider: t.provider.clone(),
-            rules: t.files.iter().map(|(_, rf)| rf.rules.len()).sum(),
-            passed: t.summary.as_ref().map_or(0, |s| s.passed),
-            failed: t.summary.as_ref().map_or(0, |s| s.failed),
-            not_evaluated: t.summary.as_ref().map_or(0, |s| s.not_evaluated),
-            error: t.error.clone(),
+        .zip(&per_target)
+        .map(|(t, (failing, skipped, _))| {
+            let names: HashSet<&str> = t
+                .files
+                .iter()
+                .flat_map(|(_, rf)| rf.rules.iter().map(|r| r.name.as_str()))
+                .collect();
+            let (mut passed, mut failed, mut not_evaluated) = (0, 0, 0);
+            for n in &names {
+                if t.summary.is_none() || (skipped.contains(n) && !failing.contains(n)) {
+                    not_evaluated += 1;
+                } else if failing.contains(n) {
+                    failed += 1;
+                } else {
+                    passed += 1;
+                }
+            }
+            TargetStatus {
+                name: t.name.clone(),
+                provider: t.provider.clone(),
+                rules: names.len(),
+                passed,
+                failed,
+                not_evaluated,
+                error: t.error.clone(),
+            }
         })
         .collect();
 
@@ -315,7 +339,14 @@ pub fn render_text(r: &Report) -> String {
             Some(e) => out.push_str(&format!("  {RED}not scanned{RESET}  {} ({}): {e}\n", t.name, t.provider)),
             None => out.push_str(&format!(
                 "  {}  {} ({}): {} rules, {GREEN}{} passed{RESET}, {RED}{} failed{RESET}, {} not evaluated\n",
-                if t.failed > 0 { format!("{RED}fail{RESET}       ") } else { format!("{GREEN}pass{RESET}       ") },
+                if t.failed > 0 {
+                    format!("{RED}fail{RESET}       ")
+                } else if t.passed == 0 {
+                    // Nothing could be checked: not a pass.
+                    format!("{YELLOW}n/e{RESET}        ")
+                } else {
+                    format!("{GREEN}pass{RESET}       ")
+                },
                 t.name,
                 t.provider,
                 t.rules,

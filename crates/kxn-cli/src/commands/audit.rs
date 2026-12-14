@@ -164,7 +164,7 @@ async fn scan_one(p: Planned, args: &AuditArgs, rules_dir: &std::path::Path) -> 
         Ok(gathered) => {
             result.summary = Some(super::watch::run_scan_pub(
                 &p.name,
-                &p.provider,
+                super::monitor::rules_provider(&p.provider),
                 &result.files,
                 &gathered,
             ));
