@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.69.0](https://github.com/kexa-io/kxn/compare/v0.68.0...v0.69.0) (2026-12-14)
+
+
+### Features
+
+* **audit:** one compliance report across every target, audit guide ([#328](https://github.com/kexa-io/kxn/issues/328)) ([0e06000](https://github.com/kexa-io/kxn/commit/0e06000e64e50da8f5597b43e746f9e8a5e9faf9))
+
 ## [0.68.0](https://github.com/kexa-io/kxn/compare/v0.67.0...v0.68.0) (2026-12-14)
 
 
