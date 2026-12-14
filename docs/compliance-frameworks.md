@@ -33,6 +33,10 @@ A.8.16). The rules left out are tuning advice (a missing index, a storage
 engine) and API hygiene (a content type, a deprecation header). DORA, CIS, CISA SCuBA,
 PCI DSS and NIST 800-53 mappings are kept where the packs had them.
 
+To audit a whole infrastructure (every system in scope, one report by
+control across all of them), see [preparing a SOC 2 or NIS2 audit](compliance-audit.md)
+and `kxn audit`.
+
 ## Scan one framework
 
 `--framework` keeps the rules mapped to a framework and adds a per-control

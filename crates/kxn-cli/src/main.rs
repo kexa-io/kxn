@@ -15,6 +15,7 @@ pub const VERSION: &str = match option_env!("KXN_BUILD_VERSION") {
 mod targets;
 mod update_notice;
 mod commands;
+mod audit_report;
 mod compliance_report;
 pub mod config;
 pub mod output;
@@ -41,6 +42,8 @@ struct Cli {
 enum Commands {
     /// Initialize kxn: install the binary and register the MCP server with your AI agents
     Init(commands::init::InitArgs),
+    /// Scan every target once and report by compliance control (SOC 2, NIS2, ISO 27001...)
+    Audit(commands::audit::AuditArgs),
     /// Check a JSON resource against TOML rules (zero infra)
     Check(commands::check::CheckArgs),
     /// Scan resources from providers against rules
@@ -95,6 +98,7 @@ impl Commands {
     fn telemetry_name(&self) -> Option<&'static str> {
         Some(match self {
             Commands::Init(_) => "init",
+            Commands::Audit(_) => "audit",
             Commands::Check(_) => "check",
             Commands::Scan(_) => "scan",
             Commands::Gather(_) => "gather",
@@ -328,6 +332,7 @@ async fn main() -> Result<()> {
 
     let result = match cli.command {
         Commands::Init(args) => commands::init::run(args).await,
+        Commands::Audit(args) => commands::audit::run(args, cli.config).await,
         Commands::Check(args) => commands::check::run(args).await,
         Commands::Scan(args) => commands::scan::run(args).await,
         Commands::Gather(args) => commands::gather::run(args).await,
