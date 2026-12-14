@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.68.0](https://github.com/kexa-io/kxn/compare/v0.67.0...v0.68.0) (2026-12-14)
+
+
+### Features
+
+* **aws:** AWS depth, ISO 27001 and attack paths ([#317](https://github.com/kexa-io/kxn/issues/317)) ([e0b8bc6](https://github.com/kexa-io/kxn/commit/e0b8bc637732ef0abdeb18b632b2601ae4e4d124))
+* **compliance:** SOC 2 availability, finer access criteria, Proxmox security pack ([#325](https://github.com/kexa-io/kxn/issues/325)) ([5f74f00](https://github.com/kexa-io/kxn/commit/5f74f0004722c688c36c111730edb734068a7c16))
+* **pulumi:** scan Pulumi programs before deployment ([#318](https://github.com/kexa-io/kxn/issues/318)) ([ab2b345](https://github.com/kexa-io/kxn/commit/ab2b345b95fa931e65499c82b1741364396eb40d))
+* **telemetry:** opt-in anonymous usage statistics ([#319](https://github.com/kexa-io/kxn/issues/319)) ([ee2feed](https://github.com/kexa-io/kxn/commit/ee2feed5bc70de9fde6a5f84ba6e86d91b5b7991))
+
+
+### Bug Fixes
+
+* **deps:** lettre 0.11.26, p521 0.14.1 (RUSTSEC-2026-0662, -0665 to -0669) ([#329](https://github.com/kexa-io/kxn/issues/329)) ([6620f1a](https://github.com/kexa-io/kxn/commit/6620f1a3c02461a39cd3fb08e111b1032d2a34a9))
+* **save:** make the streaming, search and cloud backends work against real servers ([#316](https://github.com/kexa-io/kxn/issues/316)) ([25f4776](https://github.com/kexa-io/kxn/commit/25f4776b7143edc1642d5c277b57459ace3d413d))
+* **telemetry:** name the paths command so develop builds again ([#320](https://github.com/kexa-io/kxn/issues/320)) ([8ad73c1](https://github.com/kexa-io/kxn/commit/8ad73c13c5b42cd4a90668c0fd22e1e2cc099a35))
+
 ## [0.67.0](https://github.com/kexa-io/kxn/compare/v0.66.0...v0.67.0) (2026-11-27)
 
 
