@@ -131,6 +131,34 @@ kxn azure://<subscription-id> --framework gdpr   # GDPR rules only, then a table
 
 Scans only read. Fixes run only when you ask for them: `kxn remediate`, `kxn watch --remediate`, or the `kxn_remediate` tool of the MCP server.
 
+## Compliance audit: SOC 2, NIS2, ISO 27001 across the whole infrastructure
+
+List every system in scope in `kxn.toml` (cloud accounts, Microsoft 365 or
+Google Workspace, GitHub, clusters, Proxmox nodes, servers, databases), then
+one command scans them all and reports by control, across every target:
+
+```bash
+kxn audit --framework soc2 -o html --output-file soc2-audit.html
+kxn audit --framework nis2,iso27001 -o markdown
+kxn audit ssh://root@pve01 k8s://prod --framework soc2   # or targets on the command line
+```
+
+```
+SOC2 | 11 controls, 4 failing | 1287 checks: 1050 passed, 41 failed, 196 not evaluated
+  Control     Section                                                 Pass    Fail     N/E  Status
+  A1.2        Backup and recovery infrastructure                          4       0      12  PASS
+  CC6.1       Logical access security and encryption                    310      12      40  FAIL
+  CC6.3       Role-based access, least privilege and segregation of     118       6       9  FAIL
+```
+
+A control fails when any target fails any of its rules, and the HTML,
+Markdown and JSON reports list each failing target and rule under it. A
+target kxn could not reach is listed as not scanned, never silently dropped.
+For a SOC 2 Type II period, `kxn watch` with a `[[save]]` backend keeps every
+dated scan. kxn covers the technical controls; policies, risk analysis and
+training stay with your ISMS. Step by step:
+[preparing a SOC 2 or NIS2 audit](docs/compliance-audit.md).
+
 ## Keep watching
 
 List your targets in `./kxn.toml` ([example](kxn.toml.example)), download the

@@ -1403,6 +1403,8 @@ Runs the same checks as the `ssh` provider but against the machine kxn itself is
 
 **URI scheme:** `local://`
 
+`kxn local://` and `kxn audit` judge it with the `ssh` rule packs.
+
 **Resource types (19):** `sshd_config`, `sysctl`, `users`, `services`, `file_permissions`, `os_info`, `packages`, `apache_config`, `apache_permissions`, `nginx_config`, `nginx_permissions`, `pam_config`, `audit_config`, `firewall_config`, `filesystem_config`, `auth_stats`, `fail2ban_status`, `listening_ports`, `proxmox_config` (same parsers as `ssh`, run locally). Not available locally: `system_stats`, `packages_cve`, `logs`, `kubelet_config`, `k8s_master_config`, `user_audit`.
 
 ## Terraform Providers (3000+)

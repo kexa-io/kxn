@@ -101,10 +101,12 @@ kxn ssh://root@server --framework nis2            # NIS2 rules only, then a tabl
 kxn azure://<subscription> --framework gdpr,soc2  # several frameworks (rgpd = gdpr)
 kxn list-rules -R rules --framework soc2          # the rules that count for SOC 2
 kxn k8s://prod --framework iso                    # ISO 27001:2022, a table per Annex A control
+kxn audit --framework soc2 -o html --output-file soc2.html   # every [[targets]] of kxn.toml, one report by control
 ```
 
 Every security rule maps to NIS2 (art. 21(2)), SOC 2, GDPR and ISO/IEC
-27001:2022 Annex A, on every provider. See [Compliance frameworks](compliance-frameworks.md).
+27001:2022 Annex A, on every provider. See [Compliance frameworks](compliance-frameworks.md),
+and [preparing a SOC 2 or NIS2 audit](compliance-audit.md) for the whole infrastructure.
 
 ## Fix violations
 
