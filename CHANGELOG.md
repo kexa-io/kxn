@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.70.0](https://github.com/kexa-io/kxn/compare/v0.69.0...v0.70.0) (2026-12-16)
+
+
+### Features
+
+* **github:** collect container images from repositories, detect CVE-2026-119618 ([#237](https://github.com/kexa-io/kxn/issues/237)) ([6fdc731](https://github.com/kexa-io/kxn/commit/6fdc7314888ed06881a83bf5775a4feadf81a228))
+
+
+### Bug Fixes
+
+* **github:** read rulesets, security settings and open alerts correctly ([#322](https://github.com/kexa-io/kxn/issues/322)) ([8209e7a](https://github.com/kexa-io/kxn/commit/8209e7a04e7ce6e71b44b3393c7ef6063d1dd596))
+* **rules:** detect HTTP/2 for CVE-2026-119618 from the Upgrade header ([#236](https://github.com/kexa-io/kxn/issues/236)) ([0e2464f](https://github.com/kexa-io/kxn/commit/0e2464f4c911f69b3870179e2a4d2463b678e74e))
+* **update:** keep rules in the user's cache under sudo, verify the binary ([#333](https://github.com/kexa-io/kxn/issues/333)) ([6cc1182](https://github.com/kexa-io/kxn/commit/6cc118210939c8ea700b16b4220273056b5444d7))
+
 ## [0.69.0](https://github.com/kexa-io/kxn/compare/v0.68.0...v0.69.0) (2026-12-14)
 
 

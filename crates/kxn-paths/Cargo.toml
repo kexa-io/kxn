@@ -1,6 +1,6 @@
 [package]
 name = "kxn-paths"
-version = "0.69.0"
+version = "0.70.0"
 edition = "2021"
 description = "Attack path analysis over a gathered cloud inventory (pure functions, no I/O)."
 
