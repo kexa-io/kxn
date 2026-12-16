@@ -94,6 +94,20 @@ kxn ssh://root@server -o minimal             # condensed summary by level
 
 Quick-scan formats: `text`, `json`, `csv`, `toml`, `html`, `minimal`, `quiet`, `compact`, `ia`. SARIF is produced by `kxn scan --output sarif` (resources as JSON on stdin).
 
+## Updating kxn
+
+```bash
+kxn update                     # what would change: binary, rules, CVE database
+kxn update --apply             # apply; rules and CVE database go to your ~/.cache/kxn
+sudo kxn update --apply        # binary in /usr/local/bin: replaced as root, rules and CVE
+                               # database still updated for the user who ran sudo
+```
+
+The downloaded binary is installed only if its SHA-256 matches the release's
+`checksums.txt`. Without write access to the binary's directory, `kxn update
+--apply` updates the rules and the CVE database and prints the `sudo` command
+for the binary. Homebrew installs update with `brew upgrade kxn`.
+
 ## Compliance frameworks
 
 ```bash
