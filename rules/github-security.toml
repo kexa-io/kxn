@@ -535,6 +535,11 @@ object = "repositories"
   control = "A.8.8"
   section = "Management of technical vulnerabilities"
 
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
 [[rules]]
 name = "github-sec-repo-13-no-open-critical-code-scanning-alerts"
 description = "Ensure no critical, high or error code scanning alert is left open (no analysis is reported by repo-14)"
@@ -563,6 +568,11 @@ object = "repositories"
   control = "A.8.28"
   section = "Secure coding"
 
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
 [[rules]]
 name = "github-sec-repo-14-code-scanning-enabled"
 description = "Ensure code scanning (e.g. CodeQL) has analysed the repository"
@@ -588,6 +598,11 @@ object = "repositories"
   framework = "ISO-27001"
   control = "A.8.28"
   section = "Secure coding"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
 
 [[rules]]
 name = "github-sec-repo-9-signed-commits"
