@@ -48,6 +48,7 @@ pub async fn save(
                 "provider": m.provider,
                 "resource_type": m.resource_type,
                 "metric_name": m.metric_name,
+                "object": m.object,
                 "value_num": m.value_num,
                 "value_str": m.value_str,
                 "timestamp": m.timestamp.to_rfc3339(),
@@ -62,16 +63,14 @@ pub async fn save(
     let payload = serde_json::json!({ "records": kafka_records });
     let url = format!("http://{}/topics/{}", broker, topic);
 
-    client
+    let resp = client
         .post(&url)
         .header("Content-Type", "application/vnd.kafka.json.v2+json")
         .json(&payload)
         .send()
-        .await?
-        .error_for_status()
-        .context("Kafka REST Proxy error")?;
+        .await?;
 
-    Ok(())
+    super::check_http_response(resp, "Kafka REST Proxy").await
 }
 
 pub async fn save_logs(config: &SaveConfig, logs: &[LogRecord]) -> Result<()> {
@@ -104,16 +103,14 @@ pub async fn save_logs(config: &SaveConfig, logs: &[LogRecord]) -> Result<()> {
     let payload = serde_json::json!({ "records": kafka_records });
     let url = format!("http://{}/topics/{}-logs", broker, topic);
 
-    client
+    let resp = client
         .post(&url)
         .header("Content-Type", "application/vnd.kafka.json.v2+json")
         .json(&payload)
         .send()
-        .await?
-        .error_for_status()
-        .context("Kafka REST Proxy error")?;
+        .await?;
 
-    Ok(())
+    super::check_http_response(resp, "Kafka REST Proxy").await
 }
 
 fn parse_kafka_url(url: &str) -> Result<(String, String)> {

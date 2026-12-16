@@ -126,9 +126,9 @@ Lookup : < 1 ms par package. Hors-ligne. Compatible air-gap.
 
 Slack, Discord, Teams, Email (SMTP), SMS (Twilio), Jira, PagerDuty, Opsgenie, ServiceNow, Linear, Splunk On-Call, Zendesk, Kafka, Webhook generique.
 
-## Backends de sauvegarde (16)
+## Backends de sauvegarde (19)
 
-PostgreSQL, MySQL, MongoDB, Elasticsearch, OpenSearch, S3, GCS, Azure Blob, Kafka, Event Hubs, SNS, Pub/Sub, Redis, Splunk HEC, InfluxDB, fichier JSONL.
+PostgreSQL, MySQL, MongoDB, Cassandra, SQL Server, Elasticsearch, OpenSearch, S3, GCS, Azure Blob, Kafka, Event Hubs, SNS, Pub/Sub, Redis, Splunk HEC, InfluxDB, Grafana Loki, fichier JSONL.
 
 ## Regles
 
@@ -231,4 +231,4 @@ Les donnees CVE proviennent de feeds publics (NVD, CISA, EPSS) et peuvent etre i
 
 ## Licence
 
-[BSL 1.1](LICENSE) — Gratuit pour usage non-concurrent. Passage a Apache 2.0 le 25/03/2030.
+[Apache-2.0](LICENSE)

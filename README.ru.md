@@ -126,9 +126,9 @@ kxn ssh://root@server             # detects CVEs in installed packages (dpkg/rpm
 
 Slack, Discord, Teams, Email (SMTP), SMS (Twilio), Jira, PagerDuty, Opsgenie, ServiceNow, Linear, Splunk On-Call, Zendesk, Kafka, Generic webhook.
 
-## Бэкенды сохранения (16)
+## Бэкенды сохранения (19)
 
-PostgreSQL, MySQL, MongoDB, Elasticsearch, OpenSearch, S3, GCS, Azure Blob, Kafka, Event Hubs, SNS, Pub/Sub, Redis, Splunk HEC, InfluxDB, JSONL file.
+PostgreSQL, MySQL, MongoDB, Cassandra, SQL Server, Elasticsearch, OpenSearch, S3, GCS, Azure Blob, Kafka, Event Hubs, SNS, Pub/Sub, Redis, Splunk HEC, InfluxDB, Grafana Loki, JSONL file.
 
 ## Правила
 
@@ -232,4 +232,4 @@ cargo test
 
 ## Лицензия
 
-[BSL 1.1](LICENSE) — бесплатно для неконкурентного использования. Переход на Apache 2.0 25.03.2030.
+[Apache-2.0](LICENSE)

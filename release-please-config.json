@@ -43,6 +43,11 @@
         },
         {
           "type": "toml",
+          "path": "crates/kxn-paths/Cargo.toml",
+          "jsonpath": "$.package.version"
+        },
+        {
+          "type": "toml",
           "path": "Cargo.lock",
           "jsonpath": "$.package[?(@.name.value=='kxn-cli')].version"
         },
@@ -59,6 +64,11 @@
         {
           "type": "toml",
           "path": "Cargo.lock",
+          "jsonpath": "$.package[?(@.name.value=='kxn-paths')].version"
+        },
+        {
+          "type": "toml",
+          "path": "Cargo.lock",
           "jsonpath": "$.package[?(@.name.value=='kxn-providers')].version"
         },
         {
@@ -70,7 +80,24 @@
           "type": "toml",
           "path": "Cargo.lock",
           "jsonpath": "$.package[?(@.name.value=='kxn-wasm')].version"
-        }
+        },
+        "deploy/kubernetes/kxn-watch-readonly.yaml",
+        "deploy/kubernetes/kxn-pod-monitor.yaml",
+        "deploy/helm/kxn-stack/values.yaml",
+        { "type": "generic", "path": "deploy/helm/kxn-stack/Chart.yaml" },
+        { "type": "generic", "path": "deploy/helm/kxn-monitor/Chart.yaml" },
+        { "type": "generic", "path": "deploy/helm/kxn-stack/charts/kxn-monitor/Chart.yaml" },
+        { "type": "generic", "path": "deploy/helm/kxn-logs/Chart.yaml" },
+        { "type": "generic", "path": "docs/ai-install-prompt.md" },
+        { "type": "generic", "path": "docs/alerting-and-saving.md" },
+        { "type": "generic", "path": "docs/event-driven.md" },
+        { "type": "generic", "path": "docs/getting-started.md" },
+        { "type": "generic", "path": "docs/kubernetes-pod-monitor.md" },
+        { "type": "generic", "path": "docs/kubernetes-rotation-azure.md" },
+        { "type": "generic", "path": "docs/kubernetes-rotation-gcp.md" },
+        { "type": "generic", "path": "docs/providers.md" },
+        { "type": "generic", "path": "docs/reference.md" },
+        { "type": "generic", "path": "README.md" }
       ]
     }
   }

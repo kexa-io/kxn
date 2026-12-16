@@ -1,5 +1,167 @@
 # Changelog
 
+## [0.67.0](https://github.com/kexa-io/kxn/compare/v0.66.0...v0.67.0) (2026-11-27)
+
+
+### Features
+
+* **compliance:** NIS2, SOC 2 and GDPR on every platform, --framework report ([#313](https://github.com/kexa-io/kxn/issues/313)) ([1cd6363](https://github.com/kexa-io/kxn/commit/1cd636342823b35f424b08f07b7be246fb5f9e3d))
+
+
+### Bug Fixes
+
+* **save:** never quote a URI password in save backend errors ([#312](https://github.com/kexa-io/kxn/issues/312)) ([7f00553](https://github.com/kexa-io/kxn/commit/7f00553c61538eb23f6f6769d203ba9a500bba6f))
+
+## [0.66.0](https://github.com/kexa-io/kxn/compare/v0.65.0...v0.66.0) (2026-11-27)
+
+
+### Features
+
+* **save:** logs to MySQL and MongoDB, new Cassandra and SQL Server backends ([#309](https://github.com/kexa-io/kxn/issues/309)) ([af3e03b](https://github.com/kexa-io/kxn/commit/af3e03b6e1ff6d27ca4fb0f3ae1af301b9218806))
+
+## [0.65.0](https://github.com/kexa-io/kxn/compare/v0.64.0...v0.65.0) (2026-11-24)
+
+
+### Features
+
+* **save:** store each cycle's pass/fail counts; dashboards read the last cycle per target ([#300](https://github.com/kexa-io/kxn/issues/300)) ([ee901e1](https://github.com/kexa-io/kxn/commit/ee901e11d9e3407f1d7d389d73d443b90cc44653))
+
+
+### Bug Fixes
+
+* **cli:** "1 file" instead of "1 files" in scan and rules output ([#302](https://github.com/kexa-io/kxn/issues/302)) ([9946eca](https://github.com/kexa-io/kxn/commit/9946eca77643441b9c42520a316f2e7dbf33387c))
+* **config:** report unknown kxn.toml keys instead of ignoring them ([#292](https://github.com/kexa-io/kxn/issues/292)) ([d89a927](https://github.com/kexa-io/kxn/commit/d89a927966eb2b1719902a749591f782121b8298))
+* **cve:** keep open CVEs on installed packages ([#295](https://github.com/kexa-io/kxn/issues/295)) ([2a964f1](https://github.com/kexa-io/kxn/commit/2a964f1472aab27e161264473221ea1334f3aac2))
+* kxn-stack dashboards never imported, Ubuntu CVE tracker empty, and five more ([#297](https://github.com/kexa-io/kxn/issues/297)) ([6a49dda](https://github.com/kexa-io/kxn/commit/6a49dda4dcea4b874cd5934df1bc06e57e4c73c2))
+* **release:** bump only the marked appVersion line of the Helm charts ([#305](https://github.com/kexa-io/kxn/issues/305)) ([e7dc66c](https://github.com/kexa-io/kxn/commit/e7dc66ce4e9686226c96b664c27f7c1be468e8d8))
+* **remediate:** fail on commands that exit non-zero and on failed fixes ([#293](https://github.com/kexa-io/kxn/issues/293)) ([70374d9](https://github.com/kexa-io/kxn/commit/70374d9a8ccebc50be93a5b42c0f32fa258c3ab9))
+* secrets in logs, Twilio sender, provider aliases and six more audit findings ([#296](https://github.com/kexa-io/kxn/issues/296)) ([de898f8](https://github.com/kexa-io/kxn/commit/de898f83be4a023ef55f481b7981284fd308f2cb))
+* **webhook:** send /event violations to the --save and --alert channels ([#294](https://github.com/kexa-io/kxn/issues/294)) ([ce33a7c](https://github.com/kexa-io/kxn/commit/ce33a7c10cd44a726f2966ccc02d2e3021dd4ad7))
+
+## [0.64.0](https://github.com/kexa-io/kxn/compare/v0.63.0...v0.64.0) (2026-11-23)
+
+
+### Features
+
+* **cassandra:** native Cassandra provider, CIS Cassandra 5.0 v1.1.0 and monitoring ([#288](https://github.com/kexa-io/kxn/issues/288)) ([b2c1f8c](https://github.com/kexa-io/kxn/commit/b2c1f8c09b208aae2ec3fb453536f4c8085164cb))
+* **db:** CIS MongoDB, Oracle, MySQL and PostgreSQL rebuilt on current benchmarks; kxn logs reads databases ([#287](https://github.com/kexa-io/kxn/issues/287)) ([8ad4cad](https://github.com/kexa-io/kxn/commit/8ad4cadd537ce90f53cb5a731946c9246574d31b))
+* **init:** register the MCP server with 21 AI agents ([#286](https://github.com/kexa-io/kxn/issues/286)) ([ef9b9ed](https://github.com/kexa-io/kxn/commit/ef9b9ed5200bf7cf7af88d52a582ee3120dbd4ba))
+
+
+### Bug Fixes
+
+* **secrets:** split AWS and Vault token references on the last slash ([#289](https://github.com/kexa-io/kxn/issues/289)) ([34431a7](https://github.com/kexa-io/kxn/commit/34431a74786f8ce00dcf7d2a29f98877402738b6))
+
+## [0.63.0](https://github.com/kexa-io/kxn/compare/v0.62.0...v0.63.0) (2026-11-22)
+
+
+### ⚠ BREAKING CHANGES
+
+* **googleworkspace:** the previous google-workspace-cis pack (gw-cis-* rules, Terraform provider) is replaced; none of its rules was ever evaluated, the objects it read were never produced. compliance-mapping.toml is remapped.
+* **m365:** rules/entra-id-cis.toml and rules/o365-cis.toml are removed. They targeted Terraform data sources that never produced the objects they read, so none of their rules was ever evaluated; rules/m365-cis.toml replaces both. compliance-mapping.toml is remapped.
+* **azure:** rules/azure-iam-cis.toml is removed (its RBAC checks are CIS 5.3.3, 5.4 and 5.7 or in the new azure-best-practices.toml; its Entra checks are covered by entra-id-cis and azure-sp-expiry). Old azure-cis controls that are not in v6.0.0 move to azure-best-practices.toml, and Azure rule names change accordingly.
+* **gcp:** rules/gcp-iam-cis.toml is removed; its CIS rules moved into gcp-cis.toml under their v3.0.0 numbers, the others into the new gcp-best-practices.toml. GKE rules move to gcp-gke.toml. GCP rule names changed accordingly.
+
+### Features
+
+* **azure:** CIS Azure Foundations v6.0.0, every Resource Graph type as an object ([#279](https://github.com/kexa-io/kxn/issues/279)) ([78a4286](https://github.com/kexa-io/kxn/commit/78a4286c77e71a96668bcc9feb6c624978a687f9))
+* **gcp:** CIS GCP Foundations v3.0.0 in full, every Cloud Asset type as an object ([#278](https://github.com/kexa-io/kxn/issues/278)) ([e085c93](https://github.com/kexa-io/kxn/commit/e085c9364811ca9d0d351276ea857d5610a97a70))
+* **gcp:** every GCP rule evaluated on gcp://, full inventory through Cloud Asset ([b9fe05f](https://github.com/kexa-io/kxn/commit/b9fe05fbdff9a07ab0a0b7c51191b1b145f039ce))
+* **gcp:** every GCP rule evaluated on gcp://, full inventory through Cloud Asset ([78969fc](https://github.com/kexa-io/kxn/commit/78969fcdfee2777386fdf37acede55e658852630))
+* **googleworkspace:** CIS Google Workspace v1.4.0 through the Cloud Identity Policy API ([#281](https://github.com/kexa-io/kxn/issues/281)) ([9eecd0d](https://github.com/kexa-io/kxn/commit/9eecd0dd820d36964cdc56a7499bf518f210ecf3))
+* **m365,googleworkspace:** CISA SCuBA baselines and Intune devices ([#282](https://github.com/kexa-io/kxn/issues/282)) ([07bf3b8](https://github.com/kexa-io/kxn/commit/07bf3b824839126ae296aad5fea9a242179a4972))
+* **m365:** CIS Microsoft 365 Foundations v7.0.0 on a native m365 provider ([#280](https://github.com/kexa-io/kxn/issues/280)) ([f666373](https://github.com/kexa-io/kxn/commit/f666373ce4717e41fe49cddcfb52d0d7e9235180))
+
+## [0.62.0](https://github.com/kexa-io/kxn/compare/v0.61.0...v0.62.0) (2026-11-21)
+
+
+### Features
+
+* **gitlab:** gitlab:// provider and security rules ([#272](https://github.com/kexa-io/kxn/issues/272)) ([99301b8](https://github.com/kexa-io/kxn/commit/99301b8685007704dbde36ef6181e2dcda561dfb))
+* **k8s,docker:** container_images — the image and version every container runs ([#271](https://github.com/kexa-io/kxn/issues/271)) ([91cfe93](https://github.com/kexa-io/kxn/commit/91cfe936e8268de85203f0e37175549fd585b1c6))
+* **ssh:** network devices — routers, switches, firewalls ([#269](https://github.com/kexa-io/kxn/issues/269)) ([cb4b10f](https://github.com/kexa-io/kxn/commit/cb4b10f727ea0630dcc934d14cc69b70e10ff457))
+* **ssh:** Windows hosts over the built-in OpenSSH server ([#273](https://github.com/kexa-io/kxn/issues/273)) ([bf25c02](https://github.com/kexa-io/kxn/commit/bf25c02e4df6dee8eaca1f018f5f693a98028202))
+
+
+### Bug Fixes
+
+* **rules:** secrets-rotation packs judged compliance backwards ([#274](https://github.com/kexa-io/kxn/issues/274)) ([50aee60](https://github.com/kexa-io/kxn/commit/50aee609ee7d25fd6d9b1741b484ad9d9f5cf858))
+
+## [0.61.0](https://github.com/kexa-io/kxn/compare/v0.60.0...v0.61.0) (2026-11-20)
+
+
+### Features
+
+* **cli:** jsonl output for kxn get and kxn top ([#265](https://github.com/kexa-io/kxn/issues/265)) ([3061cee](https://github.com/kexa-io/kxn/commit/3061cee307e8d3eb95823fd7195d69f37efa3980))
+* **cli:** one-line errors when a target among several fails ([ca508ce](https://github.com/kexa-io/kxn/commit/ca508cef5fef3808e9df1e2d9253fd0366351a3c))
+* **gcp:** gcp:// with no project covers every project ([402694d](https://github.com/kexa-io/kxn/commit/402694d2781ff9d0626c22023673db97918c6082))
+* **gcp:** gcp:// with no project covers every project; rules sync moves to kxn-rules ([bdd5cd3](https://github.com/kexa-io/kxn/commit/bdd5cd3975f3ba3c94b346c1f2d4ed7b109c4332))
+
+## [0.60.0](https://github.com/kexa-io/kxn/compare/v0.59.0...v0.60.0) (2026-11-19)
+
+
+### Features
+
+* **get:** describe many more cloud objects ([2eea991](https://github.com/kexa-io/kxn/commit/2eea991fb916cf36b40f125f820675bbcd3be4fa))
+* **get:** describe many more cloud objects ([8de11c0](https://github.com/kexa-io/kxn/commit/8de11c042bd7454a60519161d304a83b237cd102))
+
+## [0.59.0](https://github.com/kexa-io/kxn/compare/v0.58.0...v0.59.0) (2026-11-19)
+
+
+### Features
+
+* **cli:** kxn get and kxn top — objects and metrics of any target, fast ([4dc40a7](https://github.com/kexa-io/kxn/commit/4dc40a756362bfe80acd6e7aed4f4d309c7c13c5))
+* **cli:** kxn get and kxn top — objects and metrics of any target, fast ([de3a4bb](https://github.com/kexa-io/kxn/commit/de3a4bbc2eed4bb26bd78d3624c74b36dab86c2e))
+* **cli:** make the outdated-version warning stand out ([682657b](https://github.com/kexa-io/kxn/commit/682657bc4f9132fe2ba0f857754a69e43a162143))
+* **cli:** tell interactive users when a newer release exists ([96032de](https://github.com/kexa-io/kxn/commit/96032dec07dad8a1b7e2502f80b8eae36fcef992))
+* **cli:** tell interactive users when a newer release exists ([57ce82f](https://github.com/kexa-io/kxn/commit/57ce82fa8314253c197fac6f3967df0d527efc07))
+* github://, docker://, forgejo:// and googleworkspace:// targets ([a46d96c](https://github.com/kexa-io/kxn/commit/a46d96ca2a0b3fd2927bdeeb688395d34f78ad2d))
+* github://, docker://, forgejo:// and googleworkspace:// targets ([47f01d6](https://github.com/kexa-io/kxn/commit/47f01d6ec59adb708d920ac3332098332fd5697d))
+* **install:** KXN_VERSION=dev installs the newest pre-release ([9874314](https://github.com/kexa-io/kxn/commit/98743144c90c08fdc5404f39c9874053893cc13e))
+* **install:** KXN_VERSION=dev installs the newest pre-release ([48f705e](https://github.com/kexa-io/kxn/commit/48f705e4a1ca50872314b96d6d1ca0796fb559b7))
+* **logs:** read a pod's logs — kxn logs k8s://&lt;context&gt;/&lt;namespace&gt;/&lt;pod&gt; ([99e5b26](https://github.com/kexa-io/kxn/commit/99e5b26e89a5c4a30601bd26cf5b1b5c3f09b1de))
+* **logs:** read a pod's logs — kxn logs k8s://&lt;context&gt;/&lt;namespace&gt;/&lt;pod&gt; ([3c29d99](https://github.com/kexa-io/kxn/commit/3c29d99c7e455d65debbb3ed63e44d6226cfce8b))
+* **top:** metrics for GCP, AWS, Azure and HTTP targets ([fefdc24](https://github.com/kexa-io/kxn/commit/fefdc24efa4b278afcdd646f724d89d0a98ce8e8))
+* **top:** metrics for GCP, AWS, Azure and HTTP targets ([e3902bc](https://github.com/kexa-io/kxn/commit/e3902bce50e412ce113a9e43275ac4a3dc4dd547))
+
+
+### Bug Fixes
+
+* **release:** kxn --version reports the release tag, pre-releases included ([2d0fc38](https://github.com/kexa-io/kxn/commit/2d0fc384d308e36a6bc1fc0a44bf3cf9e5107a4c))
+* **release:** kxn --version reports the release tag, pre-releases included ([f2804a6](https://github.com/kexa-io/kxn/commit/f2804a6bbb955cdab03a537b3fedd98e708a717c))
+
+## [0.58.0](https://github.com/kexa-io/kxn/compare/v0.57.1...v0.58.0) (2026-11-19)
+
+
+### Features
+
+* **kubernetes:** read the kubeconfig — `kxn k8s://<context>` ([76b6384](https://github.com/kexa-io/kxn/commit/76b6384bebdfbd6a3a0daff7771f4a1154c086b0))
+* **kubernetes:** read the kubeconfig — kxn k8s://&lt;context&gt; ([f3f67f2](https://github.com/kexa-io/kxn/commit/f3f67f2b6da4984b3ae2ed6a6a87fe4c1fdb9092))
+* **rules:** configurable rules source, downloaded once and kept fresh ([99fdefa](https://github.com/kexa-io/kxn/commit/99fdefadcd6ba740eafb189b248f4d4183a5f0ae))
+* **rules:** configurable rules source, downloaded once and kept fresh ([e631602](https://github.com/kexa-io/kxn/commit/e6316021d5ccf83bc14826576793566c37732208))
+
+
+### Bug Fixes
+
+* **cli:** make the documented commands work ([d81c13f](https://github.com/kexa-io/kxn/commit/d81c13f7965b8eacb7762a878db1d0d3133d0cb5))
+* **deps:** enable TLS for MySQL and patch RUSTSEC advisories ([3950bed](https://github.com/kexa-io/kxn/commit/3950bed3704476ce61ebe5af8aa3f62478e9fc63))
+* **helm:** repair kxn-logs and align the charts on v0.57.1 ([5065849](https://github.com/kexa-io/kxn/commit/50658491d93f0083a8abf41934177daf8ddd26f7))
+* **install:** a public one-line installer, first thing in the README ([af250a3](https://github.com/kexa-io/kxn/commit/af250a362beb3cebb275c4de510ce6d470a6c328))
+* make the first `kxn https://...` run credible ([6e22dda](https://github.com/kexa-io/kxn/commit/6e22ddacb6ce0d2e673642e3f5ba0f788bb0aefd))
+* **release:** build Linux binaries in Debian 12 ([5761ae1](https://github.com/kexa-io/kxn/commit/5761ae172ecc45ff99a81bdf22aca1096de35a87))
+* **release:** build Linux binaries in Debian 12 ([bda4093](https://github.com/kexa-io/kxn/commit/bda40936432bf6014cfe24aa273194dafe03f378))
+* **release:** build the linux x86_64 binary with cross ([50d0622](https://github.com/kexa-io/kxn/commit/50d0622457b992b1c3842a65629dbeacb67445fb))
+* **rules:** remove false positives on healthy targets ([4008eb4](https://github.com/kexa-io/kxn/commit/4008eb45c6bb0295f8ca2096aaaba040aa800c7e))
+* **save:** index the foreign keys walked by the postgres retention purge ([0e6deb5](https://github.com/kexa-io/kxn/commit/0e6deb53b2ceea81dd4f5d4abc0b856a526508e1))
+* **save:** index the foreign keys walked by the postgres retention purge ([276cb9c](https://github.com/kexa-io/kxn/commit/276cb9c46c45c17c71de95101d191f9012b3fc7c))
+* **save:** ne plus rejouer le DDL postgres à chaque sauvegarde ([a80608b](https://github.com/kexa-io/kxn/commit/a80608b890c3123c6c73f2d1f0af7742b7e6a27d))
+* **save:** ne plus rejouer le DDL postgres à chaque sauvegarde (deadlocks, scans perdus) ([7e575e6](https://github.com/kexa-io/kxn/commit/7e575e62d6bf7dcd8ffef46a9a2bd870cae1cc50))
+* **secrets:** reach real Vault/OpenBao KV paths and AWS secret names ([d90fece](https://github.com/kexa-io/kxn/commit/d90fecefb78e261f5b6f9853991917bae5ae6ef9))
+* **secrets:** reach real Vault/OpenBao KV paths and AWS secret names ([3092c83](https://github.com/kexa-io/kxn/commit/3092c83183c82211ba4e8f0ba0a069f49ad5f662))
+* **ssh:** stop reporting violations kxn could not observe ([9981880](https://github.com/kexa-io/kxn/commit/9981880044e7fa7eb31b8b12bfeb3ec06a7f1d5e))
+* **ssh:** stop reporting violations kxn could not observe ([345ffc4](https://github.com/kexa-io/kxn/commit/345ffc4271dfd620868f48cca2da02dbf2644b1d))
+* **watch:** stop leaving holes in metric time series ([26dcbc4](https://github.com/kexa-io/kxn/commit/26dcbc424b2cd9d540d89d1065604dc708b398dd))
+
 ## [0.57.1](https://github.com/kexa-io/kxn/compare/v0.57.0...v0.57.1) (2026-11-13)
 
 

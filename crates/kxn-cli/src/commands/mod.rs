@@ -1,3 +1,4 @@
+pub mod audit;
 pub mod check;
 pub mod cve_update;
 
@@ -14,6 +15,7 @@ pub fn extract_resources<'a>(root: &'a serde_json::Value, object: &str) -> Vec<&
     }
 }
 pub mod gather;
+pub mod get;
 pub mod graph;
 pub mod init;
 pub mod logs;
@@ -21,6 +23,8 @@ pub mod list_providers;
 pub mod list_rules;
 pub mod list_targets;
 pub mod monitor;
+pub mod paths;
+pub mod pulumi;
 pub mod recommend;
 pub mod remediate;
 pub mod rules;

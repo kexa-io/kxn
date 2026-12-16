@@ -1,0 +1,359 @@
+[metadata]
+version = "1.0.0"
+provider = "aws"
+description = "AWS KMS: rotation, deletion, key policies and decryption grants (CIS 3.8, AWS FSBP KMS)"
+tags = ["aws", "kms", "encryption", "security"]
+
+# AWS KMS: key rotation (CIS AWS Foundations v3.0.0 3.8), deletion, public and cross-account key
+# policies, and IAM policies that can decrypt with every key (AWS-FSBP KMS.1 to KMS.5).
+#
+# Objects: aws_kms_key (native KMS API: ListKeys, DescribeKey, GetKeyPolicy, GetKeyRotationStatus),
+# aws_iam_policy and aws_iam_inline_policy (see aws-iam.toml). aws-cis.toml's aws-cis-3.8 reads
+# kms_key, now served from the same native data.
+#
+# Each rule carries its remediation as a comment: the AWS provider runs no remediation itself.
+
+
+[[rules]]
+name = "aws-kms-cmk-rotation"
+description = "CIS 3.8 - Automatic rotation is enabled for customer-managed symmetric KMS keys"
+level = 2
+object = "aws_kms_key"
+tags = ["rotation", "encryption"]
+# Remediation: aws kms enable-key-rotation --key-id <key-id> [--rotation-period-in-days 365]
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "3.8"
+  section = "CIS AWS Foundations Benchmark v3.0.0"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "KMS.4"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "rotation_applicable", condition = "EQUAL", value = false },
+    { property = "rotation_enabled", condition = "EQUAL", value = true },
+  ]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
+
+[[rules]]
+name = "aws-kms-rotation-period-365"
+description = "KMS keys with automatic rotation rotate at least once a year"
+level = 1
+object = "aws_kms_key"
+tags = ["rotation", "encryption"]
+# Remediation: aws kms enable-key-rotation --key-id <key-id> --rotation-period-in-days 365
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "rotation_enabled", condition = "EQUAL", value = false },
+    { property = "rotation_period_days", condition = "INF_OR_EQUAL", value = 365 },
+  ]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
+
+[[rules]]
+name = "aws-kms-key-not-pending-deletion"
+description = "No customer-managed KMS key is scheduled for deletion (data it encrypts becomes unrecoverable)"
+level = 2
+object = "aws_kms_key"
+apply_to = "customer_managed=true"
+tags = ["deletion", "encryption"]
+# Remediation: if the deletion is not intended, aws kms cancel-key-deletion --key-id <key-id> then aws kms enable-key.
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "KMS.3"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "pending_deletion"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
+
+[[rules]]
+name = "aws-kms-key-not-public"
+description = "No KMS key policy allows any principal (Principal *) without a condition restricting the caller"
+level = 3
+object = "aws_kms_key"
+tags = ["public-access", "key-policy"]
+# Remediation: aws kms put-key-policy --key-id <key-id> --policy-name default --policy file://policy.json with the
+# Principal narrowed to named accounts or roles, or a kms:CallerAccount / aws:PrincipalOrgID condition.
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "KMS.5"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.conditions]]
+  property = "policy_public"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
+
+[[rules]]
+name = "aws-kms-key-not-shared-cross-account"
+description = "KMS key policies grant no other AWS account (review every cross-account grant)"
+level = 1
+object = "aws_kms_key"
+tags = ["cross-account", "key-policy"]
+# Remediation: remove the other account's principal from the key policy (aws kms put-key-policy) if the sharing is not intended.
+
+  [[rules.conditions]]
+  property = "policy_foreign_accounts"
+  condition = "COUNT"
+  value = 0
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.16"
+  section = "Identity management"
+
+
+[[rules]]
+name = "aws-kms-cmk-not-disabled"
+description = "Customer-managed KMS keys are not left disabled (schedule deletion or re-enable them)"
+level = 0
+object = "aws_kms_key"
+apply_to = "customer_managed=true"
+tags = ["hygiene", "encryption"]
+# Remediation: aws kms enable-key --key-id <key-id>, or aws kms schedule-key-deletion --pending-window-in-days 30 once unused.
+
+  [[rules.conditions]]
+  property = "key_state"
+  condition = "DIFFERENT"
+  value = "Disabled"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
+
+[[rules]]
+name = "aws-kms-cmk-single-region"
+description = "Customer-managed KMS keys are single-region unless multi-region is required (a multi-region key's material leaves the region)"
+level = 1
+object = "aws_kms_key"
+apply_to = "customer_managed=true"
+tags = ["data-residency", "encryption"]
+# Remediation: create a single-region key (aws kms create-key without --multi-region), re-encrypt the data, retire the old key.
+
+  [[rules.conditions]]
+  property = "multi_region"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
+
+[[rules]]
+name = "aws-kms-policy-no-decrypt-all-keys"
+description = "Customer-managed IAM policies do not allow kms:Decrypt or kms:ReEncryptFrom on all KMS keys"
+level = 2
+object = "aws_iam_policy"
+apply_to = "is_aws_managed=false"
+tags = ["least-privilege", "encryption", "policies"]
+# Remediation: list the key ARNs in the Resource of the decryption statement (aws iam create-policy-version --set-as-default).
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "KMS.1"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "allows_decrypt_on_all_kms_keys"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
+
+[[rules]]
+name = "aws-kms-inline-policy-no-decrypt-all-keys"
+description = "Inline IAM policies do not allow kms:Decrypt or kms:ReEncryptFrom on all KMS keys"
+level = 2
+object = "aws_iam_inline_policy"
+tags = ["least-privilege", "encryption", "policies"]
+# Remediation: list the key ARNs in the Resource of the decryption statement (aws iam put-*-policy).
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "KMS.2"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "allows_decrypt_on_all_kms_keys"
+  condition = "EQUAL"
+  value = false
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"

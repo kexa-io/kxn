@@ -1,0 +1,42 @@
+name: kxn-fixture-gcp-yaml
+runtime: yaml
+description: >
+  kxn test fixture: Google Cloud resources, some compliant and some not,
+  scanned before deployment by `kxn pulumi://`. Never deployed.
+
+resources:
+  # Compliant: uniform access, public access prevention enforced, versioned.
+  gcs-private:
+    type: gcp:storage:Bucket
+    properties:
+      name: kxn-fixture-private
+      location: EU
+      uniformBucketLevelAccess: true
+      publicAccessPrevention: enforced
+      versioning:
+        enabled: true
+  # FINDINGS gcp-cis-5.2-uniform-bucket-level-access,
+  # gcp-storage-public-access-prevention, gcp-storage-bucket-versioning.
+  gcs-legacy:
+    type: gcp:storage:Bucket
+    properties:
+      name: kxn-fixture-legacy
+      location: EU
+  # FINDINGS gcp-cis-3.6-ssh-restricted, gcp-cis-3.10-iap-only-admin-access.
+  fw-ssh-world:
+    type: gcp:compute:Firewall
+    properties:
+      network: default
+      sourceRanges: ["0.0.0.0/0"]
+      allows:
+        - protocol: tcp
+          ports: ["22"]
+  # Compliant: SSH only from Google's IAP range.
+  fw-ssh-iap:
+    type: gcp:compute:Firewall
+    properties:
+      network: default
+      sourceRanges: ["35.235.240.0/20"]
+      allows:
+        - protocol: tcp
+          ports: ["22"]

@@ -1,0 +1,12 @@
+[package]
+name = "kxn-paths"
+version = "0.67.0"
+edition = "2021"
+description = "Attack path analysis over a gathered cloud inventory (pure functions, no I/O)."
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[lib]
+doctest = false

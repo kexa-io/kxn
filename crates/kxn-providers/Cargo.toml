@@ -1,11 +1,14 @@
 [package]
 name = "kxn-providers"
-version = "0.57.1"
+version = "0.67.0"
 edition = "2021"
+license.workspace = true
 
 [dependencies]
 # For the shared models and string helpers; kxn-core has no heavy deps of its own.
 kxn-core = { workspace = true }
+# Attack path analysis over the AWS inventory (pure, no I/O).
+kxn-paths = { workspace = true }
 futures = "0.3"
 tokio = { workspace = true }
 serde = { workspace = true }
@@ -30,6 +33,8 @@ base64 = { workspace = true }
 tower = { workspace = true }
 hyper-util = { workspace = true }
 dirs = { workspace = true }
+yaml-rust2 = "0.13"
+urlencoding = { workspace = true }
 mysql_async = { workspace = true }
 regex = { workspace = true }
 bzip2 = { workspace = true }
@@ -41,6 +46,7 @@ tokio-native-tls = { workspace = true }
 url = { workspace = true }
 chrono = { workspace = true }
 mongodb = { workspace = true }
+scylla = { workspace = true }
 async-ssh2-tokio = { workspace = true }
 gcp_auth = { workspace = true }
 jsonwebtoken = { workspace = true }

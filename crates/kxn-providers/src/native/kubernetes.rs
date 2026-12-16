@@ -76,6 +76,7 @@ pub(crate) const RESOURCE_TYPES: &[&str] = &[
     "service_monitors",
     "flux_kustomizations",
     "dns_health",
+    "container_images",
 ];
 
 pub struct KubernetesProvider {
@@ -109,6 +110,7 @@ enum UsageSource {
 
 impl KubernetesProvider {
     pub fn new(config: Value) -> Result<Self, ProviderError> {
+        let config = with_kubeconfig(config)?;
         let api_url = get_config_or_env(&config, "K8S_API_URL", Some("K8S"))
             .or_else(|| get_config_or_env(&config, "KUBERNETES_SERVICE_HOST", Some("K8S")).map(|h| {
                 let port = get_config_or_env(&config, "KUBERNETES_SERVICE_PORT", Some("K8S")).unwrap_or("443".into());
@@ -345,6 +347,44 @@ impl KubernetesProvider {
             .and_then(|v| v.as_array())
             .cloned()
             .unwrap_or_default()
+    }
+
+    /// One row per container of every pod: the image it runs, split into
+    /// registry / name / tag / version, so a rule can say "GitLab older than
+    /// 17.5.2" whatever the namespace or the registry mirror.
+    async fn gather_container_images(&self) -> Result<Vec<Value>, ProviderError> {
+        let resp = self.api_get(&format!("{}/pods", self.ns_prefix())).await?;
+        let mut rows = Vec::new();
+        for pod in self.extract_items(&resp) {
+            let meta = pod.get("metadata").unwrap_or(&Value::Null);
+            let spec = pod.get("spec").unwrap_or(&Value::Null);
+            let status = pod.get("status").unwrap_or(&Value::Null);
+            // What actually runs: the digest the node resolved the tag to.
+            let running = |list: &str, name: &str| {
+                status.get(list).and_then(|s| s.as_array()).and_then(|a| {
+                    a.iter().find(|c| c.get("name").and_then(|n| n.as_str()) == Some(name)).cloned()
+                })
+            };
+            for (list, status_list, init) in [
+                ("containers", "containerStatuses", false),
+                ("initContainers", "initContainerStatuses", true),
+            ] {
+                for c in spec.get(list).and_then(|c| c.as_array()).into_iter().flatten() {
+                    let Some(image) = c.get("image").and_then(|v| v.as_str()) else { continue };
+                    let cname = c.get("name").and_then(|v| v.as_str()).unwrap_or("");
+                    let st = running(status_list, cname);
+                    let mut row = super::image_ref::fields(image);
+                    row["namespace"] = meta.get("namespace").cloned().unwrap_or_default();
+                    row["pod"] = meta.get("name").cloned().unwrap_or_default();
+                    row["container"] = json!(cname);
+                    row["init"] = json!(init);
+                    row["node"] = spec.get("nodeName").cloned().unwrap_or_default();
+                    row["image_id"] = st.as_ref().and_then(|s| s.get("imageID")).cloned().unwrap_or_default();
+                    rows.push(row);
+                }
+            }
+        }
+        Ok(rows)
     }
 
     async fn gather_pods(&self) -> Result<Vec<Value>, ProviderError> {
@@ -1644,6 +1684,65 @@ impl KubernetesProvider {
         Ok(logs)
     }
 
+    /// Every log line of the pods whose name starts with `pod_prefix` (all
+    /// pods when `None`), in the provider's namespace, oldest first, as
+    /// `(namespace/pod, container, raw line with its RFC 3339 timestamp)`.
+    ///
+    /// `since` maps `namespace/pod/container` to the timestamp of the last
+    /// line already returned: only newer lines come back (`sinceTime`), which
+    /// is how `kxn logs -f` follows without repeating lines. Otherwise the
+    /// last `tail` lines of each container are returned.
+    pub async fn pod_log_lines(
+        &self,
+        pod_prefix: Option<&str>,
+        tail: u32,
+        since: &std::collections::HashMap<String, String>,
+    ) -> Result<Vec<(String, String, String)>, ProviderError> {
+        let resp = self.api_get(&format!("{}/pods", self.ns_prefix())).await?;
+        let mut out = Vec::new();
+        for pod in self.extract_items(&resp) {
+            let name = pod.pointer("/metadata/name").and_then(|v| v.as_str()).unwrap_or("");
+            let namespace = pod.pointer("/metadata/namespace").and_then(|v| v.as_str()).unwrap_or("default");
+            if pod_prefix.is_some_and(|p| !name.starts_with(p)) {
+                continue;
+            }
+            let phase = pod.pointer("/status/phase").and_then(|v| v.as_str()).unwrap_or("");
+            if phase == "Pending" || phase == "Unknown" {
+                continue;
+            }
+            let containers: Vec<&str> = pod
+                .pointer("/spec/containers")
+                .and_then(|v| v.as_array())
+                .map(|a| a.iter().filter_map(|c| c["name"].as_str()).collect())
+                .unwrap_or_default();
+            for container in containers {
+                let key = format!("{}/{}/{}", namespace, name, container);
+                let mut url = format!(
+                    "/api/v1/namespaces/{}/pods/{}/log?container={}&timestamps=true",
+                    namespace, name, container
+                );
+                match since.get(&key) {
+                    Some(ts) => url.push_str(&format!("&sinceTime={}", urlencoding::encode(ts))),
+                    None => url.push_str(&format!("&tailLines={}", tail)),
+                }
+                if let Ok(text) = self.api_get_text(&url).await {
+                    for line in text.lines().filter(|l| !l.is_empty()) {
+                        // sinceTime is inclusive to the second: drop what was
+                        // already returned.
+                        if let Some(last) = since.get(&key) {
+                            if line.split(' ').next().is_some_and(|ts| ts <= last.as_str()) {
+                                continue;
+                            }
+                        }
+                        out.push((format!("{}/{}", namespace, name), container.to_string(), line.to_string()));
+                    }
+                }
+            }
+        }
+        out.sort_by(|a, b| a.2.cmp(&b.2));
+        Ok(out)
+    }
+
     async fn gather_cluster_stats(&self) -> Result<Vec<Value>, ProviderError> {
         let mut stats = serde_json::Map::new();
 
@@ -2712,6 +2811,7 @@ impl Provider for KubernetesProvider {
     async fn gather(&self, resource_type: &str) -> Result<Vec<Value>, ProviderError> {
         match resource_type {
             "pods" => self.gather_pods().await,
+            "container_images" => self.gather_container_images().await,
             "deployments" => self.gather_deployments().await,
             "services" => self.gather_services().await,
             "nodes" => self.gather_nodes().await,
@@ -2818,6 +2918,43 @@ fn read_pem_material(value: &str) -> Option<Vec<u8>> {
 }
 
 /// Build a TLS client identity from a certificate and its private key.
+/// Fill the `K8S_*` settings from the kubeconfig, like `kubectl`.
+///
+/// `K8S_CONTEXT` (from `kubernetes://<context>`) names the context; without
+/// it the current context is used. Nothing is read when the API URL is given
+/// explicitly, when `in-cluster` is asked for, or when kxn runs in a pod with
+/// no kubeconfig (it then uses its ServiceAccount). Explicit settings win over
+/// the kubeconfig's.
+fn with_kubeconfig(mut config: Value) -> Result<Value, ProviderError> {
+    let context = get_config_or_env(&config, "K8S_CONTEXT", Some("K8S")).filter(|c| !c.is_empty());
+    if context.as_deref() == Some("in-cluster")
+        || get_config_or_env(&config, "K8S_API_URL", Some("K8S")).is_some()
+    {
+        return Ok(config);
+    }
+    let paths = crate::kubeconfig::kubeconfig_paths();
+    if paths.is_empty() {
+        if let Some(c) = context.filter(|_| std::env::var("KUBERNETES_SERVICE_HOST").is_err()) {
+            return Err(ProviderError::InvalidConfig(format!(
+                "kubernetes://{c}: no kubeconfig found ($KUBECONFIG or ~/.kube/config)"
+            )));
+        }
+        return Ok(config);
+    }
+    let resolved = crate::kubeconfig::resolve(&paths, context.as_deref())?;
+    tracing::info!(context = %resolved.context, "kubernetes: using kubeconfig context");
+    if !config.is_object() {
+        config = Value::Object(serde_json::Map::new());
+    }
+    let map = config.as_object_mut().expect("object");
+    for (k, v) in resolved.settings {
+        if get_config_or_env(&Value::Object(map.clone()), &k, Some("K8S")).is_none() {
+            map.insert(k, v);
+        }
+    }
+    Ok(config)
+}
+
 fn client_identity(cert: &str, key: &str) -> Result<reqwest::Identity, ProviderError> {
     let cert_pem = read_pem_material(cert).ok_or_else(|| {
         ProviderError::InvalidConfig(

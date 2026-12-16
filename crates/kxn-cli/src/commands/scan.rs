@@ -58,6 +58,11 @@ pub struct ScanArgs {
     /// Minimum severity level (0=info, 1=warning, 2=error, 3=fatal)
     #[arg(short = 'l', long = "min-level")]
     pub min_level: Option<u8>,
+    /// Only rules mapped to this compliance framework: NIS2, SOC2, GDPR (or
+    /// RGPD), ISO-27001 (or iso), CIS, DORA... Repeat it or separate with
+    /// commas for several
+    #[arg(long = "framework", value_delimiter = ',')]
+    pub frameworks: Vec<String>,
 
     /// Show verbose output
     #[arg(short, long)]
@@ -144,6 +149,7 @@ pub async fn run(args: ScanArgs) -> Result<()> {
         tags: args.tags,
         any_tags: args.any_tags,
         min_level: args.min_level.or(config_filter.as_ref().and_then(|f| f.min_level)),
+        frameworks: args.frameworks,
     };
 
     // Apply config-level filters first
@@ -267,6 +273,7 @@ pub async fn run(args: ScanArgs) -> Result<()> {
         failed,
         results,
     };
+    crate::telemetry::record_results(total_rules, failed);
 
     match output_fmt {
         "json" => {
@@ -394,7 +401,7 @@ fn build_sarif(summary: &ScanSummary, rules: &[&Rule]) -> Value {
             "tool": {
                 "driver": {
                     "name": "kxn",
-                    "semanticVersion": env!("CARGO_PKG_VERSION"),
+                    "semanticVersion": crate::VERSION,
                     "informationUri": "https://github.com/kexa-io/kxn",
                     "rules": rule_descriptors,
                 }

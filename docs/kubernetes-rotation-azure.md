@@ -1,6 +1,6 @@
 # Automated SP secret rotation on Kubernetes — Azure
 
-This guide deploys kxn as a Kubernetes CronJob that scans Azure Service Principal secrets daily and rotates any that expire within 7 days, storing the new secret in Azure Key Vault.
+This guide deploys kxn as a Kubernetes CronJob that scans Azure Service Principal secrets daily and rotates every one that expires within 7 days (restricted by the rule's `apply_to`, if set), storing the new secret in Azure Key Vault.
 
 ## Architecture
 
@@ -21,9 +21,9 @@ This guide deploys kxn as a Kubernetes CronJob that scans Azure Service Principa
 - A Kubernetes cluster (AKS or any cluster with outbound internet access)
 - An Azure Service Principal for kxn with the following permissions:
   - Microsoft Graph: `Application.Read.All`, `Application.ReadWrite.All` (application permissions, admin-consented)
-  - Azure RBAC: `Key Vault Secrets Officer` on the target vault
+  - Azure RBAC: `Key Vault Secrets Officer` on the target vault (RBAC permission model; on an access-policy vault, grant the `Set` secret permission instead)
 - `kubectl` configured against your cluster
-- kxn image available (`ghcr.io/kexa-io/kxn:latest` or your own registry)
+- kxn image available (`kexa/kxn` on Docker Hub, or your own registry)
 
 ## Step 1 — Create the kxn Service Principal (if not already done)
 
@@ -81,7 +81,7 @@ kubectl create configmap kxn-rules-azure \
   --from-file=rules/azure-sp-expiry.toml
 ```
 
-Or inline:
+The shipped `rules/azure-sp-expiry.toml` only detects expiring secrets: it has no `[[rules.remediation]]` block, so with it as is the job reports `No remediable violations found.` Add the `rotateSPSecret` block shown below to the file before creating the ConfigMap, or define the ConfigMap inline:
 
 ```yaml
 apiVersion: v1
@@ -98,7 +98,7 @@ data:
     [[rules]]
     name = "sp-secret-expiring-7d"
     description = "SP secret expires in less than 7 days"
-    level = 4
+    level = 3
     object = "service_principals"
     apply_to = "display_name=my-app"   # restrict to specific SP
 
@@ -128,6 +128,8 @@ data:
 
 ## Step 4 — CronJob manifest
 
+<!-- x-release-please-start-version -->
+
 ```yaml
 # kxn-azure-rotation.yaml
 apiVersion: batch/v1
@@ -148,7 +150,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: kxn
-              image: ghcr.io/kexa-io/kxn:latest
+              image: kexa/kxn:v0.67.0
               args:
                 - remediate
                 - "msgraph://"
@@ -174,6 +176,8 @@ spec:
                 name: kxn-rules-azure
 ```
 
+<!-- x-release-please-end -->
+
 Apply:
 
 ```bash
@@ -182,7 +186,7 @@ kubectl apply -f kxn-azure-rotation.yaml
 
 ## Step 5 — Verify
 
-Run a job immediately (dry-run):
+Run a job immediately (this applies the rotation, like the CronJob):
 
 ```bash
 # Trigger a one-off job
@@ -197,19 +201,19 @@ kubectl logs -n kxn -l job-name=kxn-azure-test -f
 Expected output when a rotation is applied:
 
 ```
-✓ Gathered 12 resources
+✓ Gathered 1 resources
+1 remediation(s) to apply:
 
-  1 remediable violations  │  1 fatal  0 error  0 warn
-
-  ── SERVICE_PRINCIPALS
-  1  FATAL  sp-secret-expiring-7d
-            SP secret expires in less than 7 days
-            rotate SP secret → keyvault:my-keyvault/sp-secret
+  FATAL  sp-secret-expiring-7d
+        SP secret expires in less than 7 days
+        rotate SP secret → keyvault:my-keyvault/sp-secret
     [rotate-sp-secret] New secret stored in KV my-keyvault/sp-secret (hint: AbCdEfGh...)
         => APPLIED (1/1)
 
 Done: 1/1 remediations applied.
 ```
+
+"Gathered 1 resources" counts the gathered document, not the service principals. Each violating credential gets its own entry. A failed rotation prints `=> FAILED`, and the run ends with `N of M remediation(s) did not fully apply` and exit status 1.
 
 Verify the new secret is in Key Vault:
 
@@ -221,77 +225,35 @@ az keyvault secret show \
   -o json
 ```
 
-## Option — Azure Workload Identity (AKS)
+## Azure Workload Identity / managed identity — not supported
 
-If your cluster runs on AKS with Workload Identity enabled, you can avoid storing the client secret in Kubernetes.
-
-```bash
-# Create a managed identity instead of a SP secret
-az identity create --name kxn-identity --resource-group my-rg
-IDENTITY_CLIENT_ID=$(az identity show --name kxn-identity --resource-group my-rg --query clientId -o tsv)
-IDENTITY_OBJECT_ID=$(az identity show --name kxn-identity --resource-group my-rg --query principalId -o tsv)
-
-# Grant the same Graph permissions to the managed identity
-az ad app permission add --id "$KXN_APP_ID" ...  # same as above
-
-# Federate with the Kubernetes service account
-AKS_OIDC=$(az aks show -n my-aks -g my-rg --query oidcIssuerProfile.issuerUrl -o tsv)
-
-az identity federated-credential create \
-  --name kxn-fed \
-  --identity-name kxn-identity \
-  --resource-group my-rg \
-  --issuer "$AKS_OIDC" \
-  --subject "system:serviceaccount:kxn:kxn"
-```
-
-Then in the CronJob spec, replace the `secretRef` with:
-
-```yaml
-serviceAccountName: kxn   # annotated with azure.workload.identity/client-id
-env:
-  - name: AZURE_TENANT_ID
-    value: "<your-tenant-id>"
-  - name: AZURE_CLIENT_ID
-    value: "<managed-identity-client-id>"
-  # No AZURE_CLIENT_SECRET — token injected by Workload Identity webhook
-```
-
-And annotate the ServiceAccount:
-
-```yaml
-apiVersion: v1
-kind: ServiceAccount
-metadata:
-  name: kxn
-  namespace: kxn
-  annotations:
-    azure.workload.identity/client-id: "<managed-identity-client-id>"
-```
+SP secret rotation authenticates to Microsoft Graph with the client-credentials flow only: `AZURE_TENANT_ID`, `AZURE_CLIENT_ID` **and** `AZURE_CLIENT_SECRET` must be set. Federated (Workload Identity) tokens and managed identities are not supported for rotation, so keep the `kxn-azure-creds` Secret from Step 2.
 
 ## Alerting on failure
 
-Add a Discord or Slack webhook to be notified when a rotation fails:
+`kxn remediate` has no alerting option and does not read the `[alerts]` table of `kxn.toml`. A failed rotation makes `kxn remediate` exit with status 1, so the Job fails (after `backoffLimit` retries): alert on failed Jobs with your cluster monitoring. To be notified about secrets that are close to expiry, run a separate scan with alerts, for example:
 
 ```yaml
 args:
-  - remediate
+  - monitor
   - "msgraph://"
-  - --rules-dir
+  - --rules
   - /rules
-  - --auto
-  - --discord
-  - "https://discord.com/api/webhooks/..."
+  - --interval
+  - "86400"
+  - --alert
+  - "discord://discord.com/api/webhooks/<id>/<token>"
 ```
 
-Or add an `alerting` block to a `kxn.toml` mounted as a ConfigMap — see [alerting-and-saving.md](alerting-and-saving.md).
+See [alerting-and-saving.md](alerting-and-saving.md) for the other alert URIs and the `[alerts]` table used by `kxn watch`.
 
 ## Troubleshooting
 
 | Symptom | Cause | Fix |
 |---------|-------|-----|
 | `AZURE_TENANT_ID not set` | Secret not mounted | Check `envFrom.secretRef.name` matches the Secret name |
-| `app_object_id not found in context` | Graph returned an error object instead of real data | Verify `Application.Read.All` is granted and admin-consented |
-| `No remediable violations found` | `apply_to` filter too strict, or credentials correct but all SPs healthy | Check `apply_to` value matches the SP `display_name` exactly |
-| `Key Vault Secrets Officer` missing | SP lacks KV access | Re-run `az role assignment create` step |
-| `Directory_ConcurrencyViolation` | Azure AD eventual consistency | kxn retries automatically (3 attempts × 5 s) |
+| `Graph GET /applications... failed (403)` | Graph refuses to list applications | Verify `Application.Read.All` is granted and admin-consented |
+| `No remediable violations found` | No `[[rules.remediation]]` block in the mounted rules, `apply_to` filter too strict, or all SPs healthy | Check the ConfigMap content and that `apply_to` matches the SP `display_name` exactly |
+| `addPassword failed (403 ...)` | `Application.ReadWrite.All` missing or not admin-consented | Grant it and re-run `az ad app permission admin-consent` |
+| `Key Vault PUT failed (403 ...)` | SP lacks KV access | Re-run `az role assignment create` step |
+| `removePassword failed after 3 attempts` (warning) | Azure AD eventual consistency (e.g. `Directory_ConcurrencyViolation`) | kxn retries the removal 3 times, 5 s apart; if it still fails, the new secret is stored but the old credential remains: remove it by hand |

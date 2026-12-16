@@ -1,0 +1,241 @@
+[metadata]
+version = "1.0.0"
+provider = "gitlab"
+description = "GitLab instance security: sign-up, two-factor authentication, token lifetime"
+tags = ["gitlab", "security", "devops"]
+
+# Instance settings and other users' 2FA status are only readable with an
+# administrator's token; with a regular token those rules are not evaluated.
+
+[[rules]]
+name = "gitlab-signup-disabled"
+description = "Open sign-up lets anyone create an account on the instance: disable it, or restrict it to your domains"
+level = 2
+object = "settings"
+tags = ["gitlab", "access"]
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "signup_enabled", condition = "EQUAL", value = false },
+    { property = "domain_allowlist", condition = "COUNT_SUP", value = 0 },
+  ]
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.i"
+section = "Access control and asset management"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.2"
+section = "Registration, authorization and removal of user access"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.b"
+section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.5.16"
+section = "Identity management"
+
+[[rules]]
+name = "gitlab-signup-requires-approval"
+description = "New accounts should wait for an administrator's approval"
+level = 1
+object = "settings"
+tags = ["gitlab", "access"]
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "signup_enabled", condition = "EQUAL", value = false },
+    { property = "require_admin_approval_after_user_signup", condition = "EQUAL", value = true },
+  ]
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.i"
+section = "Access control and asset management"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.3"
+section = "Role-based access, least privilege and segregation of duties"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.b"
+section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.2"
+section = "Privileged access rights"
+
+[[rules]]
+name = "gitlab-2fa-enforced"
+description = "Two-factor authentication is not required for every user: set require_two_factor_authentication"
+level = 2
+object = "settings"
+tags = ["gitlab", "mfa"]
+
+  [[rules.conditions]]
+  property = "require_two_factor_authentication"
+  condition = "EQUAL"
+  value = true
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.j"
+section = "Multi-factor authentication"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.1"
+section = "Logical access security and encryption"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.b"
+section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.5"
+section = "Secure authentication"
+
+[[rules]]
+name = "gitlab-token-max-lifetime"
+description = "Access tokens may live forever: set a maximum lifetime (max_personal_access_token_lifetime, Premium) or require an expiry date"
+level = 1
+object = "settings"
+tags = ["gitlab", "tokens"]
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "max_personal_access_token_lifetime", condition = "SUP", value = 0 },
+    { property = "require_personal_access_token_expiry", condition = "EQUAL", value = true },
+  ]
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.h"
+section = "Cryptography"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.1"
+section = "Logical access security and encryption"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.a"
+section = "Pseudonymisation and encryption of personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
+
+[[rules]]
+name = "gitlab-default-project-not-public"
+description = "New projects are public by default: make the default private or internal"
+level = 1
+object = "settings"
+tags = ["gitlab", "visibility"]
+
+  [[rules.conditions]]
+  property = "default_project_visibility"
+  condition = "DIFFERENT"
+  value = "public"
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.i"
+section = "Access control and asset management"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.6"
+section = "Protection against threats from outside system boundaries"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "25"
+section = "Data protection by design and by default"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.20"
+section = "Networks security"
+
+[[rules]]
+name = "gitlab-user-2fa"
+description = "Active user without two-factor authentication"
+level = 2
+object = "users"
+apply_to = "state=active"
+tags = ["gitlab", "mfa"]
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "two_factor_enabled", condition = "EQUAL", value = true },
+    { property = "bot", condition = "EQUAL", value = true },
+  ]
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.j"
+section = "Multi-factor authentication"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.1"
+section = "Logical access security and encryption"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.b"
+section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.5"
+section = "Secure authentication"
+
+[[rules]]
+name = "gitlab-token-expires"
+description = "Active personal access token without an expiry date"
+level = 1
+object = "personal_access_tokens"
+tags = ["gitlab", "tokens"]
+
+  [[rules.conditions]]
+  property = "expires_at"
+  condition = "REGEX"
+  value = '^\d{4}-\d{2}-\d{2}'
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.h"
+section = "Cryptography"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.1"
+section = "Logical access security and encryption"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.a"
+section = "Pseudonymisation and encryption of personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"

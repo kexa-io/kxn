@@ -46,6 +46,11 @@ pub enum NotEvaluated {
     ObjectNotCollected { object: String },
     /// Collection failed, so the resource judged would not be the real one.
     CollectionFailed { object: String, error: String },
+    /// The verdict depends on a property whose value is not known yet: the
+    /// resource is described before it exists (a Pulumi preview) and the
+    /// value is only decided at deployment. Listed by the resource itself under
+    /// [`kxn_core::UNKNOWN_PROPERTIES_KEY`].
+    UnknownValue { object: String, property: String },
 }
 
 impl NotEvaluated {
@@ -62,7 +67,8 @@ impl NotEvaluated {
         match self {
             NotEvaluated::NoSuchResource { object }
             | NotEvaluated::ObjectNotCollected { object }
-            | NotEvaluated::CollectionFailed { object, .. } => Some(object),
+            | NotEvaluated::CollectionFailed { object, .. }
+            | NotEvaluated::UnknownValue { object, .. } => Some(object),
             NotEvaluated::NotApplicable { .. } => None,
         }
     }
@@ -87,6 +93,9 @@ pub enum Event<'a> {
         pack: &'a str,
         rule: &'a Rule,
         reason: NotEvaluated,
+        /// The resource left without a verdict, when the reason is about one
+        /// resource rather than the whole object ([`NotEvaluated::UnknownValue`]).
+        resource: Option<&'a Value>,
     },
 }
 
@@ -194,6 +203,7 @@ where
                             pack_provider: pack_provider.to_string(),
                             target_provider: target.to_string(),
                         },
+                        resource: None,
                     });
                 }
                 continue;
@@ -217,6 +227,7 @@ where
                                 object: rule.object.clone(),
                                 error,
                             },
+                            resource: None,
                         });
                         continue;
                     }
@@ -239,7 +250,7 @@ where
                         if reason.is_alarming() {
                             totals.not_evaluated_alarming += 1;
                         }
-                        on_event(Event::NotEvaluated { pack, rule, reason });
+                        on_event(Event::NotEvaluated { pack, rule, reason, resource: None });
                         continue;
                     }
                     items
@@ -247,6 +258,19 @@ where
 
                 for target in targets {
                     if !rule.matches_apply_to(target) {
+                        continue;
+                    }
+                    if let Some(property) = undecided_by(&rule.conditions, target) {
+                        totals.not_evaluated += 1;
+                        on_event(Event::NotEvaluated {
+                            pack,
+                            rule,
+                            reason: NotEvaluated::UnknownValue {
+                                object: rule.object.clone(),
+                                property,
+                            },
+                            resource: Some(target),
+                        });
                         continue;
                     }
                     let failures: Vec<SubResultScan> = check_rule(&rule.conditions, target)
@@ -276,6 +300,118 @@ where
     }
 
     totals
+}
+
+/// The property paths `resource` declares unknown, if any.
+fn unknown_paths(resource: &Value) -> Vec<&str> {
+    resource
+        .get(kxn_core::UNKNOWN_PROPERTIES_KEY)
+        .and_then(|v| v.as_array())
+        .map(|a| a.iter().filter_map(|p| p.as_str()).collect())
+        .unwrap_or_default()
+}
+
+/// Is the value at `property` unknown, given the unknown paths? Reading the
+/// unknown path itself, a parent of it (the whole `versioning` list when
+/// `versioning.0.enabled` is unknown) or a child of it all depend on it.
+fn reads_unknown(property: &str, unknown: &[&str]) -> bool {
+    unknown.iter().any(|u| {
+        property == *u
+            || property.strip_prefix(u).is_some_and(|rest| rest.starts_with('.'))
+            || u.strip_prefix(property).is_some_and(|rest| rest.starts_with('.'))
+    })
+}
+
+/// When a resource lists unknown properties, the first one the rule's verdict
+/// actually depends on — `None` when the rule can be judged.
+///
+/// Three-valued: a leaf reading an unknown property is unknown, and AND / OR /
+/// NOT combine the way Kleene logic does, so `name != "default" OR
+/// ingress_rules_count == 0` is still decided for a group that is not the
+/// default one even if its rule count is unknown. Only an undecided outcome is
+/// withheld; a decided one is left to the ordinary evaluator, which reaches the
+/// same verdict whatever the unknown value turns out to be.
+fn undecided_by(conditions: &[kxn_core::ConditionNode], resource: &Value) -> Option<String> {
+    let unknown = unknown_paths(resource);
+    if unknown.is_empty() {
+        return None;
+    }
+    let mut first = None;
+    // The top-level conditions are an implicit AND.
+    match all(conditions, resource, &unknown, &mut first) {
+        Some(_) => None,
+        None => first.or_else(|| Some(String::new())),
+    }
+}
+
+fn all(
+    nodes: &[kxn_core::ConditionNode],
+    resource: &Value,
+    unknown: &[&str],
+    first: &mut Option<String>,
+) -> Option<bool> {
+    let values: Vec<Option<bool>> = nodes.iter().map(|n| tri(n, resource, unknown, first)).collect();
+    if values.contains(&Some(false)) {
+        Some(false)
+    } else if values.iter().all(|v| *v == Some(true)) {
+        Some(true)
+    } else {
+        None
+    }
+}
+
+fn tri(
+    node: &kxn_core::ConditionNode,
+    resource: &Value,
+    unknown: &[&str],
+    first: &mut Option<String>,
+) -> Option<bool> {
+    use kxn_core::{ConditionNode, Operator};
+    match node {
+        ConditionNode::Leaf(leaf) => {
+            if reads_unknown(&leaf.property, unknown) {
+                first.get_or_insert_with(|| leaf.property.clone());
+                None
+            } else {
+                check_rule(std::slice::from_ref(node), resource).first().map(|r| r.result)
+            }
+        }
+        ConditionNode::Parent(parent) => {
+            let values: Vec<Option<bool>> = parent
+                .criteria
+                .iter()
+                .map(|n| tri(n, resource, unknown, first))
+                .collect();
+            let and = || {
+                if values.contains(&Some(false)) {
+                    Some(false)
+                } else if values.iter().all(|v| *v == Some(true)) {
+                    Some(true)
+                } else {
+                    None
+                }
+            };
+            let or = || {
+                if values.contains(&Some(true)) {
+                    Some(true)
+                } else if values.iter().all(|v| *v == Some(false)) {
+                    Some(false)
+                } else {
+                    None
+                }
+            };
+            let known = || values.iter().copied().collect::<Option<Vec<bool>>>();
+            match parent.operator {
+                Operator::And => and(),
+                Operator::Or => or(),
+                Operator::Nand => and().map(|v| !v),
+                Operator::Nor => or().map(|v| !v),
+                Operator::Not => values.first().copied().unwrap_or(Some(false)).map(|v| !v),
+                Operator::Xor => known().map(|v| v.iter().filter(|b| **b).count() == 1),
+                Operator::Xnor => known().map(|v| v.iter().filter(|b| **b).count() != 1),
+            }
+        }
+    }
 }
 
 /// Provider names a pack may use for the same collector.
@@ -451,6 +587,59 @@ mod tests {
         assert_eq!((totals.passed, totals.failed), (0, 0));
         assert!(matches!(reasons[0], NotEvaluated::NotApplicable { .. }));
         assert_eq!(totals.not_evaluated_alarming, 0, "ce n'est pas une panne");
+    }
+
+    /// A resource described before it exists lists what it cannot know yet;
+    /// a rule that depends on it gets no verdict, instead of reading the gap
+    /// as an empty string.
+    #[test]
+    fn an_unknown_property_withholds_the_verdict() {
+        let files = pack("ssh-cis", &rule("sshd_config"));
+        let data = vec![json!({ "sshd_config": [
+            { "port": 22, "_unknown": [] },
+            { "_unknown": ["port"] },
+            { "port": 2222, "_unknown": ["other"] },
+        ] })];
+        let (totals, reasons) = collect(&files, &data, &ScanOptions::default());
+        assert_eq!((totals.passed, totals.failed, totals.not_evaluated), (1, 1, 1));
+        assert_eq!(
+            reasons[0],
+            NotEvaluated::UnknownValue { object: "sshd_config".into(), property: "port".into() }
+        );
+        assert_eq!(totals.not_evaluated_alarming, 0);
+    }
+
+    /// Three-valued: an OR already won by a known branch does not wait for
+    /// the unknown one, an AND already lost does not either.
+    #[test]
+    fn a_decided_outcome_does_not_wait_for_an_unknown_branch() {
+        let src = r#"
+[[rules]]
+name = "default-group-closed"
+level = 2
+object = "security_group"
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "name", condition = "DIFFERENT", value = "default" },
+    { property = "ingress_rules_count", condition = "EQUAL", value = 0 },
+  ]
+"#;
+        let files = pack("aws-cis", src);
+        let data = vec![json!({ "security_group": [
+            { "name": "web", "_unknown": ["ingress_rules_count"] },
+            { "name": "default", "_unknown": ["ingress_rules_count"] },
+        ] })];
+        let (totals, reasons) = collect(&files, &data, &ScanOptions::default());
+        assert_eq!((totals.passed, totals.failed, totals.not_evaluated), (1, 0, 1));
+        assert!(matches!(&reasons[0], NotEvaluated::UnknownValue { property, .. } if property == "ingress_rules_count"));
+    }
+
+    #[test]
+    fn a_parent_or_child_of_an_unknown_path_is_unknown() {
+        assert!(reads_unknown("versioning", &["versioning.0.enabled"]));
+        assert!(reads_unknown("versioning.0.enabled", &["versioning"]));
+        assert!(!reads_unknown("versioning_enabled", &["versioning"]));
     }
 
     #[test]

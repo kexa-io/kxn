@@ -48,6 +48,7 @@ pub async fn save(
                 "provider": m.provider,
                 "resource_type": m.resource_type,
                 "metric_name": m.metric_name,
+                "object": m.object,
                 "value_num": m.value_num,
                 "timestamp": m.timestamp.to_rfc3339(),
             }
@@ -64,17 +65,15 @@ pub async fn save(
         endpoint, hub
     );
 
-    client
+    let resp = client
         .post(&url)
         .header("Authorization", &sas)
         .header("Content-Type", "application/vnd.microsoft.servicebus.json")
         .json(&events)
         .send()
-        .await?
-        .error_for_status()
-        .context("Azure Event Hubs error")?;
+        .await?;
 
-    Ok(())
+    super::check_http_response(resp, "Azure Event Hubs").await
 }
 
 fn parse_url(url: &str) -> Result<(String, String)> {

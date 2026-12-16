@@ -43,7 +43,6 @@ kxn-monitor:
     secretName: kxn-stack-webhooks   # auto-created by this umbrella chart
     secretKey: discord
     alertIntervalSeconds: 3600
-    minLevel: 2
   targets:
     kubernetes:
       enabled: true
@@ -110,11 +109,11 @@ kxn-monitor:
           value = 50
         [[rules]]
         name = "pg-connections-high"
-        description = "Active connections > 80"
+        description = "Open connections > 80"
         level = 1
         object = "db_stats"
           [[rules.conditions]]
-          property = "active_connections"
+          property = "connections_total"
           condition = "INF"
           value = 80
   metrics:
@@ -137,7 +136,7 @@ logs:
   enabled: true
   image:
     repository: kexa/kxn
-    tag: latest
+    tag: v0.67.0 # x-release-please-version
     pullPolicy: IfNotPresent
   streamBatchLines: 200
   streamBatchMs: 1000
@@ -216,6 +215,11 @@ grafana:
   persistence:
     enabled: true
     size: 5Gi
+  # The data volume is ReadWriteOnce: a rolling update starts the new pod
+  # before the old one releases it, and `helm upgrade` hangs on
+  # "Volume is already used by pod". Recreate stops the old pod first.
+  deploymentStrategy:
+    type: Recreate
   sidecar:
     image:
       tag: 1.30.0
@@ -224,8 +228,12 @@ grafana:
       label: grafana_dashboard
       labelValue: "1"
       searchNamespace: kxn          # NOT 'ALL' — needs cluster-wide RBAC
-      folder: kxn
+      # `folder` is the sidecar's path in the pod (the chart default,
+      # /tmp/dashboards). Setting it to "kxn" made the sidecar try to create a
+      # relative directory it cannot write, and no dashboard was ever imported.
+      # The Grafana folder name is provider.folder.
       provider:
+        folder: kxn
         foldersFromFilesStructure: false
     datasources:
       enabled: true

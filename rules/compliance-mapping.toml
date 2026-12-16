@@ -5,13 +5,18 @@
 #
 # Supported frameworks:
 #   - CIS (Center for Internet Security Benchmarks)
-#   - SOC-2 (Trust Services Criteria)
+#   - SOC2 (Trust Services Criteria)
 #   - ISO-27001 (Annex A controls)
 #   - PCI-DSS (v4.0)
 #   - HIPAA (Security Rule)
 #   - NIST-800-53
 #   - NIS2 (Directive (EU) 2022/2555 - art. 21(2) cybersecurity risk-management measures)
 #   - DORA (Regulation (EU) 2022/2554 - Digital Operational Resilience Act)
+#   - GDPR (Regulation (EU) 2016/679 - art. 25, 32, 33 and 44)
+#
+# The NIS2, SOC2 and GDPR blocks of every rule are written by
+# scripts/map-compliance.py from the rule's category (docs/compliance-frameworks.md);
+# the rule_patterns below are examples, not the full list.
 #
 # Notes on NIS2 / DORA coverage:
 #   Both regulations combine technical controls (largely covered by the cloud CIS
@@ -26,7 +31,7 @@
 # =============================================================================
 
 [[frameworks]]
-name = "SOC-2"
+name = "SOC2"
 version = "2017"
 
   [[frameworks.controls]]
@@ -100,19 +105,21 @@ version = "2017"
 [[frameworks]]
 name = "ISO-27001"
 version = "2022"
+# Annex A, 2022 numbering and titles. Every security rule also carries its own
+# ISO-27001 block, written by scripts/map-compliance.py.
 
   [[frameworks.controls]]
   id = "A.8.2"
-  title = "Access Control"
-  description = "Privileged access rights and multi-factor authentication"
-  applies_to = ["auth", "mfa"]
+  title = "Privileged access rights"
+  description = "The allocation and use of privileged access rights is restricted and managed"
+  applies_to = ["auth", "admin"]
   rule_patterns = []
 
   [[frameworks.controls]]
   id = "A.8.5"
-  title = "Secure Authentication"
-  description = "Secure authentication technologies and procedures"
-  applies_to = ["ssh-auth", "db-auth", "password-policy"]
+  title = "Secure authentication"
+  description = "Secure authentication technologies and procedures are implemented"
+  applies_to = ["ssh-auth", "db-auth", "password-policy", "mfa"]
   rule_patterns = [
     "ssh-cis-5.2.10-no-root-login",
     "ssh-cis-5.2.19-disable-empty-passwords",
@@ -120,9 +127,21 @@ version = "2022"
   ]
 
   [[frameworks.controls]]
+  id = "A.8.6"
+  title = "Capacity management"
+  description = "The use of resources is monitored and adjusted in line with current and expected capacity requirements"
+  applies_to = ["monitoring"]
+  rule_patterns = [
+    "cpu-usage-critical",
+    "memory-usage-critical",
+    "disk-usage-critical",
+    "oom-killer-invocations",
+  ]
+
+  [[frameworks.controls]]
   id = "A.8.9"
-  title = "Configuration Management"
-  description = "Configurations including security configurations are established and managed"
+  title = "Configuration management"
+  description = "Configurations, including security configurations, are established, documented, implemented, monitored and reviewed"
   applies_to = ["cis-hardening", "system-config"]
   rule_patterns = [
     "ssh-cis-5.2.4-protocol-2",
@@ -134,20 +153,15 @@ version = "2022"
   [[frameworks.controls]]
   id = "A.8.15"
   title = "Logging"
-  description = "Logs that record activities, exceptions, faults are produced and stored"
-  applies_to = ["audit-logs", "monitoring"]
-  rule_patterns = [
-    "cpu-usage-critical",
-    "memory-usage-critical",
-    "disk-usage-critical",
-    "oom-killer-invocations",
-  ]
+  description = "Logs that record activities, exceptions, faults and other relevant events are produced, stored, protected and analysed"
+  applies_to = ["audit-logs"]
+  rule_patterns = []
 
   [[frameworks.controls]]
   id = "A.8.20"
-  title = "Network Security"
+  title = "Networks security"
   description = "Networks and network devices are secured, managed and controlled"
-  applies_to = ["network", "firewall", "tls", "http-headers"]
+  applies_to = ["network", "firewall", "http-headers"]
   rule_patterns = [
     "http-hsts-header",
     "http-x-frame-options",
@@ -156,8 +170,8 @@ version = "2022"
 
   [[frameworks.controls]]
   id = "A.8.24"
-  title = "Cryptography"
-  description = "Rules for effective use of cryptography including key management"
+  title = "Use of cryptography"
+  description = "Rules for the effective use of cryptography, including cryptographic key management"
   applies_to = ["tls", "ciphers", "encryption"]
   rule_patterns = [
     "http-tls-certificate-present",
@@ -367,23 +381,19 @@ version = "2022/2555"
     "aws-cis-3.4-cloudtrail-cloudwatch-integration",
     "aws-cis-3.7-cloudtrail-s3-bucket-logging",
     "aws-cis-3.9-vpc-flow-logs-enabled",
-    "azure-cis-5.1-diagnostic-setting-captures-all",
-    "azure-cis-5.3-log-retention-90-days",
-    "azure-cis-3.10-storage-blob-logging",
-    "azure-cis-3.9-storage-queue-logging",
-    "azure-cis-4.1.1-sql-auditing-enabled",
-    "azure-cis-4.1.3-sql-audit-retention-90-days",
-    "gcp-cis-2.1-log-sinks-configured",
-    "gcp-cis-2.2-log-sink-has-filter",
+    "azure-cis-6.1.1.2-activity-log-categories",
+    "azure-log-analytics-retention-90",
+    "azure-cis-6.1.1.1-activity-log-diagnostic-setting",
+    "azure-cis-6.1.1.4-key-vault-logging",
+    "gcp-cis-2.2-sink-for-all-log-entries",
+    "gcp-cis-2.1-audit-logging-all-services",
     "gcp-cis-3.8-vpc-flow-logs",
-    "gcp-cis-7.1-gke-stackdriver-logging",
-    "entra-cis-2.1-diagnostic-settings",
-    "entra-cis-2.2-sign-in-logs",
-    "entra-cis-2.4-risky-users-log",
-    "o365-cis-3.1-audit-log-search-enabled",
-    "o365-cis-3.2-mailbox-auditing-enabled",
-    "gw-cis-6.3-audit-log-enabled",
-    "gw-cis-6.1-alert-center-enabled",
+    "gcp-gke-cloud-logging",
+    "m365-cis-3.1.1-audit-log-search",
+    "m365-cis-5.2.2.6-user-risk-policy",
+    "m365-cis-6.1.1-organization-mailbox-auditing",
+    "gws-cis-6.6-alert-suspicious-login",
+    "gws-cis-6.4-alert-admin-privilege-granted",
   ]
 
   [[frameworks.controls]]
@@ -395,10 +405,10 @@ version = "2022/2555"
     "aws-cis-2.1.2-s3-versioning",
     "aws-cis-2.3.4-rds-multi-az",
     "aws-cis-2.3.5-rds-backup-retention",
-    "azure-cis-8.4-key-vault-soft-delete",
-    "azure-cis-8.5-key-vault-purge-protection",
-    "gcp-cis-5.3-bucket-versioning",
-    "gcp-cis-6.4-sql-automated-backups",
+    "azure-cis-9.2.1-blob-soft-delete",
+    "azure-cis-8.3.5-key-vault-purge-protection",
+    "gcp-storage-bucket-versioning",
+    "gcp-cis-6.7-sql-automated-backups",
   ]
 
   [[frameworks.controls]]
@@ -413,14 +423,11 @@ version = "2022/2555"
     "aws-iam-no-wildcard-resource",
     "aws-iam-permissions-boundary",
     "aws-cis-1.16-no-wildcard-iam-policies",
-    "entra-cis-1.4.1-no-user-app-consent",
-    "entra-cis-1.4.2-admin-consent-workflow",
-    "entra-cis-1.4.3-no-user-app-registration",
-    "entra-cis-1.4.4-app-credentials-expiry",
-    "o365-cis-1.3.1-no-user-consent-apps",
-    "o365-cis-1.3.2-admin-consent-workflow",
-    "gw-cis-4.1-marketplace-restricted",
-    "gw-cis-4.2-oauth-apps-restricted",
+    "m365-cis-5.1.5.1-user-consent-restricted",
+    "m365-cis-5.1.5.2-admin-consent-workflow",
+    "m365-cis-5.1.2.2-users-cannot-register-apps",
+    "m365-cis-5.1.5.4-app-password-lifetime-limited",
+    "gws-cis-3.1.9.1.1-marketplace-apps-restricted",
   ]
 
   [[frameworks.controls]]
@@ -432,9 +439,9 @@ version = "2022/2555"
     "aws-cis-2.3.2-rds-auto-minor-version-upgrade",
     "aws-cis-2.5-ecr-scan-on-push",
     "aws-cis-lambda-runtime-not-deprecated",
-    "gcp-cis-7.15-gke-node-auto-upgrade",
-    "azure-cis-2.1-defender-enabled",
-    "azure-cis-8.1-acr-admin-user-disabled",
+    "gcp-gke-node-auto-upgrade",
+    "azure-cis-8.1.3.1-defender-virtualmachines",
+    "azure-acr-admin-user-disabled",
   ]
 
   [[frameworks.controls]]
@@ -444,7 +451,7 @@ version = "2022/2555"
   applies_to = ["audit", "compliance-monitoring"]
   rule_patterns = [
     "aws-iam-cis-1.20-access-analyzer",
-    "azure-cis-2.1-defender-enabled",
+    "azure-cis-8.1.3.1-defender-virtualmachines",
   ]
 
   [[frameworks.controls]]
@@ -456,7 +463,7 @@ version = "2022/2555"
     "aws-cis-1.12-no-stale-access-keys",
     "aws-iam-cis-1.12-no-stale-credentials-45",
     "aws-iam-cis-1.14-access-key-rotation-90",
-    "gcp-iam-cis-1.8-sa-key-rotation-90-days",
+    "gcp-cis-1.7-sa-keys-rotated-90-days",
   ]
 
   [[frameworks.controls]]
@@ -476,22 +483,19 @@ version = "2022/2555"
     "aws-cis-rds-cluster-encryption",
     "aws-cis-eks-secrets-encryption",
     "aws-cis-elb-https-listener",
-    "azure-cis-3.1-secure-transfer-required",
-    "azure-cis-3.3-storage-latest-tls",
-    "azure-cis-3.12-storage-infrastructure-encryption",
-    "azure-cis-4.1.2-sql-tde-enabled",
-    "azure-cis-4.3.1-postgresql-ssl-enforced",
-    "azure-cis-4.3.8-postgresql-infrastructure-encryption",
-    "azure-cis-4.4.1-mysql-ssl-enforced",
-    "azure-cis-7.2-os-disk-encryption",
-    "azure-cis-7.4-vm-unattached-disks-encrypted",
-    "azure-cis-9.2-app-service-https-only",
-    "azure-cis-9.3-app-service-tls-1.2",
-    "gcp-cis-1.10-kms-key-rotation",
-    "gcp-cis-3.9-ssl-tls-1-2",
-    "gcp-cis-4.7-disk-cmek",
-    "gcp-cis-6.1-sql-require-ssl",
-    "gcp-cis-7.2-bigquery-cmek",
+    "azure-cis-9.3.4-secure-transfer-required",
+    "azure-cis-9.3.6-storage-tls-1-2",
+    "azure-storage-infrastructure-encryption",
+    "azure-sql-server-tls-1-2",
+    "azure-postgresql-flexible-private",
+    "azure-mysql-flexible-ssl",
+    "azure-disk-cmk",
+    "azure-app-service-https-only",
+    "gcp-cis-1.10-kms-rotation-90-days",
+    "gcp-cis-3.9-no-weak-ssl-policies",
+    "gcp-compute-disk-cmek",
+    "gcp-cis-6.4-sql-require-ssl",
+    "gcp-cis-7.3-bigquery-dataset-default-cmek",
   ]
 
   [[frameworks.controls]]
@@ -506,27 +510,19 @@ version = "2022/2555"
     "aws-iam-cis-1.1-no-root-access-keys",
     "aws-iam-cis-1.7-no-root-usage",
     "aws-iam-cis-1.17-no-admin-policy",
-    "azure-iam-cis-1.1-no-custom-owner-role",
-    "azure-iam-cis-1.2-limit-owners",
-    "azure-iam-no-classic-admins",
-    "azure-iam-no-contributor-at-subscription",
-    "azure-iam-no-guest-owner",
-    "azure-iam-no-user-access-admin-broad",
-    "azure-iam-pim-enabled",
-    "azure-iam-use-managed-identity",
-    "gcp-iam-cis-1.1-no-primitive-roles",
-    "gcp-iam-cis-1.2-no-allusers-bindings",
-    "gcp-iam-cis-1.3-separation-of-duties",
-    "gcp-iam-cis-1.5-no-sa-admin-privileges",
-    "gcp-iam-no-editor-at-project",
-    "gcp-iam-no-viewer-public",
-    "entra-cis-1.2.1-limit-global-admins",
-    "entra-cis-1.2.3-no-guest-admins",
-    "entra-cis-1.6.2-pim-enabled",
-    "entra-cis-1.6.3-no-permanent-global-admin",
-    "o365-cis-2.1-limit-global-admins",
-    "o365-cis-2.3-no-guest-global-admin",
-    "gw-cis-1.5-limit-super-admins",
+    "azure-cis-5.4-no-custom-owner-roles",
+    "azure-cis-5.7-two-to-three-owners",
+    "azure-rbac-no-classic-administrators",
+    "azure-rbac-no-contributor-at-subscription",
+    "m365-cis-5.1.6.2-guest-access-restricted",
+    "azure-cis-5.3.3-user-access-administrator-restricted",
+    "m365-cis-5.3.1-privileged-roles-just-in-time",
+    "gcp-iam-no-primitive-roles",
+    "gcp-iam-no-public-project-bindings",
+    "gcp-cis-1.8-sa-separation-of-duties",
+    "gcp-cis-1.5-sa-no-admin-privileges",
+    "m365-cis-1.1.3-two-to-four-global-admins",
+    "gws-cis-1.1.1-two-to-four-super-admins",
   ]
 
   [[frameworks.controls]]
@@ -539,18 +535,12 @@ version = "2022/2555"
     "aws-iam-cis-1.5-root-mfa",
     "aws-iam-cis-1.6-root-hardware-mfa",
     "aws-iam-cis-1.15-mfa-console-users",
-    "azure-iam-mfa-azure-portal",
-    "azure-iam-block-legacy-auth",
-    "entra-cis-1.1.1-mfa-all-users",
-    "entra-cis-1.1.2-mfa-admin-roles",
-    "entra-cis-1.1.3-mfa-azure-management",
-    "entra-cis-1.1.4-block-legacy-auth",
-    "entra-cis-1.2.4-admin-mfa-registered",
-    "o365-cis-1.1.1-mfa-enabled-all-users",
-    "o365-cis-1.1.2-mfa-admins",
-    "o365-cis-1.1.3-block-legacy-auth",
-    "gw-cis-1.1-enforce-2sv",
-    "gw-cis-1.2-enforce-security-keys",
+    "m365-cis-5.2.2.1-mfa-admin-roles",
+    "m365-cis-5.2.2.3-block-legacy-authentication",
+    "m365-cis-5.2.2.2-mfa-all-users",
+    "m365-cis-5.2.3.4-members-mfa-capable",
+    "gws-cis-4.1.1.3-2sv-enforced-all-users",
+    "gws-cis-4.1.1.1-2sv-enforced-admins",
   ]
 
 # =============================================================================
@@ -587,14 +577,14 @@ version = "2022/2554"
     "aws-cis-2.3.1-rds-encryption-at-rest",
     "aws-cis-3.8-kms-key-rotation",
     "aws-cis-eks-secrets-encryption",
-    "azure-cis-3.1-secure-transfer-required",
-    "azure-cis-3.3-storage-latest-tls",
-    "azure-cis-4.1.2-sql-tde-enabled",
-    "azure-cis-7.2-os-disk-encryption",
-    "azure-cis-9.3-app-service-tls-1.2",
-    "gcp-cis-1.10-kms-key-rotation",
-    "gcp-cis-4.7-disk-cmek",
-    "gcp-cis-6.1-sql-require-ssl",
+    "azure-cis-9.3.4-secure-transfer-required",
+    "azure-cis-9.3.6-storage-tls-1-2",
+    "azure-sql-server-tls-1-2",
+    "azure-disk-cmk",
+    "azure-app-service-https-only",
+    "gcp-cis-1.10-kms-rotation-90-days",
+    "gcp-compute-disk-cmek",
+    "gcp-cis-6.4-sql-require-ssl",
   ]
 
   [[frameworks.controls]]
@@ -613,20 +603,17 @@ version = "2022/2554"
     "aws-iam-no-star-principal",
     "aws-iam-no-wildcard-action",
     "aws-iam-permissions-boundary",
-    "azure-iam-cis-1.1-no-custom-owner-role",
-    "azure-iam-cis-1.2-limit-owners",
-    "azure-iam-mfa-azure-portal",
-    "azure-iam-no-contributor-at-subscription",
-    "azure-iam-pim-enabled",
-    "azure-iam-use-managed-identity",
-    "gcp-iam-cis-1.1-no-primitive-roles",
-    "gcp-iam-cis-1.2-no-allusers-bindings",
-    "gcp-iam-cis-1.3-separation-of-duties",
-    "gcp-iam-cis-1.5-no-sa-admin-privileges",
-    "entra-cis-1.1.1-mfa-all-users",
-    "entra-cis-1.1.2-mfa-admin-roles",
-    "entra-cis-1.2.1-limit-global-admins",
-    "entra-cis-1.6.2-pim-enabled",
+    "azure-cis-5.4-no-custom-owner-roles",
+    "azure-cis-5.7-two-to-three-owners",
+    "m365-cis-5.2.2.1-mfa-admin-roles",
+    "azure-rbac-no-contributor-at-subscription",
+    "m365-cis-5.3.1-privileged-roles-just-in-time",
+    "gcp-iam-no-primitive-roles",
+    "gcp-iam-no-public-project-bindings",
+    "gcp-cis-1.8-sa-separation-of-duties",
+    "gcp-cis-1.5-sa-no-admin-privileges",
+    "m365-cis-5.2.2.2-mfa-all-users",
+    "m365-cis-1.1.3-two-to-four-global-admins",
   ]
 
   [[frameworks.controls]]
@@ -641,20 +628,19 @@ version = "2022/2554"
     "aws-cis-5.6-ec2-no-public-ip",
     "aws-cis-eks-no-public-endpoint",
     "aws-cis-lambda-no-public-access",
-    "azure-cis-3.2-storage-default-network-access-deny",
-    "azure-cis-3.7-public-access-disabled",
-    "azure-cis-6.1-nsg-no-rdp-from-internet",
-    "azure-cis-6.2-nsg-no-ssh-from-internet",
-    "azure-cis-6.5-minimize-public-ips",
-    "azure-cis-8.2-acr-private-endpoint",
+    "azure-cis-9.3.2.3-storage-default-deny",
+    "azure-cis-9.3.8-blob-anonymous-access-disabled",
+    "azure-cis-7.1-nsg-rdp-restricted",
+    "azure-cis-7.2-nsg-ssh-restricted",
+    "azure-acr-public-access-disabled",
     "gcp-cis-3.1-no-default-network",
     "gcp-cis-3.6-ssh-restricted",
-    "gcp-cis-3.7-no-rdp-from-internet",
-    "gcp-cis-4.11-no-public-ip",
-    "gcp-cis-5.1-no-public-bucket",
-    "gcp-cis-6.2-sql-no-public-ip",
-    "gcp-cis-7.5-gke-private-cluster",
-    "gcp-cis-7.1-bigquery-not-public",
+    "gcp-cis-3.7-rdp-restricted",
+    "gcp-cis-4.9-no-public-ip",
+    "gcp-cis-5.1-bucket-not-public",
+    "gcp-cis-6.6-sql-no-public-ip",
+    "gcp-gke-private-nodes",
+    "gcp-cis-7.1-bigquery-dataset-not-public",
   ]
 
   [[frameworks.controls]]
@@ -669,17 +655,16 @@ version = "2022/2554"
     "aws-cis-3.4-cloudtrail-cloudwatch-integration",
     "aws-cis-3.9-vpc-flow-logs-enabled",
     "aws-cis-5.5-alb-access-logging",
-    "azure-cis-2.1-defender-enabled",
-    "azure-cis-5.1-diagnostic-setting-captures-all",
-    "azure-cis-5.3-log-retention-90-days",
-    "azure-cis-6.5-network-watcher-enabled",
-    "gcp-cis-2.1-log-sinks-configured",
+    "azure-cis-8.1.3.1-defender-virtualmachines",
+    "azure-cis-6.1.1.2-activity-log-categories",
+    "azure-log-analytics-retention-90",
+    "azure-cis-7.6-network-watcher-in-used-regions",
+    "gcp-cis-2.2-sink-for-all-log-entries",
     "gcp-cis-3.8-vpc-flow-logs",
-    "gcp-cis-7.1-gke-stackdriver-logging",
-    "gcp-cis-7.2-gke-stackdriver-monitoring",
-    "entra-cis-2.1-diagnostic-settings",
-    "entra-cis-2.2-sign-in-logs",
-    "entra-cis-2.4-risky-users-log",
+    "gcp-gke-cloud-logging",
+    "gcp-gke-cloud-monitoring",
+    "m365-cis-3.1.1-audit-log-search",
+    "m365-cis-5.2.2.6-user-risk-policy",
   ]
 
   [[frameworks.controls]]
@@ -699,11 +684,10 @@ version = "2022/2554"
     "aws-cis-2.3.4-rds-multi-az",
     "aws-cis-2.3.5-rds-backup-retention",
     "aws-cis-elb-deletion-protection",
-    "azure-cis-8.4-key-vault-soft-delete",
-    "azure-cis-8.5-key-vault-purge-protection",
-    "azure-iam-resource-lock-critical",
-    "gcp-cis-5.3-bucket-versioning",
-    "gcp-cis-6.4-sql-automated-backups",
+    "azure-cis-9.2.1-blob-soft-delete",
+    "azure-cis-8.3.5-key-vault-purge-protection",
+    "gcp-storage-bucket-versioning",
+    "gcp-cis-6.7-sql-automated-backups",
   ]
 
   [[frameworks.controls]]
@@ -715,8 +699,8 @@ version = "2022/2554"
     "aws-cis-2.3.2-rds-auto-minor-version-upgrade",
     "aws-cis-2.5-ecr-scan-on-push",
     "aws-cis-lambda-runtime-not-deprecated",
-    "azure-cis-2.1-defender-enabled",
-    "gcp-cis-7.15-gke-node-auto-upgrade",
+    "azure-cis-8.1.3.1-defender-virtualmachines",
+    "gcp-gke-node-auto-upgrade",
   ]
 
   [[frameworks.controls]]
@@ -727,8 +711,8 @@ version = "2022/2554"
   rule_patterns = [
     "aws-cis-3.1-cloudtrail-multi-region",
     "aws-cis-3.2-cloudtrail-log-file-validation",
-    "azure-cis-5.1-diagnostic-setting-captures-all",
-    "gcp-cis-2.1-log-sinks-configured",
+    "azure-cis-6.1.1.2-activity-log-categories",
+    "gcp-cis-2.2-sink-for-all-log-entries",
   ]
 
   [[frameworks.controls]]
@@ -754,8 +738,8 @@ version = "2022/2554"
     "aws-iam-no-cross-account-confused-deputy",
     "aws-iam-no-star-principal",
     "aws-iam-permissions-boundary",
-    "entra-cis-1.4.4-app-credentials-expiry",
-    "azure-iam-sp-credential-expiry",
+    "m365-cis-5.1.5.4-app-password-lifetime-limited",
+    "sp-secret-expired",
   ]
 
   [[frameworks.controls]]
@@ -763,4 +747,61 @@ version = "2022/2554"
   title = "Key contractual provisions with ICT third-party providers"
   description = "Contractual arrangements between financial entity and ICT third-party service providers must include service descriptions, locations, data protection, exit strategies"
   applies_to = ["contracts", "third-party-management"]
+  rule_patterns = []
+
+# =============================================================================
+# GDPR - Regulation (EU) 2016/679 (technical measures only)
+# =============================================================================
+
+[[frameworks]]
+name = "GDPR"
+version = "2016/679"
+
+  [[frameworks.controls]]
+  id = "25"
+  title = "Data protection by design and by default"
+  description = "Nothing exposed by default: public storage, databases, sharing, anonymous access"
+  applies_to = ["public-access", "sharing", "anonymous"]
+  rule_patterns = ["gcp-cis-5.1-bucket-not-public", "aws-cis-2.1.1-s3-ignore-public-acls"]
+
+  [[frameworks.controls]]
+  id = "32.1.a"
+  title = "Pseudonymisation and encryption of personal data"
+  description = "Encryption at rest and in transit, key management"
+  applies_to = ["encryption", "tls", "kms"]
+  rule_patterns = ["aws-cis-2.1.5-s3-encryption", "gcp-cis-6.4-sql-require-ssl"]
+
+  [[frameworks.controls]]
+  id = "32.1.b"
+  title = "Confidentiality, integrity, availability and resilience of processing systems"
+  description = "Access control, MFA, hardening, patching"
+  applies_to = ["iam", "mfa", "hardening", "patching"]
+  rule_patterns = ["m365-cis-5.2.2.2-mfa-all-users", "ssh-cis-5.2.10-no-root-login"]
+
+  [[frameworks.controls]]
+  id = "32.1.c"
+  title = "Ability to restore availability and access to personal data"
+  description = "Backups, point-in-time recovery, versioning"
+  applies_to = ["backup", "recovery"]
+  rule_patterns = ["gcp-cis-6.7-sql-automated-backups", "azure-cis-9.2.1-blob-soft-delete"]
+
+  [[frameworks.controls]]
+  id = "33"
+  title = "Notification of a personal data breach"
+  description = "Detection: audit logs and alerts, needed to notify within 72 hours"
+  applies_to = ["logging", "audit", "alerting"]
+  rule_patterns = ["gcp-cis-2.1-audit-logging-all-services", "aws-cis-3.1-cloudtrail-multi-region"]
+
+  [[frameworks.controls]]
+  id = "44"
+  title = "Transfers of personal data to third countries"
+  description = "Data residency: resources in EU or EEA locations"
+  applies_to = ["data-residency"]
+  rule_patterns = ["gcp-residency-eu-location", "azure-residency-storage-accounts"]
+
+  [[frameworks.controls]]
+  id = "30"
+  title = "Records of processing activities"
+  description = "Process: kept by the controller, not checked by scanning"
+  applies_to = ["governance"]
   rule_patterns = []

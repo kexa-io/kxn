@@ -49,10 +49,19 @@ pub struct GithubProvider {
     client: reqwest::Client,
 }
 
+/// The token of a logged-in GitHub CLI (`gh auth token`), so a workstation
+/// needs nothing more than `gh auth login`.
+fn gh_cli_token() -> Option<String> {
+    let out = std::process::Command::new("gh").args(["auth", "token"]).output().ok()?;
+    let token = String::from_utf8(out.stdout).ok()?.trim().to_string();
+    (out.status.success() && !token.is_empty()).then_some(token)
+}
+
 impl GithubProvider {
     pub fn new(config: Value) -> Result<Self, ProviderError> {
         let token = get_config_or_env(&config, "TOKEN", Some("GITHUB"))
             .or_else(|| get_config_or_env(&config, "GITHUB_TOKEN", None))
+            .or_else(gh_cli_token)
             .ok_or_else(|| {
                 ProviderError::InvalidConfig(
                     "GitHub provider requires TOKEN (config, GITHUB_TOKEN, or env)".into(),
@@ -358,7 +367,13 @@ impl GithubProvider {
                                 .and_then(|pr| pr.get("require_code_owner_reviews"))
                                 .unwrap_or(&json!(false)),
                         },
-                        "required_status_checks": bp.get("required_status_checks").is_some(),
+                        "required_status_checks": {
+                            "enabled": bp.get("required_status_checks").is_some(),
+                            "strict": bp
+                                .get("required_status_checks")
+                                .and_then(|c| c.get("strict"))
+                                .unwrap_or(&json!(false)),
+                        },
                         "enforce_admins": bp
                             .get("enforce_admins")
                             .and_then(|e| e.get("enabled"))
@@ -389,6 +404,7 @@ impl GithubProvider {
                     r["default_branch_protection"] = json!({
                         "enabled": false,
                         "required_pull_request_reviews": { "enabled": false },
+                        "required_status_checks": { "enabled": false, "strict": false },
                         "allow_force_pushes": true,
                         "allow_deletions": true,
                     });

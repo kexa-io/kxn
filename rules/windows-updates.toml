@@ -1,0 +1,50 @@
+[metadata]
+version = "1.0.0"
+provider = "ssh"
+description = "Windows updates: the latest cumulative update is recent"
+tags = ["windows", "patching", "vulnerability"]
+
+# Collected over SSH (OpenSSH for Windows, scripts/windows/enable-ssh.ps1);
+# a standard account is enough. Microsoft ships a cumulative update every
+# month (Patch Tuesday): a host whose newest one is older than 45 days has
+# missed at least one month of security fixes.
+
+[[rules]]
+name = "windows-cumulative-update-recent"
+description = "The latest cumulative update (RollupFix) is older than 45 days: install this month's update"
+level = 2
+object = "windows_hotfixes"
+apply_to = "id=RollupFix"
+tags = ["windows", "patching"]
+
+  [[rules.compliance]]
+  framework = "CIS-Controls"
+  control = "7.3"
+  section = "Perform Automated Operating System Patch Management"
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "state", condition = "DIFFERENT", value = "installed" },
+    { property = "installed_on", condition = "DATE_INF", value = "0 0 0 45" },
+  ]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.e"
+  section = "Security in acquisition, development and maintenance"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.1"
+  section = "Detection of configuration changes and vulnerabilities"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"

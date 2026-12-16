@@ -16,6 +16,16 @@ tags = ["pods", "health"]
   condition = "EQUAL"
   value = 0
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
+
 [[rules]]
 name = "k8s-pods-failed"
 description = "No pods should be in Failed state"
@@ -27,6 +37,16 @@ tags = ["pods", "critical"]
   property = "pods_failed"
   condition = "EQUAL"
   value = 0
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
 
 [[rules]]
 name = "k8s-excessive-restarts"
@@ -44,6 +64,16 @@ tags = ["pods", "restarts"]
 # rule above is a single aggregate row that doesn't say which container
 # is responsible; these fire per (namespace, pod, container) so the
 # webhook payload carries the noisy pod's identity directly.
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
 
 [[rules]]
 name = "k8s-pod-high-restart-count"
@@ -64,17 +94,38 @@ tags = ["pods", "restarts", "crashloop"]
     { property = "last_restart_age_seconds", condition = "SUP", value = 3600 },
   ]
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
+
 [[rules]]
 name = "k8s-pod-oomkilled"
 description = "Container last terminated by OOMKilled — bump memory limit"
-level = 4
+level = 3
 object = "pod_restarts"
 tags = ["pods", "restarts", "oom", "resources"]
 
+  # Conditions state the compliant case: a pod that was NOT OOM-killed.
   [[rules.conditions]]
   property = "oom_killed"
   condition = "EQUAL"
-  value = true
+  value = false
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
 
 [[rules]]
 name = "k8s-nodes-not-ready"
@@ -88,6 +139,16 @@ tags = ["nodes", "critical"]
   condition = "EQUAL"
   value = 0
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
+
 [[rules]]
 name = "k8s-deployments-unavailable"
 description = "No deployments should have unavailable replicas"
@@ -99,6 +160,16 @@ tags = ["deployments", "health"]
   property = "deployments_unavailable"
   condition = "EQUAL"
   value = 0
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
 
 [[rules]]
 name = "k8s-warning-events"
@@ -116,6 +187,16 @@ tags = ["events", "warning"]
 # key resolves to "" so EQUAL "" catches it; NOT_ANY fails the pod as soon as
 # one container has no limits. Per-container CPU/memory detail lives in
 # kubernetes-resources.toml (object `pod_efficiency`).
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
 [[rules]]
 name = "k8s-pod-resource-limits"
 description = "All pods should have resource limits defined on every container"
@@ -127,3 +208,13 @@ tags = ["resources", "best-practice"]
   property = "containers"
   condition = "NOT_ANY"
   value = { property = "resources.limits", condition = "EQUAL", value = "" }
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"

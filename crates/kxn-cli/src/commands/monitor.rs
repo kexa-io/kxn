@@ -15,11 +15,35 @@ fn parse_target_uri(uri: &str) -> Result<(String, Value)> {
 ///
 /// Default: *-monitoring.toml files matching the provider
 /// --compliance: adds *-cis.toml files matching the provider
-fn auto_select_rules(
+/// The provider whose rule packs judge a target. `local://` gathers the same
+/// objects as `ssh://` on the machine kxn runs on, so the ssh packs apply.
+pub(crate) fn rules_provider(provider: &str) -> &str {
+    if provider == "local" {
+        "ssh"
+    } else {
+        provider
+    }
+}
+
+pub(crate) fn auto_select_rules(
     provider: &str,
     _compliance: bool,
     rules_dir: &std::path::Path,
 ) -> Result<Vec<(String, RuleFile)>> {
+    // `--rules path/to/pack.toml` names one pack explicitly: load it as is,
+    // whatever its `metadata.provider`. Globbing `<file>/**/*.toml` matched
+    // nothing, and the scan then silently fell back to the community rules.
+    if rules_dir.is_file() {
+        let name = rules_dir
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or("unknown")
+            .to_string();
+        let rf = parse_file(rules_dir)
+            .map_err(|e| anyhow::anyhow!("{}: {}", rules_dir.display(), e))?;
+        return Ok(vec![(name, rf)]);
+    }
+
     let pattern = rules_dir.join("**/*.toml");
     let pattern_str = pattern
         .to_str()
@@ -45,10 +69,21 @@ fn auto_select_rules(
         let matches_provider = rf
             .metadata
             .as_ref()
-            .map(|m| m.provider.as_deref() == Some(provider))
-            .unwrap_or(false);
+            .is_some_and(|m| m.provider.as_deref() == Some(rules_provider(provider)));
 
         if !matches_provider {
+            continue;
+        }
+
+        // Packs written for one kind of endpoint (a REST API's /health, a
+        // Grafana instance) judged every URL a quick scan was pointed at, so
+        // the first `kxn https://my-site` reported FATAL findings that do not
+        // apply. They are tagged `opt-in` and load only when named.
+        let opt_in = rf
+            .metadata
+            .as_ref()
+            .is_some_and(|m| m.tags.iter().any(|t| t == "opt-in"));
+        if opt_in {
             continue;
         }
 
@@ -59,12 +94,12 @@ fn auto_select_rules(
     Ok(selected)
 }
 
-#[derive(Args)]
+#[derive(Args, Clone)]
 pub struct QuickScanArgs {
     /// Target URI (e.g. postgresql://user:pass@host:5432)
     pub uri: String,
 
-    /// Include compliance rules (CIS, SOC-2, PCI-DSS, etc.)
+    /// Include compliance rules (CIS, NIS2, SOC 2, GDPR, PCI-DSS, etc.)
     pub compliance: bool,
 
     /// Alert URI (e.g. slack://hooks.slack.com/services/T00/B00/xxx)
@@ -82,11 +117,19 @@ pub struct QuickScanArgs {
     /// Minimum severity level (0=info, 1=warning, 2=error, 3=fatal)
     pub min_level: Option<u8>,
 
+    /// Only rules mapped to these compliance frameworks, and a per-control
+    /// report after the results (`--framework nis2,soc2`)
+    pub frameworks: Vec<String>,
+
     /// Output format: text, json, sarif
     pub output: String,
 
     /// Show verbose output
     pub verbose: bool,
+
+    /// `pulumi://` only: read this `pulumi preview --json` output instead of
+    /// running Pulumi.
+    pub preview_file: Option<PathBuf>,
 }
 
 #[derive(Args)]
@@ -94,7 +137,7 @@ pub struct MonitorArgs {
     /// Target URI (e.g. postgresql://user:pass@host:5432)
     pub uri: String,
 
-    /// Include compliance rules (CIS, SOC-2, PCI-DSS, etc.)
+    /// Include compliance rules (CIS, NIS2, SOC 2, GDPR, PCI-DSS, etc.)
     #[arg(long)]
     pub compliance: bool,
 
@@ -125,6 +168,10 @@ pub struct MonitorArgs {
     /// Minimum severity level (0=info, 1=warning, 2=error, 3=fatal)
     #[arg(short = 'l', long = "min-level")]
     pub min_level: Option<u8>,
+
+    /// Only rules mapped to this compliance framework (NIS2, SOC2, GDPR, ISO-27001...)
+    #[arg(long = "framework", value_delimiter = ',')]
+    pub frameworks: Vec<String>,
 
     /// Output format: text, json, prometheus
     #[arg(short, long, default_value = "text")]
@@ -163,7 +210,10 @@ pub fn find_rules_dir(cli_dir: &Option<PathBuf>) -> PathBuf {
 }
 
 /// One-shot scan: `kxn <URI>`
-pub async fn run_quick(args: QuickScanArgs) -> Result<()> {
+/// Quick scan of one target; returns the process exit code (0 compliant,
+/// 1 violations, 2 nothing could be evaluated) so several targets can be
+/// scanned in one run.
+pub async fn run_quick_code(args: QuickScanArgs) -> Result<i32> {
     if args.metrics.is_some() {
         eprintln!(
             "Warning: --metrics has no effect with `kxn monitor` and no metrics endpoint is opened. \
@@ -176,8 +226,24 @@ pub async fn run_quick(args: QuickScanArgs) -> Result<()> {
     // --alert slack://…` published a production password to Slack, to a Jira
     // ticket and into an archived HTML report.
     let shown_uri = kxn_rules::secrets::redact(&args.uri);
-    let rules_dir = find_rules_dir(&args.rules_dir);
+    let mut rules_dir = find_rules_dir(&args.rules_dir);
+    // kxn's own rules cache is refreshed per `[rules] refresh` (a request
+    // at most that often, answered 304 when nothing changed); a local
+    // ./rules or an explicit --rules is left alone.
+    if args.rules_dir.is_none() && rules_dir == crate::commands::rules::default_rules_dir() {
+        let _ = crate::commands::rules::auto_pull(&rules_dir).await;
+    }
     let mut files = auto_select_rules(&provider, args.compliance, &rules_dir)?;
+
+    // An explicit `--rules` that yields nothing is a user error, not a cue to
+    // scan with a different rule set than the one asked for.
+    if files.is_empty() && args.rules_dir.is_some() {
+        anyhow::bail!(
+            "No rules for provider '{}' in {}",
+            provider,
+            rules_dir.display(),
+        );
+    }
 
     // Auto-download rules on first run
     if files.is_empty() {
@@ -189,6 +255,7 @@ pub async fn run_quick(args: QuickScanArgs) -> Result<()> {
         if let Ok(count) = crate::commands::rules::auto_pull(&cache_dir).await {
             if count > 0 {
                 files = auto_select_rules(&provider, false, &cache_dir)?;
+                rules_dir = cache_dir.clone();
             }
         }
     }
@@ -200,21 +267,29 @@ pub async fn run_quick(args: QuickScanArgs) -> Result<()> {
     }
 
     // Apply min-level filter
-    if args.min_level.is_some() {
+    if args.min_level.is_some() || !args.frameworks.is_empty() {
         let filter = RuleFilter {
             min_level: args.min_level,
+            frameworks: args.frameworks.clone(),
             ..Default::default()
         };
         files = filter.apply(&files);
+        if files.is_empty() {
+            anyhow::bail!(
+                "No rule of the '{}' packs matches the filter (--framework {})",
+                provider,
+                args.frameworks.join(",")
+            );
+        }
     }
 
     let rule_count: usize = files.iter().map(|(_, rf)| rf.rules.len()).sum();
     let file_names: Vec<&str> = files.iter().map(|(n, _)| n.as_str()).collect();
     eprintln!(
-        "kxn | {} | {} rules ({} files) from {}",
+        "kxn | {} | {} ({}) from {}",
         shown_uri,
-        rule_count,
-        file_names.len(),
+        crate::utils::count(rule_count, "rule"),
+        crate::utils::count(file_names.len(), "file"),
         rules_dir.display(),
     );
 
@@ -243,10 +318,22 @@ pub async fn run_quick(args: QuickScanArgs) -> Result<()> {
         .map_err(|e| anyhow::anyhow!("{}", e))?;
 
     // Scan
-    let summary = super::watch::run_scan_pub("target", &provider, &files, &gathered);
+    let summary = super::watch::run_scan_pub(&shown_uri, rules_provider(&provider), &files, &gathered);
 
     // Output
     print!("{}", crate::output::format_output(&summary, &args.output, &shown_uri));
+    // `--framework` names the frameworks; `--compliance` alone reports every
+    // framework the loaded rules map to.
+    let report_on = if !args.frameworks.is_empty() {
+        args.frameworks.clone()
+    } else if args.compliance {
+        crate::compliance_report::frameworks_in(&files)
+    } else {
+        Vec::new()
+    };
+    if !report_on.is_empty() && args.output == "text" {
+        print!("{}", crate::compliance_report::render(&files, &summary, &report_on));
+    }
 
     // Save results to backends
     if !args.saves.is_empty() {
@@ -255,10 +342,14 @@ pub async fn run_quick(args: QuickScanArgs) -> Result<()> {
             .iter()
             .map(|u| crate::save::parse_save_uri(u))
             .collect::<Result<_>>()?;
-        let records = violations_to_records(&summary.violations, &provider);
-        let metrics = crate::save::flatten_gathered(&gathered, "target", &provider, chrono::Utc::now());
+        let now = chrono::Utc::now();
+        let records = violations_to_records(&summary.violations, &provider, now);
+        let mut metrics = crate::save::flatten_gathered(&gathered, &shown_uri, &provider, now);
+        metrics.extend(crate::save::scan_count_metrics(
+            &shown_uri, &provider, summary.total, summary.passed, summary.failed, summary.not_evaluated, now,
+        ));
         match crate::save::save_all(&save_configs, &records, &metrics).await {
-            Err(e) => eprintln!("Save error: {}", e),
+            Err(e) => eprintln!("Save error: {}", kxn_rules::secrets::redact_urls(&format!("{:#}", e))),
             Ok(outcome) if outcome.failures.is_empty() => {
                 eprintln!("Results saved to {} backend(s)", outcome.ok)
             }
@@ -279,7 +370,7 @@ pub async fn run_quick(args: QuickScanArgs) -> Result<()> {
     }
 
     if summary.failed > 0 {
-        std::process::exit(1);
+        return Ok(1);
     }
 
     // Rules were loaded and none of them reached a verdict: the collection
@@ -290,10 +381,10 @@ pub async fn run_quick(args: QuickScanArgs) -> Result<()> {
             "error: {} rule(s) loaded but none could be evaluated — the target was not read",
             summary.not_evaluated
         );
-        std::process::exit(2);
+        return Ok(2);
     }
 
-    Ok(())
+    Ok(0)
 }
 
 /// Daemon mode: `kxn monitor <URI>`
@@ -310,7 +401,23 @@ pub async fn run_monitor(args: MonitorArgs) -> Result<()> {
     let (provider, config) = parse_target_uri(&args.uri)?;
     let shown_uri = kxn_rules::secrets::redact(&args.uri);
     let rules_dir = find_rules_dir(&args.rules_dir);
+    // kxn's own rules cache is refreshed per `[rules] refresh` (a request
+    // at most that often, answered 304 when nothing changed); a local
+    // ./rules or an explicit --rules is left alone.
+    if args.rules_dir.is_none() && rules_dir == crate::commands::rules::default_rules_dir() {
+        let _ = crate::commands::rules::auto_pull(&rules_dir).await;
+    }
     let mut files = auto_select_rules(&provider, args.compliance, &rules_dir)?;
+
+    // An explicit `--rules` that yields nothing is a user error, not a cue to
+    // scan with a different rule set than the one asked for.
+    if files.is_empty() && args.rules_dir.is_some() {
+        anyhow::bail!(
+            "No rules for provider '{}' in {}",
+            provider,
+            rules_dir.display(),
+        );
+    }
 
     // Auto-download rules on first run
     if files.is_empty() {
@@ -332,12 +439,20 @@ pub async fn run_monitor(args: MonitorArgs) -> Result<()> {
         );
     }
 
-    if args.min_level.is_some() {
+    if args.min_level.is_some() || !args.frameworks.is_empty() {
         let filter = RuleFilter {
             min_level: args.min_level,
+            frameworks: args.frameworks.clone(),
             ..Default::default()
         };
         files = filter.apply(&files);
+        if files.is_empty() {
+            anyhow::bail!(
+                "No rule of the '{}' packs matches the filter (--framework {})",
+                provider,
+                args.frameworks.join(",")
+            );
+        }
     }
 
     let rule_count: usize = files.iter().map(|(_, rf)| rf.rules.len()).sum();
@@ -395,7 +510,7 @@ pub async fn run_monitor(args: MonitorArgs) -> Result<()> {
             }
         };
 
-        let summary = super::watch::run_scan_pub("target", &provider, &files, &gathered);
+        let summary = super::watch::run_scan_pub(&shown_uri, rules_provider(&provider), &files, &gathered);
 
         // Output
         match args.output.as_str() {
@@ -436,13 +551,17 @@ pub async fn run_monitor(args: MonitorArgs) -> Result<()> {
 
         // Save results to backends
         if !save_configs.is_empty() {
-            let records = violations_to_records(&summary.violations, &provider);
-            let metrics = crate::save::flatten_gathered(&gathered, "target", &provider, chrono::Utc::now());
+            let now = chrono::Utc::now();
+            let records = violations_to_records(&summary.violations, &provider, now);
+            let mut metrics = crate::save::flatten_gathered(&gathered, &shown_uri, &provider, now);
+            metrics.extend(crate::save::scan_count_metrics(
+                &shown_uri, &provider, summary.total, summary.passed, summary.failed, summary.not_evaluated, now,
+            ));
             if let Err(e) = crate::save::save_all(&save_configs, &records, &metrics)
                 .await
                 .and_then(|o| o.into_result())
             {
-                eprintln!("[{}] save error: {}", timestamp(), e);
+                eprintln!("[{}] save error: {}", timestamp(), kxn_rules::secrets::redact_urls(&format!("{:#}", e)));
             }
         }
 
@@ -499,12 +618,14 @@ fn timestamp() -> String {
 }
 
 /// Convert violations into ScanRecords for save backends
-fn violations_to_records(
+/// `now` is also the timestamp of the cycle's count metrics: dashboards find
+/// the violations of a target's last cycle by that exact time.
+pub(crate) fn violations_to_records(
     violations: &[super::watch::Violation],
     provider: &str,
+    now: chrono::DateTime<chrono::Utc>,
 ) -> Vec<crate::save::ScanRecord> {
     let batch_id = uuid::Uuid::new_v4().to_string();
-    let now = chrono::Utc::now();
 
     violations
         .iter()
@@ -701,6 +822,14 @@ value = "5"
     }
 
     #[test]
+    fn local_takes_the_ssh_packs() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(dir.path().join("ssh-cis.toml"), PACK.replace("\"cve\"", "\"ssh\"")).unwrap();
+        assert_eq!(auto_select_rules("local", false, dir.path()).unwrap().len(), 1);
+        assert!(auto_select_rules("postgresql", false, dir.path()).unwrap().is_empty());
+    }
+
+    #[test]
     fn auto_select_rules_empty_dir() {
         let dir = tempfile::tempdir().unwrap();
         let result = auto_select_rules("ssh", false, dir.path()).unwrap();
@@ -739,7 +868,7 @@ value = "5"
             make_violation("rule-a", 2),
             make_violation("rule-b", 1),
         ];
-        let records = violations_to_records(&violations, "ssh");
+        let records = violations_to_records(&violations, "ssh", chrono::Utc::now());
 
         assert_eq!(records.len(), 2);
         assert_eq!(records[0].rule_name, "rule-a");
@@ -752,7 +881,7 @@ value = "5"
 
     #[test]
     fn violations_to_records_empty() {
-        let records = violations_to_records(&[], "postgresql");
+        let records = violations_to_records(&[], "postgresql", chrono::Utc::now());
         assert!(records.is_empty());
     }
 
@@ -768,5 +897,46 @@ value = "5"
     fn find_rules_dir_none_fallback() {
         let result = find_rules_dir(&None);
         assert!(result.to_str().unwrap().contains("rules"));
+    }
+
+    const PACK: &str = r#"
+[metadata]
+version = "1.0.0"
+provider = "cve"
+
+[[rules]]
+name = "r1"
+description = "d"
+level = 1
+object = "packages_cve"
+conditions = [{ property = "x", condition = "EQUAL", value = 1 }]
+"#;
+
+    #[test]
+    fn auto_select_rules_loads_an_explicit_file_whatever_its_provider() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("pack.toml");
+        std::fs::write(&file, PACK).unwrap();
+        let files = auto_select_rules("ssh", false, &file).unwrap();
+        assert_eq!(files.len(), 1);
+        assert_eq!(files[0].0, "pack");
+    }
+
+    #[test]
+    fn auto_select_rules_skips_opt_in_packs_unless_named() {
+        let dir = tempfile::tempdir().unwrap();
+        let pack = PACK.replace("provider = \"cve\"", "provider = \"cve\"\ntags = [\"opt-in\"]");
+        let file = dir.path().join("grafana.toml");
+        std::fs::write(&file, pack).unwrap();
+        assert!(auto_select_rules("cve", false, dir.path()).unwrap().is_empty());
+        assert_eq!(auto_select_rules("cve", false, &file).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn auto_select_rules_filters_a_directory_by_provider() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(dir.path().join("pack.toml"), PACK).unwrap();
+        assert!(auto_select_rules("ssh", false, dir.path()).unwrap().is_empty());
+        assert_eq!(auto_select_rules("cve", false, dir.path()).unwrap().len(), 1);
     }
 }

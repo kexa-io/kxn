@@ -147,33 +147,44 @@ fn parse_gs_url(url: &str) -> Result<(String, String)> {
     Ok((bucket.to_string(), prefix.to_string()))
 }
 
-async fn upload_gcs(bucket: &str, object: &str, body: &[u8]) -> Result<()> {
-    let auth_manager = gcp_auth::provider().await.context("GCP auth failed")?;
-    let token = auth_manager
-        .token(&["https://www.googleapis.com/auth/devstorage.read_write"])
-        .await
-        .context("GCP token failed")?;
+/// `STORAGE_EMULATOR_HOST` (the variable Google's own client libraries read)
+/// points the upload at a GCS emulator such as fake-gcs-server, without
+/// credentials: `http://gcs:4443` or `gcs:4443`.
+fn gcs_emulator_base() -> Option<String> {
+    let host = std::env::var("STORAGE_EMULATOR_HOST").ok().filter(|h| !h.is_empty())?;
+    let host = host.trim_end_matches('/');
+    Some(if host.contains("://") { host.to_string() } else { format!("http://{host}") })
+}
 
+async fn upload_gcs(bucket: &str, object: &str, body: &[u8]) -> Result<()> {
+    let emulator = gcs_emulator_base();
+    let base = emulator.clone().unwrap_or_else(|| "https://storage.googleapis.com".to_string());
     let url = format!(
-        "https://storage.googleapis.com/upload/storage/v1/b/{}/o?uploadType=media&name={}",
+        "{}/upload/storage/v1/b/{}/o?uploadType=media&name={}",
+        base,
         bucket,
         urlencoding::encode(object)
     );
 
     let client = crate::alerts::shared_client();
-    let resp = client
+    let mut req = client
         .post(&url)
         .header("Content-Type", "application/json")
-        .bearer_auth(token.as_str())
-        .body(body.to_vec())
-        .send()
-        .await
-        .context("GCS upload failed")?;
+        .body(body.to_vec());
+    if emulator.is_none() {
+        let auth_manager = gcp_auth::provider().await.context("GCP auth failed")?;
+        let token = auth_manager
+            .token(&["https://www.googleapis.com/auth/devstorage.read_write"])
+            .await
+            .context("GCP token failed")?;
+        req = req.bearer_auth(token.as_str());
+    }
+    let resp = req.send().await.context("GCS upload failed")?;
 
     if !resp.status().is_success() {
         let status = resp.status();
         let text = resp.text().await.unwrap_or_default();
-        anyhow::bail!("GCS upload failed ({}): {}", status, text);
+        anyhow::bail!("GCS upload failed ({}): {}", status, kxn_core::truncate(&text, 400));
     }
 
     tracing::info!("Uploaded to gs://{}/{}", bucket, object);
@@ -205,15 +216,29 @@ fn parse_azure_url(url: &str) -> Result<(String, String, String)> {
     }
 }
 
+/// Where the blob is sent, and the path the shared-key signature covers.
+///
+/// `AZURE_STORAGE_ENDPOINT` replaces `https://<account>.blob.core.windows.net`
+/// — for Azurite, `http://azurite:10000/devstoreaccount1` — the same way
+/// `AWS_ENDPOINT_URL` does for S3.
+fn azure_blob_url(account: &str, container: &str, blob: &str) -> Result<(String, String)> {
+    let base = match std::env::var("AZURE_STORAGE_ENDPOINT").ok().filter(|e| !e.is_empty()) {
+        Some(endpoint) => endpoint.trim_end_matches('/').to_string(),
+        None => format!("https://{}.blob.core.windows.net", account),
+    };
+    let url = format!("{}/{}/{}", base, container, aws_sigv4::encode_uri_path(blob));
+    let parsed = url::Url::parse(&url).context("invalid AZURE_STORAGE_ENDPOINT")?;
+    // CanonicalizedResource: "/<account><URI path>", the path as sent.
+    let canonical = format!("/{}{}", account, parsed.path());
+    Ok((url, canonical))
+}
+
 async fn upload_azure(account: &str, container: &str, blob: &str, body: &[u8]) -> Result<()> {
     // Support SAS token or shared key
     let sas = std::env::var("AZURE_STORAGE_SAS").ok();
     let shared_key = std::env::var("AZURE_STORAGE_KEY").ok();
 
-    let base_url = format!(
-        "https://{}.blob.core.windows.net/{}/{}",
-        account, container, blob
-    );
+    let (base_url, canonical_resource) = azure_blob_url(account, container, blob)?;
 
     let url = if let Some(sas) = &sas {
         let separator = if sas.starts_with('?') { "" } else { "?" };
@@ -231,12 +256,8 @@ async fn upload_azure(account: &str, container: &str, blob: &str, body: &[u8]) -
 
     if sas.is_none() {
         if let Some(key) = &shared_key {
-            // Simplified shared key auth
             let now = Utc::now().format("%a, %d %b %Y %H:%M:%S GMT").to_string();
-            let string_to_sign = format!(
-                "PUT\n\n\n{}\n\napplication/json\n\n\n\n\n\n\nx-ms-blob-type:BlockBlob\nx-ms-date:{}\nx-ms-version:2024-11-04\n/{}/{}/{}",
-                body.len(), now, account, container, blob
-            );
+            let string_to_sign = azure_string_to_sign(body.len(), &now, &canonical_resource);
             let decoded_key = base64::Engine::decode(
                 &base64::engine::general_purpose::STANDARD,
                 key,
@@ -263,9 +284,43 @@ async fn upload_azure(account: &str, container: &str, blob: &str, body: &[u8]) -
     if !resp.status().is_success() {
         let status = resp.status();
         let text = resp.text().await.unwrap_or_default();
-        anyhow::bail!("Azure Blob upload failed ({}): {}", status, text);
+        anyhow::bail!("Azure Blob upload failed ({}): {}", status, kxn_core::truncate(&text, 400));
     }
 
     tracing::info!("Uploaded to az://{}/{}", container, blob);
     Ok(())
+}
+
+/// Shared Key string-to-sign for a Put Blob (version 2015-02-21 and later).
+fn azure_string_to_sign(content_length: usize, date: &str, canonical_resource: &str) -> String {
+    // A zero length is signed as an empty string.
+    let len = if content_length == 0 { String::new() } else { content_length.to_string() };
+    format!(
+        "PUT\n\n\n{len}\n\napplication/json\n\n\n\n\n\n\nx-ms-blob-type:BlockBlob\nx-ms-date:{date}\nx-ms-version:2024-11-04\n{canonical_resource}"
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn azure_default_endpoint_signs_account_container_blob() {
+        // SAFETY of env: no other test in this binary sets AZURE_STORAGE_ENDPOINT.
+        let (url, canonical) = azure_blob_url("acct", "c", "kxn/2026/scans.json").unwrap();
+        assert_eq!(url, "https://acct.blob.core.windows.net/c/kxn/2026/scans.json");
+        assert_eq!(canonical, "/acct/c/kxn/2026/scans.json");
+    }
+
+    #[test]
+    fn azure_string_to_sign_layout() {
+        let s = azure_string_to_sign(12, "Sat, 28 Nov 2026 10:00:00 GMT", "/acct/c/b");
+        let lines: Vec<&str> = s.split('\n').collect();
+        assert_eq!(lines[0], "PUT");
+        assert_eq!(lines[3], "12");
+        assert_eq!(lines[5], "application/json");
+        assert_eq!(lines[12], "x-ms-blob-type:BlockBlob");
+        assert_eq!(lines.last().copied(), Some("/acct/c/b"));
+        assert_eq!(lines.len(), 16);
+    }
 }
