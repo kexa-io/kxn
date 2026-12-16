@@ -1,0 +1,394 @@
+[metadata]
+version = "1.0.0"
+provider = "aws"
+description = "AWS threat detection and posture services: GuardDuty, Security Hub, Macie, Inspector (native APIs)"
+tags = ["aws", "threat-detection", "security"]
+
+# One row per scanned region: these services are regional, so scan every
+# region you use. CIS AWS Foundations Benchmark v3.0.0 controls where they
+# exist, and AWS Foundational Security Best Practices (FSBP). Each rule carries a
+# `# Fix:` comment.
+
+
+# =============================================================================
+# GuardDuty
+# =============================================================================
+
+
+[[rules]]
+name = "aws-guardduty-enabled"
+description = "Ensure GuardDuty is enabled in the region"
+level = 2
+object = "aws_guardduty_region"
+tags = ["guardduty", "threat-detection", "monitoring"]
+  # Fix: aws guardduty create-detector --enable --features Name=S3_DATA_EVENTS,Status=ENABLED
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "GuardDuty.1"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+  [[rules.conditions]]
+  property = "enabled"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.16"
+  section = "Monitoring activities"
+
+[[rules]]
+name = "aws-guardduty-s3-protection"
+description = "Ensure GuardDuty S3 Protection is enabled"
+level = 1
+object = "aws_guardduty_region"
+tags = ["guardduty", "s3", "monitoring"]
+  # Fix: aws guardduty update-detector --detector-id <id> --features Name=S3_DATA_EVENTS,Status=ENABLED
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.b"
+  section = "Incident handling"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "33"
+  section = "Notification of a personal data breach (detection)"
+
+  [[rules.conditions]]
+  property = "s3_protection"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.16"
+  section = "Monitoring activities"
+
+[[rules]]
+name = "aws-guardduty-no-open-high-findings"
+description = "Ensure GuardDuty has no open (unarchived) finding of high severity (7 or more)"
+level = 2
+object = "aws_guardduty_findings"
+tags = ["guardduty", "incident", "monitoring"]
+  # Fix: investigate the findings (aws guardduty list-findings --detector-id <id>), remediate, then archive them
+
+  [[rules.conditions]]
+  property = "open_high_severity_findings"
+  condition = "EQUAL"
+  value = 0
+
+# =============================================================================
+# Security Hub
+# =============================================================================
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
+
+[[rules]]
+name = "aws-securityhub-enabled"
+description = "CIS 4.16 - Ensure AWS Security Hub is enabled"
+level = 2
+object = "aws_securityhub_region"
+tags = ["securityhub", "monitoring"]
+  # Fix: aws securityhub enable-security-hub --enable-default-standards
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "4.16"
+  section = "Monitoring"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.e"
+  section = "Security in acquisition, development and maintenance"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.1"
+  section = "Detection of configuration changes and vulnerabilities"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.conditions]]
+  property = "enabled"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
+[[rules]]
+name = "aws-securityhub-standard-enabled"
+description = "Ensure Security Hub runs the AWS Foundational Security Best Practices or the CIS AWS Foundations standard"
+level = 1
+object = "aws_securityhub_region"
+tags = ["securityhub", "monitoring", "compliance"]
+  # Fix: aws securityhub batch-enable-standards --standards-subscription-requests
+  #       StandardsArn=arn:aws:securityhub:<region>::standards/aws-foundational-security-best-practices/v/1.0.0
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.e"
+  section = "Security in acquisition, development and maintenance"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.1"
+  section = "Detection of configuration changes and vulnerabilities"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.conditions]]
+  operator = "OR"
+  criteria = [
+    { property = "fsbp_standard_enabled", condition = "EQUAL", value = true },
+    { property = "cis_standard_enabled", condition = "EQUAL", value = true },
+  ]
+
+# =============================================================================
+# Macie and Inspector
+# =============================================================================
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
+
+[[rules]]
+name = "aws-macie-enabled"
+description = "CIS 2.1.3 - Ensure Amazon Macie is enabled to discover and classify sensitive data in S3"
+level = 1
+object = "aws_macie_region"
+tags = ["macie", "s3", "data-classification"]
+  # Fix: aws macie2 enable-macie
+
+  [[rules.compliance]]
+  framework = "CIS"
+  control = "2.1.3"
+  section = "Storage"
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "Macie.1"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.conditions]]
+  property = "enabled"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
+
+[[rules]]
+name = "aws-inspector-enabled"
+description = "Ensure Amazon Inspector is activated in the region"
+level = 1
+object = "aws_inspector2_region"
+tags = ["inspector", "vulnerability-scanning"]
+  # Fix: aws inspector2 enable --resource-types EC2 ECR LAMBDA
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.e"
+  section = "Security in acquisition, development and maintenance"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.1"
+  section = "Detection of configuration changes and vulnerabilities"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.conditions]]
+  property = "enabled"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.9"
+  section = "Configuration management"
+
+[[rules]]
+name = "aws-inspector-ec2-scanning"
+description = "Ensure Amazon Inspector EC2 scanning is enabled"
+level = 1
+object = "aws_inspector2_region"
+tags = ["inspector", "vulnerability-scanning", "ec2"]
+  # Fix: aws inspector2 enable --resource-types EC2
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "Inspector.1"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "ec2_scanning"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.e"
+  section = "Security in acquisition, development and maintenance"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.1"
+  section = "Detection of configuration changes and vulnerabilities"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
+
+[[rules]]
+name = "aws-inspector-ecr-scanning"
+description = "Ensure Amazon Inspector ECR image scanning is enabled"
+level = 1
+object = "aws_inspector2_region"
+tags = ["inspector", "vulnerability-scanning", "ecr"]
+  # Fix: aws inspector2 enable --resource-types ECR
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "Inspector.2"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "ecr_scanning"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.e"
+  section = "Security in acquisition, development and maintenance"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.1"
+  section = "Detection of configuration changes and vulnerabilities"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
+
+[[rules]]
+name = "aws-inspector-lambda-scanning"
+description = "Ensure Amazon Inspector Lambda standard scanning is enabled"
+level = 1
+object = "aws_inspector2_region"
+tags = ["inspector", "vulnerability-scanning", "lambda"]
+  # Fix: aws inspector2 enable --resource-types LAMBDA
+
+  [[rules.compliance]]
+  framework = "AWS-FSBP"
+  control = "Inspector.3"
+  section = "AWS Foundational Security Best Practices"
+
+  [[rules.conditions]]
+  property = "lambda_scanning"
+  condition = "EQUAL"
+  value = true
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.e"
+  section = "Security in acquisition, development and maintenance"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.1"
+  section = "Detection of configuration changes and vulnerabilities"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"

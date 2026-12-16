@@ -1,10 +1,12 @@
 use crate::config::{get_config_or_env, require_config};
 use crate::cve_db::CveDb;
+use super::netdev::{self, NetOs};
+use super::windows;
 use crate::error::ProviderError;
 use crate::traits::Provider;
 use async_ssh2_tokio::client::{AuthMethod, Client, ServerCheckMethod};
 use serde_json::{json, Value};
-use tokio::sync::Mutex;
+use tokio::sync::{Mutex, OnceCell};
 use tracing::{debug, info};
 
 pub(crate) const RESOURCE_TYPES: &[&str] = &[
@@ -36,7 +38,24 @@ pub(crate) const RESOURCE_TYPES: &[&str] = &[
     "auth_stats",
     "fail2ban_status",
     "listening_ports",
+    // Proxmox VE datacenter security, read with pvesh: see oscfg/proxmox.rs.
+    "proxmox_config",
+    // Network devices (routers, switches, firewalls): the only object they
+    // produce. See netdev.rs.
+    "device",
+    // Windows hosts (OpenSSH server): see windows.rs.
+    "windows_info",
+    "windows_hotfixes",
+    "windows_software",
 ];
+
+/// What is at the other end of the connection.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum HostKind {
+    Linux,
+    Windows,
+    Net(NetOs),
+}
 
 enum SshAuth {
     Password(String),
@@ -62,6 +81,10 @@ pub struct SshProvider {
     client: Mutex<Option<(Client, u32)>>,
     cve_exclude_packages: Vec<String>,
     cve_exclude_patterns: Vec<String>,
+    /// `SSH_OS` / `?os=`: `linux`, a network OS (`ios-xe`, `routeros`…), or
+    /// unset to detect it on first use.
+    os_hint: Option<String>,
+    kind: OnceCell<HostKind>,
 }
 
 impl SshProvider {
@@ -114,6 +137,9 @@ impl SshProvider {
             client: Mutex::new(None),
             cve_exclude_packages: parse_list("CVE_EXCLUDE_PACKAGES"),
             cve_exclude_patterns: parse_list("CVE_EXCLUDE_PATTERNS"),
+            os_hint: get_config_or_env(&config, "SSH_OS", Some("SSH"))
+                .filter(|v| !v.is_empty() && v != "auto"),
+            kind: OnceCell::new(),
         })
     }
 
@@ -152,7 +178,29 @@ impl SshProvider {
         })
     }
 
+    /// Prepended to every command. A non-root login on Debian, Ubuntu or
+    /// Proxmox has no /usr/sbin or /sbin in its PATH, so `sysctl -a` and the
+    /// other admin tools failed silently and their rules all reported
+    /// violations against an empty object.
+    const PATH_PREFIX: &'static str =
+        "PATH=\"$PATH:/usr/local/sbin:/usr/sbin:/sbin\"; export PATH; ";
+
     async fn exec(&self, cmd: &str) -> Result<String, ProviderError> {
+        self.exec_raw(&format!("{}{}", Self::PATH_PREFIX, cmd)).await
+    }
+
+    /// Run a command as is: a network device's CLI rejects the PATH prefix.
+    async fn exec_raw(&self, cmd: &str) -> Result<String, ProviderError> {
+        self.exec_result(cmd).await.map(|r| r.stdout)
+    }
+
+    /// Run a command as is and keep its exit status and stderr. Gathering
+    /// reads only stdout (a `grep` that matches nothing exits 1 and is still
+    /// an answer); a remediation needs the status to know it worked.
+    async fn exec_result(
+        &self,
+        cmd: &str,
+    ) -> Result<async_ssh2_tokio::client::CommandExecutedResult, ProviderError> {
         debug!(cmd, "SSH exec");
         let mut guard = self.client.lock().await;
 
@@ -172,7 +220,7 @@ impl SshProvider {
         let (client, used) = guard.as_mut().expect("connected just above");
         *used += 1;
         match client.execute(cmd).await {
-            Ok(result) => Ok(result.stdout),
+            Ok(result) => Ok(result),
             Err(first) => {
                 debug!(error = %first, "SSH: command failed, reconnecting once");
                 let fresh = self.connect().await?;
@@ -180,9 +228,78 @@ impl SshProvider {
                     ProviderError::Query(format!("SSH exec `{}`: {}", cmd, e))
                 })?;
                 *guard = Some((fresh, 1));
-                Ok(result.stdout)
+                Ok(result)
             }
         }
+    }
+
+    /// Linux, Windows, or which network OS. `?os=` decides; otherwise
+    /// `uname -s` answers on Linux, `ver` on Windows, and on anything
+    /// else the read-only probes of netdev::PROBES run until one output is
+    /// recognised.
+    async fn kind(&self) -> Result<HostKind, ProviderError> {
+        self.kind
+            .get_or_try_init(|| async {
+                if let Some(hint) = &self.os_hint {
+                    if hint.eq_ignore_ascii_case("linux") {
+                        return Ok(HostKind::Linux);
+                    }
+                    if hint.eq_ignore_ascii_case("windows") {
+                        return Ok(HostKind::Windows);
+                    }
+                    return NetOs::from_name(hint).map(HostKind::Net).ok_or_else(|| {
+                        ProviderError::InvalidConfig(format!(
+                            "unknown os '{}' — use linux, windows, ios, ios-xe, nx-os, asa, eos, junos, srlinux, routeros, fortios or pan-os",
+                            hint
+                        ))
+                    });
+                }
+                match self.exec_raw("uname -s").await {
+                    // Unreachable host, refused login, unknown host key: say
+                    // so, rather than guess an OS from nothing.
+                    Err(e @ ProviderError::Connection(_)) => return Err(e),
+                    Ok(out) => {
+                        let first = out.lines().next().unwrap_or("").trim();
+                        if ["Linux", "Darwin", "FreeBSD", "OpenBSD", "NetBSD", "SunOS"].contains(&first) {
+                            return Ok(HostKind::Linux);
+                        }
+                    }
+                    Err(_) => {}
+                }
+                // `ver` is a cmd.exe built-in (sshd's default shell); under a
+                // PowerShell default shell it takes `cmd /c ver`, which
+                // cmd.exe itself mangles.
+                for probe in ["ver", "cmd /c ver"] {
+                    if let Ok(out) = self.exec_raw(probe).await {
+                        if windows::is_windows(&out) {
+                            info!(host = %self.host, "SSH: Windows");
+                            return Ok(HostKind::Windows);
+                        }
+                    }
+                }
+                for probe in netdev::PROBES {
+                    if let Ok(out) = self.exec_raw(probe).await {
+                        if let Some(os) = netdev::identify(&out) {
+                            info!(host = %self.host, os = os.name(), "SSH: network device");
+                            return Ok(HostKind::Net(os));
+                        }
+                    }
+                }
+                // Unrecognised: keep the Linux collectors, whose errors say
+                // what failed.
+                Ok(HostKind::Linux)
+            })
+            .await
+            .copied()
+    }
+
+    async fn gather_device(&self, os: NetOs) -> Result<Vec<Value>, ProviderError> {
+        let output = self.exec_raw(os.version_command()).await?;
+        let extra = match os.hostname_command() {
+            Some(cmd) => self.exec_raw(cmd).await.ok(),
+            None => None,
+        };
+        Ok(vec![netdev::parse(os, &output, extra.as_deref())])
     }
 
     pub(crate) fn parse_sshd_config(output: &str) -> Vec<Value> {
@@ -215,6 +332,11 @@ impl SshProvider {
                     Value::String(value.trim().to_string()),
                 );
             }
+        }
+        // No output means sysctl could not run, not that every parameter is
+        // unset: leave the object out so its rules read as not evaluated.
+        if map.is_empty() {
+            return vec![];
         }
         vec![Value::Object(map)]
     }
@@ -786,7 +908,10 @@ impl SshProvider {
     async fn gather_packages_cve(&self) -> Result<Vec<Value>, ProviderError> {
         // Detect OS release (debian/ubuntu codename) for distro-aware CVE filtering
         let os_release = self
-            .exec("cat /etc/os-release 2>/dev/null | grep -E '^(ID|VERSION_CODENAME)=' | head -5")
+            // VERSION_ID too: RHEL-family and Alpine hosts have no codename,
+            // and without it their release stayed empty, so the distro
+            // filter never ran on them.
+            .exec("cat /etc/os-release 2>/dev/null | grep -E '^(ID|VERSION_CODENAME|VERSION_ID)=' | head -5")
             .await
             .unwrap_or_default();
         let (distro, release) = Self::parse_os_release(&os_release);
@@ -874,20 +999,7 @@ impl SshProvider {
                         if cve_id.is_empty() {
                             return true;
                         }
-                        // 1. If fixed for any candidate → skip
-                        if candidates.iter().any(|pkg| {
-                            db.is_cve_fixed(&distro, &release, pkg, version, cve_id)
-                        }) {
-                            return false;
-                        }
-                        // 2. If CVE is tracked by Debian for THIS release but not for our
-                        //    package → it's for a different product (e.g. python3.9) that
-                        //    isn't installed here → skip.
-                        if db.is_cve_applicable(&distro, &release, cve_id) {
-                            return false;
-                        }
-                        // 3. CVE not in Debian tracker at all → unknown, keep it
-                        true
+                        db.keep_cve(&distro, &release, &candidates, version, cve_id)
                     })
                     .collect()
             } else {
@@ -1127,20 +1239,29 @@ impl SshProvider {
         let sections: Vec<&str> = output.split("---SEP---").collect();
         let mut config = serde_json::Map::new();
 
-        // Section 0: kubelet config.yaml (YAML key: value format)
+        // Section 0: kubelet config.yaml. Nested keys are flattened to the
+        // dotted paths the rules read (`authentication.anonymous.enabled`):
+        // reading it as flat `key: value` lines produced `enabled`, and every
+        // rule on a nested setting failed on a correctly configured node.
         if let Some(section) = sections.first() {
-            for line in section.trim().lines() {
-                let line = line.trim();
-                if line.is_empty() || line.starts_with('#') {
-                    continue;
+            let flat = flatten_simple_yaml(section);
+            if !flat.is_empty() {
+                // Values the kubelet applies when its config file omits them
+                // (KubeletConfiguration v1beta1 defaults). Judging an absent
+                // key as non-compliant reported kubeadm's defaults as failures.
+                for (key, default) in [
+                    ("readOnlyPort", "0"),
+                    ("makeIPTablesUtilChains", "true"),
+                    ("authentication.anonymous.enabled", "false"),
+                    ("authentication.webhook.enabled", "true"),
+                    ("authorization.mode", "Webhook"),
+                    ("eventRecordQPS", "50"),
+                ] {
+                    config.insert(key.to_string(), Value::String(default.to_string()));
                 }
-                if let Some((key, value)) = line.split_once(':') {
-                    let key = key.trim().to_string();
-                    let value = value.trim().to_string();
-                    if !value.is_empty() {
-                        config.insert(key, Value::String(value));
-                    }
-                }
+            }
+            for (key, value) in flat {
+                config.insert(key, Value::String(value));
             }
         }
 
@@ -1352,11 +1473,35 @@ impl Provider for SshProvider {
     }
 
     async fn resource_types(&self) -> Result<Vec<String>, ProviderError> {
-        Ok(RESOURCE_TYPES.iter().map(|s| s.to_string()).collect())
+        Ok(match self.kind().await? {
+            HostKind::Net(_) => vec!["device".to_string()],
+            HostKind::Windows => windows::TYPES.iter().map(|s| s.to_string()).collect(),
+            HostKind::Linux => RESOURCE_TYPES
+                .iter()
+                .filter(|t| **t != "device" && !windows::TYPES.contains(t))
+                .map(|s| s.to_string())
+                .collect(),
+        })
     }
 
     async fn gather(&self, resource_type: &str) -> Result<Vec<Value>, ProviderError> {
-        use super::oscfg::{apache, linux, nginx, sshmon};
+        use super::oscfg::{apache, linux, nginx, proxmox, sshmon};
+
+        // A network device produces `device` only, a Windows host the
+        // windows_* objects, a Linux host everything else: the other kinds'
+        // objects are empty, so their rules are reported as not evaluated.
+        match (self.kind().await?, resource_type) {
+            (HostKind::Net(os), "device") => return self.gather_device(os).await,
+            (HostKind::Windows, t) => {
+                return match windows::command(t) {
+                    Some(cmd) => Ok(windows::parse(&self.exec_raw(&cmd).await?)),
+                    None => Ok(vec![]),
+                };
+            }
+            (HostKind::Net(_), _) | (HostKind::Linux, "device") => return Ok(vec![]),
+            (HostKind::Linux, t) if windows::TYPES.contains(&t) => return Ok(vec![]),
+            (HostKind::Linux, _) => {}
+        }
 
         // Config collectors: command and parser travel together, from the
         // module that owns both.
@@ -1373,6 +1518,7 @@ impl Provider for SshProvider {
             "auth_stats" => Some((sshmon::AUTH_STATS_COMMAND, sshmon::parse_auth_stats)),
             "fail2ban_status" => Some((sshmon::FAIL2BAN_COMMAND, sshmon::parse_fail2ban)),
             "listening_ports" => Some((sshmon::LISTENING_PORTS_COMMAND, sshmon::parse_listening_ports)),
+            "proxmox_config" => Some((proxmox::PROXMOX_COMMAND, proxmox::parse)),
             _ => None,
         };
         if let Some((command, parse)) = oscfg {
@@ -1439,7 +1585,11 @@ impl Provider for SshProvider {
             }
             "kubelet_config" => {
                 let output = self.exec(
-                    "cat /var/lib/kubelet/config.yaml 2>/dev/null || cat /etc/kubernetes/kubelet.conf 2>/dev/null; \
+                    // Only the KubeletConfiguration. The former fallback,
+                    // /etc/kubernetes/kubelet.conf, is the kubelet's kubeconfig:
+                    // it holds its client private key, which then rode along
+                    // in the gathered object to every save backend.
+                    "cat /var/lib/kubelet/config.yaml 2>/dev/null; \
                      echo '---SEP---'; \
                      ps aux | grep '[k]ubelet' | sed 's/.*kubelet//' 2>/dev/null; \
                      echo '---SEP---'; \
@@ -1511,8 +1661,24 @@ impl Provider for SshProvider {
         Ok(parser(&output))
     }
 
+    /// A remediation command that exits non-zero failed: it used to be
+    /// reported APPLIED because only stdout was looked at. Network device CLIs
+    /// give no reliable exit status, so their output is returned as before.
     async fn execute_shell(&self, command: &str) -> Result<String, ProviderError> {
-        self.exec(command).await
+        let result = match self.kind().await? {
+            HostKind::Net(_) => return self.exec_raw(command).await,
+            HostKind::Windows => self.exec_result(command).await?,
+            HostKind::Linux => self.exec_result(&format!("{}{}", Self::PATH_PREFIX, command)).await?,
+        };
+        if result.exit_status != 0 {
+            return Err(ProviderError::Query(format!(
+                "`{}` exited with status {}: {}",
+                command,
+                result.exit_status,
+                result.stderr.trim()
+            )));
+        }
+        Ok(result.stdout)
     }
 }
 
@@ -1520,6 +1686,69 @@ impl Provider for SshProvider {
 #[allow(clippy::items_after_test_module)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn os_release_gives_the_tracker_release() {
+        let cases = [
+            ("ID=debian\nVERSION_ID=\"12\"\nVERSION_CODENAME=bookworm\n", ("debian", "bookworm")),
+            ("ID=\"rocky\"\nVERSION_ID=\"9.4\"\n", ("rhel", "9")),
+            ("ID=almalinux\nVERSION_ID=\"8.10\"\n", ("rhel", "8")),
+            ("ID=alpine\nVERSION_ID=3.20.3\n", ("alpine", "3.20")),
+        ];
+        for (input, (distro, release)) in cases {
+            assert_eq!(
+                SshProvider::parse_os_release(input),
+                (distro.to_string(), release.to_string()),
+                "{input}"
+            );
+        }
+    }
+
+    const KUBEADM_KUBELET_CONFIG: &str = "\
+apiVersion: kubelet.config.k8s.io/v1beta1
+authentication:
+  anonymous:
+    enabled: false
+  webhook:
+    cacheTTL: 0s
+    enabled: true
+  x509:
+    clientCAFile: /etc/kubernetes/pki/ca.crt
+authorization:
+  mode: Webhook
+clusterDNS:
+- 10.96.0.10
+rotateCertificates: true
+kind: KubeletConfiguration
+";
+
+    #[test]
+    fn kubelet_config_nested_keys_are_flattened() {
+        let output = format!("{KUBEADM_KUBELET_CONFIG}---SEP---\n---SEP---\n---SEP---\nv1.35.0\n");
+        let cfg = &SshProvider::parse_kubelet_config(&output)[0];
+        assert_eq!(cfg["authentication.anonymous.enabled"], "false");
+        assert_eq!(cfg["authentication.x509.clientCAFile"], "/etc/kubernetes/pki/ca.crt");
+        assert_eq!(cfg["authorization.mode"], "Webhook");
+        assert_eq!(cfg["clusterDNS"], "10.96.0.10");
+        assert_eq!(cfg["rotateCertificates"], "true");
+        // kubelet defaults for keys kubeadm leaves out
+        assert_eq!(cfg["readOnlyPort"], "0");
+        assert_eq!(cfg["makeIPTablesUtilChains"], "true");
+    }
+
+    #[test]
+    fn kubelet_config_explicit_value_beats_default() {
+        let output = "readOnlyPort: 10255\n---SEP---\n---SEP---\n---SEP---\nv1.35.0\n";
+        let cfg = &SshProvider::parse_kubelet_config(output)[0];
+        assert_eq!(cfg["readOnlyPort"], "10255");
+    }
+
+    #[test]
+    fn sysctl_that_could_not_run_is_not_evaluated() {
+        assert!(SshProvider::parse_sysctl("").is_empty());
+        let got = SshProvider::parse_sysctl("net.ipv4.tcp_syncookies = 1\n");
+        assert_eq!(got[0]["net.ipv4.tcp_syncookies"], "1");
+    }
 
     #[test]
     fn test_parse_packages_apt() {
@@ -1709,4 +1938,65 @@ fn severity_from_score(score: f64) -> &'static str {
     else if score >= 4.0 { "MEDIUM" }
     else if score > 0.0 { "LOW" }
     else { "NONE" }
+}
+
+/// Flatten the block-style YAML of a kubelet config file into dotted keys:
+/// `authentication:\n  anonymous:\n    enabled: false` gives
+/// `authentication.anonymous.enabled = "false"`. A block list (`- item`) is
+/// joined with commas under its parent key. Flow collections, anchors and
+/// multi-line strings are not interpreted — a KubeletConfiguration does not
+/// use them for the settings the rules check.
+fn flatten_simple_yaml(text: &str) -> Vec<(String, String)> {
+    let mut out: Vec<(String, String)> = Vec::new();
+    let mut stack: Vec<(usize, String)> = Vec::new();
+    let mut list: Option<(String, Vec<String>)> = None;
+
+    let flush = |list: &mut Option<(String, Vec<String>)>, out: &mut Vec<(String, String)>| {
+        if let Some((key, items)) = list.take() {
+            out.push((key, items.join(",")));
+        }
+    };
+
+    for raw in text.lines() {
+        let line = raw.split(" #").next().unwrap_or(raw);
+        let trimmed = line.trim();
+        if trimmed.is_empty() || trimmed.starts_with('#') || trimmed == "---" {
+            continue;
+        }
+        let indent = line.len() - line.trim_start().len();
+
+        if let Some(item) = trimmed.strip_prefix("- ") {
+            if let Some((_, items)) = list.as_mut() {
+                items.push(unquote(item));
+            }
+            continue;
+        }
+        flush(&mut list, &mut out);
+
+        let Some((key, value)) = trimmed.split_once(':') else { continue };
+        while stack.last().is_some_and(|(i, _)| *i >= indent) {
+            stack.pop();
+        }
+        let path = stack
+            .iter()
+            .map(|(_, k)| k.as_str())
+            .chain(std::iter::once(key.trim()))
+            .collect::<Vec<_>>()
+            .join(".");
+        let value = value.trim();
+        if value.is_empty() {
+            stack.push((indent, key.trim().to_string()));
+            list = Some((path, Vec::new()));
+        } else {
+            out.push((path, unquote(value)));
+        }
+    }
+    flush(&mut list, &mut out);
+    // A parent key followed by a nested map (not a list) left an empty entry.
+    out.retain(|(_, v)| !v.is_empty());
+    out
+}
+
+fn unquote(v: &str) -> String {
+    v.trim().trim_matches('"').trim_matches('\'').to_string()
 }

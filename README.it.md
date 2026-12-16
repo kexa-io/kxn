@@ -126,9 +126,9 @@ Ricerca: < 1ms per pacchetto. Offline. Compatibile con air-gap.
 
 Slack, Discord, Teams, Email (SMTP), SMS (Twilio), Jira, PagerDuty, Opsgenie, ServiceNow, Linear, Splunk On-Call, Zendesk, Kafka, webhook generico.
 
-## Backend di salvataggio (16)
+## Backend di salvataggio (19)
 
-PostgreSQL, MySQL, MongoDB, Elasticsearch, OpenSearch, S3, GCS, Azure Blob, Kafka, Event Hubs, SNS, Pub/Sub, Redis, Splunk HEC, InfluxDB, file JSONL.
+PostgreSQL, MySQL, MongoDB, Cassandra, SQL Server, Elasticsearch, OpenSearch, S3, GCS, Azure Blob, Kafka, Event Hubs, SNS, Pub/Sub, Redis, Splunk HEC, InfluxDB, Grafana Loki, file JSONL.
 
 ## Regole
 
@@ -232,4 +232,4 @@ I dati CVE provengono da feed pubblici (NVD, CISA, EPSS) e possono essere incomp
 
 ## Licenza
 
-[BSL 1.1](LICENSE) — Gratuito per uso non concorrenziale. Passaggio ad Apache 2.0 il 2030-03-25.
+[Apache-2.0](LICENSE)

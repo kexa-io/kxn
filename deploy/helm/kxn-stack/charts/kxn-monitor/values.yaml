@@ -8,9 +8,9 @@ image:
 nameOverride: ""
 fullnameOverride: ""
 
-# Webhook destination(s). One is required, multiple can be configured if your
+# Webhook destination(s), optional. Several can be configured if your
 # kxn version supports `--webhook` repeated. Each maps to a Kubernetes Secret
-# you provide ahead of time:
+# you provide ahead of time (optional: without it kxn scans and sends no alert):
 #
 #   kubectl create secret generic kxn-webhooks \
 #     --from-literal=discord='https://discord.com/api/webhooks/...' \
@@ -23,9 +23,6 @@ webhooks:
   # Minimum seconds between two alerts for the same violation. 60s is sane;
   # 3600s if you want once-per-hour reminders for ongoing incidents.
   alertIntervalSeconds: 3600
-  # Drop info/warn from webhooks (only error+fatal are pushed). Set to 0 to
-  # forward everything.
-  minLevel: 2
 
 # Targets scanned by `kxn watch`. The default is the in-cluster Kubernetes API.
 # Add a postgresql target if you also want app-level rules — see the postgres
@@ -35,6 +32,15 @@ targets:
     enabled: true
     name: "k8s"
     intervalSeconds: 30
+    # Dedicated CPU/RAM sampler: 1, 5 or 10 s like the agent-based tools.
+    # Reads the kubelets directly (no metrics-server needed); rules on
+    # pod_resource / node_metrics / pod_efficiency run on every sample and
+    # avg/max rollups are flushed to the save backend every usageFlushSeconds
+    # (tables pod_resource, node_resource + 5m/1h tiers). 0 disables.
+    # Note: kubelets refresh cAdvisor stats every 10 s by default
+    # (--housekeeping-interval); below that, samples repeat.
+    usageIntervalSeconds: 10
+    usageFlushSeconds: 60
   postgresql:
     enabled: false
     name: "pg"
@@ -52,8 +58,9 @@ targets:
 # Built-in rule sets shipped with kxn (use `kxn list-rules` for the full list).
 # Leave both lists empty if you only ship custom rules.
 builtInRules:
-  enable: []   # e.g. ["k8s-cis", "k8s-pss"]
-  disable: []
+  # Rule-name globs written to `[rules] include` / `exclude`.
+  include: []   # e.g. ["k8s-*"]
+  exclude: []   # e.g. ["k8s-pod-no-limits"]
   # Global minimum severity — 0=info, 1=warning, 2=error, 3=fatal.
   minLevel: 0
 
@@ -103,6 +110,10 @@ serviceAccount:
 metrics:
   enabled: true
   port: 9090
+  # Also expose per-container / per-node CPU & RAM gauges
+  # (kxn_pod_cpu_millicores, kxn_pod_memory_mib, kxn_pod_*_request/limit_*,
+  # kxn_node_*). Adds 2–6 series per container — leave off on huge clusters.
+  resourceMetrics: false
   serviceMonitor:
     enabled: false
     interval: "30s"
@@ -121,6 +132,16 @@ save:
   # Connection string is built from the postgresql target above when enabled.
   # Override here if your sink is a different database.
   customUrl: ""
+  # Retention per table (postgres backend). Usage tiers default to
+  # 7d / 90d / 730d even when unset so a 10 s sampler stays bounded.
+  retention:
+    metrics: "7d"
+    resources: "7d"
+    scans: "30d"
+    logs: "48h"
+    pod_resource: "7d"
+    usage_5m: "90d"
+    usage_1h: "730d"
 
 podAnnotations: {}
 podLabels: {}

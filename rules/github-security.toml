@@ -24,6 +24,26 @@ object = "organization"
   condition = "EQUAL"
   value = true
 
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.j"
+  section = "Multi-factor authentication"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.5"
+  section = "Secure authentication"
+
 [[rules]]
 name = "github-sec-org-2-default-permissions-read"
 description = "Ensure default repository permissions are set to read or none"
@@ -41,6 +61,26 @@ object = "organization"
     { property = "default_repository_permission", condition = "EQUAL", value = "read" },
     { property = "default_repository_permission", condition = "EQUAL", value = "none" },
   ]
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
 
 [[rules]]
 name = "github-sec-org-3-no-public-fork"
@@ -62,11 +102,31 @@ object = "organization"
 # Repositories — Branch Protection & Vulnerability Alerts
 # =============================================================================
 
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.6"
+  section = "Protection against threats from outside system boundaries"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "25"
+  section = "Data protection by design and by default"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.20"
+  section = "Networks security"
+
 [[rules]]
 name = "github-sec-repo-1-branch-protection"
 description = "Ensure default branch has branch protection enabled"
 level = 2
-object = "repository"
+object = "repositories"
 
   [[rules.compliance]]
   framework = "CIS"
@@ -78,11 +138,26 @@ object = "repository"
   condition = "EQUAL"
   value = true
 
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.e"
+  section = "Security in acquisition, development and maintenance"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC8.1"
+  section = "Change management"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.32"
+  section = "Change management"
+
 [[rules]]
 name = "github-sec-repo-2-require-pr-reviews"
 description = "Ensure pull request reviews are required before merging to default branch"
 level = 2
-object = "repository"
+object = "repositories"
 
   [[rules.compliance]]
   framework = "CIS"
@@ -96,11 +171,26 @@ object = "repository"
     { property = "default_branch_protection.required_pull_request_reviews.required_approving_review_count", condition = "SUP_OR_EQUAL", value = 1 },
   ]
 
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.e"
+  section = "Security in acquisition, development and maintenance"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC8.1"
+  section = "Change management"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.32"
+  section = "Change management"
+
 [[rules]]
 name = "github-sec-repo-3-dismiss-stale-reviews"
 description = "Ensure stale pull request reviews are dismissed on new commits"
 level = 1
-object = "repository"
+object = "repositories"
 
   [[rules.compliance]]
   framework = "CIS"
@@ -112,11 +202,26 @@ object = "repository"
   condition = "EQUAL"
   value = true
 
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.e"
+  section = "Security in acquisition, development and maintenance"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC8.1"
+  section = "Change management"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.32"
+  section = "Change management"
+
 [[rules]]
 name = "github-sec-repo-4-vulnerability-alerts"
 description = "Ensure vulnerability alerts (Dependabot) are enabled"
 level = 2
-object = "repository"
+object = "repositories"
 
   [[rules.compliance]]
   framework = "CIS"
@@ -128,11 +233,31 @@ object = "repository"
   condition = "EQUAL"
   value = true
 
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.e"
+  section = "Security in acquisition, development and maintenance"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.1"
+  section = "Detection of configuration changes and vulnerabilities"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
+
 [[rules]]
 name = "github-sec-repo-5-no-force-push-default"
 description = "Ensure force pushes are blocked on the default branch"
 level = 2
-object = "repository"
+object = "repositories"
 
   [[rules.compliance]]
   framework = "CIS"
@@ -144,11 +269,26 @@ object = "repository"
   condition = "EQUAL"
   value = false
 
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.e"
+  section = "Security in acquisition, development and maintenance"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC8.1"
+  section = "Change management"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.32"
+  section = "Change management"
+
 [[rules]]
 name = "github-sec-repo-6-no-delete-default-branch"
 description = "Ensure default branch cannot be deleted"
 level = 3
-object = "repository"
+object = "repositories"
 
   [[rules.compliance]]
   framework = "CIS"
@@ -164,11 +304,26 @@ object = "repository"
 # Webhooks — Transport Security
 # =============================================================================
 
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.e"
+  section = "Security in acquisition, development and maintenance"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC8.1"
+  section = "Change management"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.32"
+  section = "Change management"
+
 [[rules]]
 name = "github-sec-webhook-1-ssl-verification"
 description = "Ensure webhook SSL verification is enabled"
 level = 2
-object = "webhook"
+object = "webhooks"
 
   [[rules.compliance]]
   framework = "CIS"
@@ -180,11 +335,31 @@ object = "webhook"
   condition = "EQUAL"
   value = "0"
 
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.7"
+  section = "Protection of data in transmission"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 [[rules]]
 name = "github-sec-webhook-2-https-url"
 description = "Ensure webhook URL uses HTTPS"
 level = 2
-object = "webhook"
+object = "webhooks"
 
   [[rules.compliance]]
   framework = "CIS"
@@ -200,11 +375,31 @@ object = "webhook"
 # Actions — Secrets & Permissions
 # =============================================================================
 
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.7"
+  section = "Protection of data in transmission"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 [[rules]]
 name = "github-sec-actions-1-secret-not-exposed"
 description = "Ensure Actions secrets are scoped to selected repositories, not the entire organization"
 level = 1
-object = "actions_org_secret"
+object = "actions_org_secrets"
 
   [[rules.compliance]]
   framework = "CIS"
@@ -220,11 +415,31 @@ object = "actions_org_secret"
 # Repositories — Additional Security Controls
 # =============================================================================
 
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
+
 [[rules]]
 name = "github-sec-repo-7-secret-scanning"
 description = "Ensure secret scanning is enabled on the repository"
 level = 2
-object = "repository"
+object = "repositories"
 
   [[rules.compliance]]
   framework = "CIS"
@@ -232,15 +447,35 @@ object = "repository"
   section = "Repository Security"
 
   [[rules.conditions]]
-  property = "secret_scanning_enabled"
+  property = "secret_scanning.status"
   condition = "EQUAL"
-  value = true
+  value = "enabled"
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"
 
 [[rules]]
 name = "github-sec-repo-8-automated-security-fixes"
 description = "Ensure automated security fixes (Dependabot security updates) are enabled"
 level = 1
-object = "repository"
+object = "repositories"
 
   [[rules.compliance]]
   framework = "CIS"
@@ -252,11 +487,31 @@ object = "repository"
   condition = "EQUAL"
   value = true
 
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.e"
+  section = "Security in acquisition, development and maintenance"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.1"
+  section = "Detection of configuration changes and vulnerabilities"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.8"
+  section = "Management of technical vulnerabilities"
+
 [[rules]]
 name = "github-sec-repo-9-signed-commits"
 description = "Ensure signed commits are required on the default branch"
 level = 1
-object = "repository"
+object = "repositories"
 
   [[rules.compliance]]
   framework = "CIS"
@@ -268,11 +523,26 @@ object = "repository"
   condition = "EQUAL"
   value = true
 
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.e"
+  section = "Security in acquisition, development and maintenance"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC8.1"
+  section = "Change management"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.32"
+  section = "Change management"
+
 [[rules]]
 name = "github-sec-repo-10-status-checks"
 description = "Ensure status checks are required and strict before merging"
 level = 1
-object = "repository"
+object = "repositories"
 
   [[rules.compliance]]
   framework = "CIS"
@@ -284,11 +554,26 @@ object = "repository"
   condition = "EQUAL"
   value = true
 
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.e"
+  section = "Security in acquisition, development and maintenance"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC8.1"
+  section = "Change management"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.32"
+  section = "Change management"
+
 [[rules]]
 name = "github-sec-repo-11-delete-branch-on-merge"
 description = "Ensure branches are automatically deleted after merging"
 level = 0
-object = "repository"
+object = "repositories"
 
   [[rules.conditions]]
   property = "delete_branch_on_merge"
@@ -298,6 +583,21 @@ object = "repository"
 # =============================================================================
 # Actions — Additional Controls
 # =============================================================================
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.e"
+  section = "Security in acquisition, development and maintenance"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC8.1"
+  section = "Change management"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.32"
+  section = "Change management"
 
 [[rules]]
 name = "github-sec-actions-2-restricted-actions"
@@ -319,11 +619,31 @@ object = "actions_permissions"
 # Webhooks — Additional Security
 # =============================================================================
 
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.i"
+  section = "Access control and asset management"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.b"
+  section = "Confidentiality, integrity, availability and resilience of processing systems"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.5.15"
+  section = "Access control"
+
 [[rules]]
 name = "github-sec-webhook-3-has-secret"
 description = "Ensure webhooks have a secret configured for payload validation"
 level = 2
-object = "webhook"
+object = "webhooks"
 
   [[rules.compliance]]
   framework = "CIS"
@@ -334,3 +654,23 @@ object = "webhook"
   property = "config.secret"
   condition = "DIFFERENT"
   value = ""
+
+  [[rules.compliance]]
+  framework = "NIS2"
+  control = "21.2.h"
+  section = "Cryptography"
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC6.1"
+  section = "Logical access security and encryption"
+
+  [[rules.compliance]]
+  framework = "GDPR"
+  control = "32.1.a"
+  section = "Pseudonymisation and encryption of personal data"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.24"
+  section = "Use of cryptography"

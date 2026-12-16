@@ -1,0 +1,845 @@
+{
+    "config": {
+        "aws:accessKey": "kxn-preview-fake-access-key",
+        "aws:region": "us-east-1",
+        "aws:secretKey": "kxn-preview-not-a-real-secret-key-000000",
+        "aws:skipCredentialsValidation": "true",
+        "aws:skipMetadataApiCheck": "true",
+        "aws:skipRegionValidation": "true",
+        "aws:skipRequestingAccountId": "true",
+        "azure-native:clientId": "00000000-0000-0000-0000-000000000000",
+        "azure-native:clientSecret": "kxn-preview-fake",
+        "azure-native:location": "westeurope",
+        "azure-native:subscriptionId": "00000000-0000-0000-0000-000000000000",
+        "azure-native:tenantId": "00000000-0000-0000-0000-000000000000",
+        "gcp:accessToken": "kxn-preview-fake-token",
+        "gcp:project": "kxn-preview",
+        "kubernetes:renderYamlToDirectory": "/tmp/kxn-pulumi-432ec3001a2d/k8s-render"
+    },
+    "steps": [
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:pulumi:Stack::kxn-fixture-aws-python-kxn-preview",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:pulumi:Stack::kxn-fixture-aws-python-kxn-preview",
+                "custom": false,
+                "type": "pulumi:pulumi:Stack",
+                "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#235",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#235"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#133"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#254"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/events.py#80"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#1922"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#607"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#640"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../work/tools/pulumi/pulumi-language-python-exec#244"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::aws:s3/bucket:Bucket::uploads",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:providers:aws::default_7_55_0::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::aws:s3/bucket:Bucket::uploads",
+                "custom": true,
+                "type": "aws:s3/bucket:Bucket",
+                "inputs": {
+                    "__defaults": [
+                        "bucket"
+                    ],
+                    "bucket": "uploads-6bfcc44",
+                    "region": "us-east-1",
+                    "tagsAll": {}
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:pulumi:Stack::kxn-fixture-aws-python-kxn-preview",
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:providers:aws::default_7_55_0::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "sourcePosition": "project:///__main__.py#21",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///__main__.py#21"
+                    },
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///../../../work/tools/pulumi/pulumi-language-python-exec#200"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#237"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#133"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#254"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/events.py#80"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#1922"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#607"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#640"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../work/tools/pulumi/pulumi-language-python-exec#244"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::aws:s3/bucket:Bucket::assets",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:providers:aws::default_7_55_0::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::aws:s3/bucket:Bucket::assets",
+                "custom": true,
+                "type": "aws:s3/bucket:Bucket",
+                "inputs": {
+                    "__defaults": [],
+                    "bucket": "kxn-fixture-assets",
+                    "region": "us-east-1",
+                    "tagsAll": {}
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:pulumi:Stack::kxn-fixture-aws-python-kxn-preview",
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:providers:aws::default_7_55_0::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "bucket": []
+                },
+                "sourcePosition": "project:///__main__.py#13",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///__main__.py#13"
+                    },
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///../../../work/tools/pulumi/pulumi-language-python-exec#200"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#237"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#133"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#254"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/events.py#80"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#1922"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#607"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#640"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../work/tools/pulumi/pulumi-language-python-exec#244"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::aws:ec2/securityGroup:SecurityGroup::admin-sg",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:providers:aws::default_7_55_0::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::aws:ec2/securityGroup:SecurityGroup::admin-sg",
+                "custom": true,
+                "type": "aws:ec2/securityGroup:SecurityGroup",
+                "inputs": {
+                    "__defaults": [
+                        "name"
+                    ],
+                    "description": "admin access",
+                    "ingress": [
+                        {
+                            "__defaults": [],
+                            "cidrBlocks": [
+                                "0.0.0.0/0"
+                            ],
+                            "fromPort": 22,
+                            "protocol": "tcp",
+                            "toPort": 22
+                        }
+                    ],
+                    "name": "admin-sg-9627cca",
+                    "region": "us-east-1",
+                    "tagsAll": {}
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:pulumi:Stack::kxn-fixture-aws-python-kxn-preview",
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:providers:aws::default_7_55_0::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "description": [],
+                    "ingress": []
+                },
+                "sourcePosition": "project:///__main__.py#29",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///__main__.py#29"
+                    },
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///../../../work/tools/pulumi/pulumi-language-python-exec#200"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#237"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#133"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#254"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/events.py#80"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#1922"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#607"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#640"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../work/tools/pulumi/pulumi-language-python-exec#244"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::aws:kms/key:Key::orders-key",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:providers:aws::default_7_55_0::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::aws:kms/key:Key::orders-key",
+                "custom": true,
+                "type": "aws:kms/key:Key",
+                "inputs": {
+                    "__defaults": [
+                        "customerMasterKeySpec",
+                        "isEnabled",
+                        "keyUsage"
+                    ],
+                    "customerMasterKeySpec": "SYMMETRIC_DEFAULT",
+                    "enableKeyRotation": true,
+                    "isEnabled": true,
+                    "keyUsage": "ENCRYPT_DECRYPT",
+                    "region": "us-east-1",
+                    "tagsAll": {}
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:pulumi:Stack::kxn-fixture-aws-python-kxn-preview",
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:providers:aws::default_7_55_0::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "enableKeyRotation": []
+                },
+                "sourcePosition": "project:///__main__.py#55",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///__main__.py#55"
+                    },
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///../../../work/tools/pulumi/pulumi-language-python-exec#200"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#237"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#133"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#254"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/events.py#80"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#1922"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#607"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#640"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../work/tools/pulumi/pulumi-language-python-exec#244"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::aws:rds/cluster:Cluster::orders",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:providers:aws::default_7_55_0::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::aws:rds/cluster:Cluster::orders",
+                "custom": true,
+                "type": "aws:rds/cluster:Cluster",
+                "inputs": {
+                    "__defaults": [
+                        "deleteAutomatedBackups",
+                        "engineMode"
+                    ],
+                    "deleteAutomatedBackups": true,
+                    "engine": "aurora-postgresql",
+                    "engineMode": "provisioned",
+                    "manageMasterUserPassword": true,
+                    "masterUsername": "kxn",
+                    "region": "us-east-1",
+                    "skipFinalSnapshot": true,
+                    "tagsAll": {}
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:pulumi:Stack::kxn-fixture-aws-python-kxn-preview",
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:providers:aws::default_7_55_0::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "engine": [],
+                    "manageMasterUserPassword": [],
+                    "masterUsername": [],
+                    "skipFinalSnapshot": []
+                },
+                "additionalSecretOutputs": [
+                    "masterPassword",
+                    "masterPasswordWo"
+                ],
+                "sourcePosition": "project:///__main__.py#46",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///__main__.py#46"
+                    },
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///../../../work/tools/pulumi/pulumi-language-python-exec#200"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#237"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#133"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#254"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/events.py#80"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#1922"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#607"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#640"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../work/tools/pulumi/pulumi-language-python-exec#244"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::aws:iam/policy:Policy::break-glass",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:providers:aws::default_7_55_0::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::aws:iam/policy:Policy::break-glass",
+                "custom": true,
+                "type": "aws:iam/policy:Policy",
+                "inputs": {
+                    "__defaults": [
+                        "name",
+                        "path"
+                    ],
+                    "name": "break-glass-cc57def",
+                    "path": "/",
+                    "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"*\", \"Resource\": \"*\"}]}",
+                    "tagsAll": {}
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:pulumi:Stack::kxn-fixture-aws-python-kxn-preview",
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:providers:aws::default_7_55_0::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "policy": []
+                },
+                "sourcePosition": "project:///__main__.py#59",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///__main__.py#59"
+                    },
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///../../../work/tools/pulumi/pulumi-language-python-exec#200"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#237"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#133"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#254"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/events.py#80"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#1922"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#607"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#640"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../work/tools/pulumi/pulumi-language-python-exec#244"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::aws:ec2/instance:Instance::worker",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:providers:aws::default_7_55_0::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::aws:ec2/instance:Instance::worker",
+                "custom": true,
+                "type": "aws:ec2/instance:Instance",
+                "inputs": {
+                    "__defaults": [
+                        "sourceDestCheck"
+                    ],
+                    "ami": "ami-0123456789abcdef0",
+                    "instanceType": "t3.micro",
+                    "region": "us-east-1",
+                    "sourceDestCheck": true,
+                    "tagsAll": {}
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:pulumi:Stack::kxn-fixture-aws-python-kxn-preview",
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:providers:aws::default_7_55_0::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "ami": [],
+                    "instanceType": []
+                },
+                "sourcePosition": "project:///__main__.py#79",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///__main__.py#79"
+                    },
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///../../../work/tools/pulumi/pulumi-language-python-exec#200"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#237"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#133"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#254"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/events.py#80"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#1922"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#607"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#640"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../work/tools/pulumi/pulumi-language-python-exec#244"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::aws:vpc/securityGroupIngressRule:SecurityGroupIngressRule::admin-https",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:providers:aws::default_7_55_0::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::aws:vpc/securityGroupIngressRule:SecurityGroupIngressRule::admin-https",
+                "custom": true,
+                "type": "aws:vpc/securityGroupIngressRule:SecurityGroupIngressRule",
+                "inputs": {
+                    "cidrIpv4": "10.20.0.0/16",
+                    "fromPort": 443,
+                    "ipProtocol": "tcp",
+                    "region": "us-east-1",
+                    "securityGroupId": "04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                    "toPort": 443
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:pulumi:Stack::kxn-fixture-aws-python-kxn-preview",
+                "dependencies": [
+                    "urn:pulumi:kxn-preview::kxn-fixture-aws-python::aws:ec2/securityGroup:SecurityGroup::admin-sg"
+                ],
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:providers:aws::default_7_55_0::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "cidrIpv4": [],
+                    "fromPort": [],
+                    "ipProtocol": [],
+                    "securityGroupId": [
+                        "urn:pulumi:kxn-preview::kxn-fixture-aws-python::aws:ec2/securityGroup:SecurityGroup::admin-sg"
+                    ],
+                    "toPort": []
+                },
+                "sourcePosition": "project:///__main__.py#36",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///__main__.py#36"
+                    },
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///../../../work/tools/pulumi/pulumi-language-python-exec#200"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#237"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#133"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#254"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/events.py#80"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#1922"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#607"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#640"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../work/tools/pulumi/pulumi-language-python-exec#244"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::aws:s3/bucketVersioning:BucketVersioning::assets-versioning",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:providers:aws::default_7_55_0::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::aws:s3/bucketVersioning:BucketVersioning::assets-versioning",
+                "custom": true,
+                "type": "aws:s3/bucketVersioning:BucketVersioning",
+                "inputs": {
+                    "__defaults": [],
+                    "bucket": "04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                    "region": "us-east-1",
+                    "versioningConfiguration": {
+                        "__defaults": [],
+                        "status": "Enabled"
+                    }
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:pulumi:Stack::kxn-fixture-aws-python-kxn-preview",
+                "dependencies": [
+                    "urn:pulumi:kxn-preview::kxn-fixture-aws-python::aws:s3/bucket:Bucket::assets"
+                ],
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:providers:aws::default_7_55_0::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "bucket": [
+                        "urn:pulumi:kxn-preview::kxn-fixture-aws-python::aws:s3/bucket:Bucket::assets"
+                    ],
+                    "versioningConfiguration": []
+                },
+                "sourcePosition": "project:///__main__.py#14",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///__main__.py#14"
+                    },
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///../../../work/tools/pulumi/pulumi-language-python-exec#200"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#237"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#133"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#254"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/events.py#80"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#1922"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#607"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#640"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../work/tools/pulumi/pulumi-language-python-exec#244"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::aws:cloudtrail/trail:Trail::audit",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:providers:aws::default_7_55_0::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::aws:cloudtrail/trail:Trail::audit",
+                "custom": true,
+                "type": "aws:cloudtrail/trail:Trail",
+                "inputs": {
+                    "__defaults": [
+                        "enableLogging",
+                        "includeGlobalServiceEvents",
+                        "name"
+                    ],
+                    "cloudWatchLogsGroupArn": "arn:aws:logs:us-east-1:123456789012:log-group:audit:*",
+                    "enableLogFileValidation": true,
+                    "enableLogging": true,
+                    "includeGlobalServiceEvents": true,
+                    "name": "audit-34478bc",
+                    "region": "us-east-1",
+                    "s3BucketName": "04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                    "tagsAll": {}
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:pulumi:Stack::kxn-fixture-aws-python-kxn-preview",
+                "dependencies": [
+                    "urn:pulumi:kxn-preview::kxn-fixture-aws-python::aws:s3/bucket:Bucket::assets"
+                ],
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:providers:aws::default_7_55_0::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "cloudWatchLogsGroupArn": [],
+                    "enableLogFileValidation": [],
+                    "s3BucketName": [
+                        "urn:pulumi:kxn-preview::kxn-fixture-aws-python::aws:s3/bucket:Bucket::assets"
+                    ]
+                },
+                "sourcePosition": "project:///__main__.py#82",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///__main__.py#82"
+                    },
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///../../../work/tools/pulumi/pulumi-language-python-exec#200"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#237"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#133"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#254"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/events.py#80"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#1922"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#607"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#640"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../work/tools/pulumi/pulumi-language-python-exec#244"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::aws:s3/bucketVersioning:BucketVersioning::uploads-versioning",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:providers:aws::default_7_55_0::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::aws:s3/bucketVersioning:BucketVersioning::uploads-versioning",
+                "custom": true,
+                "type": "aws:s3/bucketVersioning:BucketVersioning",
+                "inputs": {
+                    "__defaults": [],
+                    "bucket": "04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                    "region": "us-east-1",
+                    "versioningConfiguration": {
+                        "__defaults": [],
+                        "status": "Suspended"
+                    }
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:pulumi:Stack::kxn-fixture-aws-python-kxn-preview",
+                "dependencies": [
+                    "urn:pulumi:kxn-preview::kxn-fixture-aws-python::aws:s3/bucket:Bucket::uploads"
+                ],
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:providers:aws::default_7_55_0::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "bucket": [
+                        "urn:pulumi:kxn-preview::kxn-fixture-aws-python::aws:s3/bucket:Bucket::uploads"
+                    ],
+                    "versioningConfiguration": []
+                },
+                "sourcePosition": "project:///__main__.py#22",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///__main__.py#22"
+                    },
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///../../../work/tools/pulumi/pulumi-language-python-exec#200"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#237"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#133"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#254"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/events.py#80"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#1922"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#607"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#640"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../work/tools/pulumi/pulumi-language-python-exec#244"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        },
+        {
+            "op": "create",
+            "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::aws:iam/policy:Policy::uploads-read",
+            "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:providers:aws::default_7_55_0::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+            "newState": {
+                "urn": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::aws:iam/policy:Policy::uploads-read",
+                "custom": true,
+                "type": "aws:iam/policy:Policy",
+                "inputs": {
+                    "__defaults": [
+                        "name",
+                        "path"
+                    ],
+                    "name": "uploads-read-1bd357e",
+                    "path": "/",
+                    "policy": "04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                    "tagsAll": {}
+                },
+                "parent": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:pulumi:Stack::kxn-fixture-aws-python-kxn-preview",
+                "dependencies": [
+                    "urn:pulumi:kxn-preview::kxn-fixture-aws-python::aws:s3/bucket:Bucket::uploads"
+                ],
+                "provider": "urn:pulumi:kxn-preview::kxn-fixture-aws-python::pulumi:providers:aws::default_7_55_0::04da6b54-80e4-46f7-96ec-b56ff0331ba9",
+                "propertyDependencies": {
+                    "policy": [
+                        "urn:pulumi:kxn-preview::kxn-fixture-aws-python::aws:s3/bucket:Bucket::uploads"
+                    ]
+                },
+                "sourcePosition": "project:///__main__.py#69",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///__main__.py#69"
+                    },
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///../../../work/tools/pulumi/pulumi-language-python-exec#200"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#237"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#133"
+                    },
+                    {
+                        "sourcePosition": "project:///venv/lib/python3.11/site-packages/pulumi/runtime/stack.py#254"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/events.py#80"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#1922"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#607"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../usr/lib/python3.11/asyncio/base_events.py#640"
+                    },
+                    {
+                        "sourcePosition": "project:///../../../work/tools/pulumi/pulumi-language-python-exec#244"
+                    }
+                ]
+            },
+            "detailedDiff": null
+        }
+    ],
+    "duration": 3652127100,
+    "changeSummary": {
+        "create": 13
+    }
+}

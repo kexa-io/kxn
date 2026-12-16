@@ -1,38 +1,71 @@
 # AI Agent Integration
 
-kxn integrates with AI agents via the Model Context Protocol (MCP) or markdown instructions, enabling natural language compliance scanning through your preferred AI assistant.
+kxn integrates with AI agents via the Model Context Protocol (MCP), enabling natural language compliance scanning through your preferred AI assistant.
 
 ## Supported Agents
 
-| Agent | Integration | Config Location |
-|-------|-------------|-----------------|
-| Claude Desktop | MCP server | `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) / `~/.config/claude/claude_desktop_config.json` (Linux) |
-| Claude Code | MCP server | `~/.claude/settings.json` |
-| Cursor | MCP server | `~/.cursor/mcp.json` |
-| Gemini | MCP server | `~/.gemini/settings.json` |
-| Windsurf | MCP server | `~/.codeium/windsurf/mcp_config.json` |
-| OpenCode | MCP server | `~/.config/opencode/opencode.json` |
-| Codex | MCP (TOML) | `~/.codex/config.toml` |
-| Cline | Markdown instructions | `.clinerules` in project root |
-| Copilot | Markdown instructions | `.github/copilot-instructions.md` |
+`kxn init` registers the kxn MCP server (`kxn serve --mcp --rules <dir>`) in each agent's own config file. Paths are for Linux; macOS and Windows use the same names under `~/Library/Application Support` and `%APPDATA%` where the agent keeps its config there.
+
+| Agent | `--client` | Config file |
+|-------|-----------|-------------|
+| Claude Code | `claude-code` | `~/.claude.json` (`$CLAUDE_CONFIG_DIR/.claude.json` when set) |
+| Claude Desktop | `claude-desktop` | `~/.config/Claude/claude_desktop_config.json` |
+| GitHub Copilot (CLI, and VS Code new setups) | `copilot` | `~/.copilot/mcp-config.json` (`$COPILOT_HOME`) |
+| VS Code (profile `mcp.json`) | `vscode` | `~/.config/Code/User/mcp.json` |
+| Cursor | `cursor` | `~/.cursor/mcp.json` |
+| Gemini CLI | `gemini` | `~/.gemini/settings.json` |
+| Codex | `codex` | `~/.codex/config.toml` (`$CODEX_HOME`) |
+| Mistral Vibe | `vibe` | `~/.vibe/config.toml` (`$VIBE_HOME`) |
+| Factory Droid | `droid` | `~/.factory/mcp.json` |
+| Trae | `trae` | `.trae/mcp.json` in the current project (Trae has no user-level file) |
+| OpenCode | `opencode` | `~/.config/opencode/opencode.json` (or `.jsonc`) |
+| OpenClaw | `openclaw` | `~/.openclaw/openclaw.json` (`$OPENCLAW_CONFIG_PATH`) |
+| Pi | `pi` | `~/.pi/agent/mcp.json` (`$PI_CODING_AGENT_DIR`) |
+| Oh My Pi | `omp` | `~/.omp/agent/mcp.json` |
+| Hermes | `hermes` | `~/.hermes/config.yaml` |
+| Windsurf / Devin Desktop | `windsurf` | `~/.config/devin/mcp_config.json`, plus `~/.codeium/windsurf/mcp_config.json` when that folder exists |
+| Cline | `cline` | `~/.cline/data/settings/cline_mcp_settings.json` (`$CLINE_DIR`) |
+| Roo Code | `roo` | `~/.config/Code/User/globalStorage/rooveterinaryinc.roo-cline/settings/mcp_settings.json` |
+| Kilo Code | `kilocode` | `~/.config/kilo/kilo.jsonc` |
+| Google Antigravity | `antigravity` | `~/.gemini/config/mcp_config.json` |
+| Kimi CLI | `kimi` | `~/.kimi/mcp.json` |
+
+Aliases are accepted: `claude`, `devin`, `roo-code`, `kilo`, `factory`, `oh-my-pi`, `mistral-vibe`, `gemini-cli`, `kimi-cli`, `copilot-cli`, `vs-code`.
 
 ## Setup
 
-### Auto-configure a specific agent
-
-```bash
-kxn init --client <agent-name>
-```
-
-Where `<agent-name>` is one of: `claude-desktop`, `claude-code`, `cursor`, `gemini`, `windsurf`, `opencode`, `codex`, `cline`, `copilot`.
-
-### Auto-configure all detected agents
+### Configure every installed agent
 
 ```bash
 kxn init --mcp-only
 ```
 
-This detects which agents are installed and configures all of them.
+Without `--client`, `kxn init` configures each agent whose config folder exists and lists the ones it skipped. Other servers and settings in each file are kept, and running it again replaces the kxn entry rather than adding a second one. A JSON file with comments (common for `.jsonc`) is left untouched; kxn prints the entry to paste instead. `--mcp-only` skips installing the binary to `/usr/local/bin/kxn` and points the configs at the binary you are running. `--rules <dir>` (default `./rules`) is resolved to an absolute path before it is written.
+
+At the end, in a terminal, `kxn init` asks once whether to send anonymous usage statistics (`[y/N]`, off unless you answer `y`). It never asks in CI, without a terminal, or with `--no-input` (alias `--yes`), and telemetry then stays off. Change the answer later with `kxn telemetry on|off`; [telemetry](telemetry.md) lists every field sent.
+
+### Configure one agent
+
+```bash
+kxn init --mcp-only --client cursor
+```
+
+`--client` is repeatable and configures the agent even when its folder does not exist yet.
+
+### The kxn skill
+
+`kxn init` also installs the kxn agent skill, [`skills/kxn/SKILL.md`](../skills/kxn/SKILL.md): the URI for each target, reading results as JSON, and showing a dry run before any fix. It goes to `~/.agents/skills/kxn/`, which Copilot, VS Code, Cursor, Gemini CLI, Codex, Vibe, Droid, OpenCode, OpenClaw, Pi, Oh My Pi, Windsurf, Roo Code, Kilo Code and Kimi read, and to the own folder of Claude Code (`~/.claude/skills`), Cline (`~/.cline/skills`), Antigravity (`~/.gemini/config/skills`) and Hermes (`~/.hermes/skills`). A different skill already named `kxn` is left alone. `--no-skill` skips it. Claude Desktop chats take skills through Customize > Skills instead.
+
+Without kxn installed, paste this into the agent:
+
+```text
+Install kxn, the open-source compliance scanner, and learn how to use it:
+1. Run: curl -fsSL https://raw.githubusercontent.com/kexa-io/kxn/main/install.sh | sh
+2. Download https://raw.githubusercontent.com/kexa-io/kxn/main/skills/kxn/SKILL.md
+   to ~/.agents/skills/kxn/SKILL.md (Claude Code: ~/.claude/skills/kxn/SKILL.md) and read it.
+3. Ask me which target to scan, scan it with kxn and summarise the findings by
+   severity. Do not apply any fix without asking me.
+```
 
 ### Uninstall
 
@@ -40,7 +73,7 @@ This detects which agents are installed and configures all of them.
 kxn init --uninstall
 ```
 
-Removes kxn MCP configuration from all configured agents.
+Removes the kxn entry from every agent config above, including the locations older kxn releases wrote to (`~/.claude/settings.json`, `~/.config/claude/claude_desktop_config.json`, `~/.codeium/windsurf/mcp_config.json`), and leaves everything else in those files as it was. It also removes the kxn skill folders it installed and deletes the binary at `--install-path` (default `/usr/local/bin/kxn`) when that file exists.
 
 ## MCP Server
 
@@ -71,11 +104,13 @@ kxn serve --mcp
   "mcpServers": {
     "kxn": {
       "command": "kxn",
-      "args": ["serve", "--mcp", "--rules", "./rules"]
+      "args": ["serve", "--mcp", "--rules", "/Users/me/Library/Caches/kxn/rules"]
     }
   }
 }
 ```
+
+Use an absolute `--rules` path: the MCP client starts kxn from its own working directory, so a relative path such as `./rules` usually points nowhere. (`kxn rules pull` downloads the community rules to `~/.cache/kxn/rules` on Linux, `~/Library/Caches/kxn/rules` on macOS.)
 
 ## Tool Schema Export
 

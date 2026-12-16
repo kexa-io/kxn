@@ -40,6 +40,7 @@ pub(crate) const RESOURCE_TYPES: &[&str] = &[
     "auth_stats",
     "fail2ban_status",
     "listening_ports",
+    "proxmox_config",
 ];
 
 pub struct LocalProvider {
@@ -76,7 +77,7 @@ impl Provider for LocalProvider {
     }
 
     async fn gather(&self, resource_type: &str) -> Result<Vec<Value>, ProviderError> {
-        use super::oscfg::{apache, linux, nginx, sshmon};
+        use super::oscfg::{apache, linux, nginx, proxmox, sshmon};
 
         let oscfg: Option<(&str, fn(&str) -> Vec<Value>)> = match resource_type {
             "apache_config" => Some((apache::CONFIG_COMMAND, apache::parse_config)),
@@ -90,6 +91,7 @@ impl Provider for LocalProvider {
             "auth_stats" => Some((sshmon::AUTH_STATS_COMMAND, sshmon::parse_auth_stats)),
             "fail2ban_status" => Some((sshmon::FAIL2BAN_COMMAND, sshmon::parse_fail2ban)),
             "listening_ports" => Some((sshmon::LISTENING_PORTS_COMMAND, sshmon::parse_listening_ports)),
+            "proxmox_config" => Some((proxmox::PROXMOX_COMMAND, proxmox::parse)),
             _ => None,
         };
         if let Some((command, parse)) = oscfg {
@@ -138,8 +140,25 @@ impl Provider for LocalProvider {
         Ok(parser(&output))
     }
 
+    /// Unlike gathering, a remediation needs the exit status: a command that
+    /// exits non-zero failed, and used to be reported APPLIED.
     async fn execute_shell(&self, command: &str) -> Result<String, ProviderError> {
-        self.exec(command).await
+        debug!(command, "local remediation");
+        let output = Command::new(&self.shell)
+            .arg("-c")
+            .arg(command)
+            .output()
+            .await
+            .map_err(|e| ProviderError::Query(format!("local exec `{}`: {}", command, e)))?;
+        if !output.status.success() {
+            return Err(ProviderError::Query(format!(
+                "`{}` exited with {}: {}",
+                command,
+                output.status,
+                String::from_utf8_lossy(&output.stderr).trim()
+            )));
+        }
+        Ok(String::from_utf8_lossy(&output.stdout).into_owned())
     }
 }
 
@@ -152,6 +171,14 @@ mod tests {
         let p = LocalProvider::new(Value::Null).unwrap();
         let out = p.execute_shell("echo hello-local").await.unwrap();
         assert!(out.contains("hello-local"));
+    }
+
+    #[tokio::test]
+    async fn execute_shell_fails_on_non_zero_exit() {
+        let p = LocalProvider::new(Value::Null).unwrap();
+        let err = p.execute_shell("echo oops >&2; exit 3").await.unwrap_err();
+        let msg = err.to_string();
+        assert!(msg.contains("oops"), "{msg}");
     }
 
     #[tokio::test]

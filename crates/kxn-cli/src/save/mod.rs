@@ -11,6 +11,19 @@ pub(crate) fn resolve_url(url: &str) -> String {
     }
 }
 
+/// Fail with the server's own words when an HTTP save backend refuses a
+/// write. `error_for_status()` alone kept only the status ("InfluxDB write
+/// error"), dropping the body that names the cause (unknown bucket, bad
+/// token, unknown topic).
+pub(crate) async fn check_http_response(resp: reqwest::Response, what: &str) -> Result<()> {
+    let status = resp.status();
+    if status.is_success() {
+        return Ok(());
+    }
+    let body = resp.text().await.unwrap_or_default();
+    anyhow::bail!("{what} failed ({status}): {}", kxn_core::truncate(body.trim(), 300))
+}
+
 /// Apply payload compression to an HTTP save-backend body.
 ///
 /// Returns `(compressed_bytes, content_encoding_header_value)` when a
@@ -53,6 +66,8 @@ pub(crate) fn compress_payload(
     }
 }
 mod mongo;
+mod cassandra;
+mod mssql;
 mod cloud_storage;
 mod elasticsearch;
 mod eventhubs;
@@ -114,6 +129,36 @@ pub struct MetricRecord {
     pub value_num: Option<f64>,
     pub value_str: Option<String>,
     pub timestamp: chrono::DateTime<chrono::Utc>,
+    /// The gathered item the value was read from (`namespace/name`, `name`,
+    /// `id`, ...) when it has one. Several items of one resource type carry
+    /// the same metric names; a time-series store needs this to keep them
+    /// apart.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub object: Option<String>,
+}
+
+/// A short identity for a gathered item or a violation's object, from the
+/// fields providers use to name things: `namespace/name[/container]`, where
+/// the name is the first of `name`, `id`, `url`, `host`, `cve_id`, `pod`,
+/// `metadata.name`, else `phase` (rows counted per namespace and phase).
+pub(crate) fn object_name(item: &Value) -> Option<String> {
+    fn text(v: Option<&Value>) -> Option<&str> {
+        v.and_then(|v| v.as_str()).filter(|s| !s.is_empty())
+    }
+    let name = ["name", "id", "url", "host", "cve_id", "pod"]
+        .iter()
+        .find_map(|k| text(item.get(*k)))
+        .or_else(|| text(item.pointer("/metadata/name")))
+        .or_else(|| text(item.get("phase")))?;
+    let mut parts = Vec::new();
+    if let Some(ns) = text(item.get("namespace")).or_else(|| text(item.pointer("/metadata/namespace"))) {
+        parts.push(ns);
+    }
+    parts.push(name);
+    if let Some(container) = text(item.get("container")) {
+        parts.push(container);
+    }
+    Some(parts.join("/"))
 }
 
 /// A raw object scraped from a provider's `gather()` output, persisted on
@@ -220,28 +265,91 @@ impl SaveOutcome {
 }
 
 /// Save scan records + raw metrics to all configured backends
+/// Copy the records with one [[save]] block's tags added.
+fn with_block_tags(records: &[ScanRecord], tags: &toml::Table) -> Vec<ScanRecord> {
+    records
+        .iter()
+        .map(|r| {
+            let mut r = r.clone();
+            for (k, v) in tags {
+                let value = match v {
+                    toml::Value::String(s) => s.clone(),
+                    other => other.to_string(),
+                };
+                r.tags.insert(k.clone(), value);
+            }
+            r
+        })
+        .collect()
+}
+
+/// Mask the credentials of every URI a record carries before it leaves the
+/// process. The target name was already redacted, but the gathered object was
+/// stored as collected: scanning `http://user:pw@host` wrote the password in
+/// `object_content.url` of every violation, on every backend.
+///
+/// Only strings that are a single token holding `://` are rewritten, so free
+/// text (a config file, a log line) is not mangled by the URI pattern.
+fn redact_record(r: &mut ScanRecord) {
+    fn walk(v: &mut Value) {
+        match v {
+            Value::String(s) if s.contains("://") && !s.chars().any(char::is_whitespace) => {
+                let red = kxn_rules::secrets::redact(s);
+                if red != *s {
+                    *s = red;
+                }
+            }
+            Value::Array(items) => items.iter_mut().for_each(walk),
+            Value::Object(map) => map.values_mut().for_each(walk),
+            _ => {}
+        }
+    }
+    r.target = kxn_rules::secrets::redact(&r.target);
+    walk(&mut r.object_content);
+    walk(&mut r.conditions);
+}
+
 pub async fn save_all(
     configs: &[SaveConfig],
     records: &[ScanRecord],
     metrics: &[MetricRecord],
 ) -> Result<SaveOutcome> {
     let mut outcome = SaveOutcome::default();
+    let redacted: Vec<ScanRecord> = records
+        .iter()
+        .cloned()
+        .map(|mut r| {
+            redact_record(&mut r);
+            r
+        })
+        .collect();
+    let records = redacted.as_slice();
     for config in configs {
+        // This block's [save.tags], on top of whatever the record carries.
+        let tagged;
+        let recs: &[ScanRecord] = if config.tags.is_empty() {
+            records
+        } else {
+            tagged = with_block_tags(records, &config.tags);
+            &tagged
+        };
         let result = match config.backend.as_str() {
-            "postgres" | "postgresql" => postgres::save(config, records, metrics).await,
-            "mysql" | "mariadb" => mysql::save(config, records, metrics).await,
-            "mongodb" | "mongo" => mongo::save(config, records, metrics).await,
-            "s3" | "gcs" | "azure" | "cloud" => cloud_storage::save(config, records, metrics).await,
-            "elasticsearch" | "opensearch" | "elastic" => elasticsearch::save(config, records, metrics).await,
-            "file" | "jsonl" => file::save(config, records, metrics).await,
-            "kafka" => kafka::save(config, records, metrics).await,
-            "eventhubs" | "eventhub" => eventhubs::save(config, records, metrics).await,
-            "sns" => sns::save(config, records, metrics).await,
-            "pubsub" => pubsub::save(config, records, metrics).await,
-            "redis" => redis::save(config, records, metrics).await,
-            "splunkhec" | "splunk-hec" => splunk_hec::save(config, records, metrics).await,
-            "loki" | "grafana-loki" => loki::save(config, records, metrics).await,
-            "influxdb" | "influx" => influxdb::save(config, records, metrics).await,
+            "postgres" | "postgresql" => postgres::save(config, recs, metrics).await,
+            "mysql" | "mariadb" => mysql::save(config, recs, metrics).await,
+            "mongodb" | "mongo" => mongo::save(config, recs, metrics).await,
+            "cassandra" | "scylla" => cassandra::save(config, recs, metrics).await,
+            "mssql" | "sqlserver" => mssql::save(config, recs, metrics).await,
+            "s3" | "gcs" | "azure" | "cloud" => cloud_storage::save(config, recs, metrics).await,
+            "elasticsearch" | "opensearch" | "elastic" => elasticsearch::save(config, recs, metrics).await,
+            "file" | "jsonl" => file::save(config, recs, metrics).await,
+            "kafka" => kafka::save(config, recs, metrics).await,
+            "eventhubs" | "eventhub" => eventhubs::save(config, recs, metrics).await,
+            "sns" => sns::save(config, recs, metrics).await,
+            "pubsub" => pubsub::save(config, recs, metrics).await,
+            "redis" => redis::save(config, recs, metrics).await,
+            "splunkhec" | "splunk-hec" => splunk_hec::save(config, recs, metrics).await,
+            "loki" | "grafana-loki" => loki::save(config, recs, metrics).await,
+            "influxdb" | "influx" => influxdb::save(config, recs, metrics).await,
             other => {
                 tracing::warn!(backend = %other, "unknown save backend, skipping");
                 continue;
@@ -300,6 +408,10 @@ pub async fn save_logs(
     for config in configs {
         let result = match config.backend.as_str() {
             "postgres" | "postgresql" => postgres::save_logs(config, logs).await,
+            "mysql" | "mariadb" => mysql::save_logs(config, logs).await,
+            "mongodb" | "mongo" => mongo::save_logs(config, logs).await,
+            "cassandra" | "scylla" => cassandra::save_logs(config, logs).await,
+            "mssql" | "sqlserver" => mssql::save_logs(config, logs).await,
             "elasticsearch" | "opensearch" | "elastic" => elasticsearch::save_logs(config, logs).await,
             "file" | "jsonl" => file::save_logs(config, logs).await,
             "kafka" => kafka::save_logs(config, logs).await,
@@ -329,6 +441,7 @@ pub async fn save_logs(
 ///   gs://bucket/prefix
 ///   az://container/prefix
 ///   file://./results.jsonl
+///   loki://host:3100, loki+https://host
 pub fn parse_save_uri(uri: &str) -> Result<SaveConfig> {
     let (backend, url) = if uri.starts_with("postgresql://") || uri.starts_with("postgres://") {
         ("postgres".to_string(), uri.to_string())
@@ -336,6 +449,10 @@ pub fn parse_save_uri(uri: &str) -> Result<SaveConfig> {
         ("mysql".to_string(), uri.to_string())
     } else if uri.starts_with("mongodb://") || uri.starts_with("mongodb+srv://") {
         ("mongodb".to_string(), uri.to_string())
+    } else if uri.starts_with("cassandra://") || uri.starts_with("scylla://") {
+        ("cassandra".to_string(), uri.to_string())
+    } else if uri.starts_with("mssql://") || uri.starts_with("sqlserver://") {
+        ("mssql".to_string(), uri.to_string())
     } else if uri.starts_with("elasticsearch://") {
         ("elasticsearch".to_string(), uri.to_string())
     } else if uri.starts_with("opensearch://") {
@@ -356,18 +473,23 @@ pub fn parse_save_uri(uri: &str) -> Result<SaveConfig> {
         ("sns".to_string(), uri.to_string())
     } else if uri.starts_with("pubsub://") {
         ("pubsub".to_string(), uri.to_string())
-    } else if uri.starts_with("redis://") {
+    } else if uri.starts_with("redis://") || uri.starts_with("redis+webdis://") {
         ("redis".to_string(), uri.to_string())
-    } else if uri.starts_with("splunkhec://") || uri.starts_with("splunk-hec://") {
+    } else if uri.starts_with("splunkhec://")
+        || uri.starts_with("splunkhec+http://")
+        || uri.starts_with("splunk-hec://") {
         ("splunkhec".to_string(), uri.to_string())
     } else if uri.starts_with("influxdb://") {
         ("influxdb".to_string(), uri.to_string())
+    } else if uri.starts_with("loki://") || uri.starts_with("loki+https://") {
+        ("loki".to_string(), uri.to_string())
     } else {
         anyhow::bail!(
             "Unsupported save URI '{}'. Supported: postgresql://, mongodb://, mysql://, \
-             elasticsearch://, opensearch://, s3://, gs://, az://, file://, kafka://, \
-             eventhubs://, sns://, pubsub://, redis://, splunkhec://, influxdb://",
-            uri
+             cassandra://, mssql://, elasticsearch://, opensearch://, s3://, gs://, az://, file://, kafka://, \
+             eventhubs://, sns://, pubsub://, redis://, splunkhec://, influxdb://, \
+             loki://, loki+https://",
+            kxn_rules::secrets::redact(uri)
         );
     };
 
@@ -438,6 +560,39 @@ const METRIC_RESOURCE_TYPES: &[&str] = &[
     "prometheus_metrics",
 ];
 
+/// The outcome counts of one scan cycle, as metrics. Only violations are
+/// stored in `scans`, so without these a dashboard cannot tell how many checks
+/// passed: a pass rate computed from `scans` was always 0 %. The names match
+/// the Prometheus gauges of `kxn watch --metrics-port`.
+pub fn scan_count_metrics(
+    target: &str,
+    provider: &str,
+    total: usize,
+    passed: usize,
+    failed: usize,
+    not_evaluated: usize,
+    timestamp: chrono::DateTime<chrono::Utc>,
+) -> Vec<MetricRecord> {
+    [
+        ("rules_total", total),
+        ("rules_passed", passed),
+        ("rules_failed", failed),
+        ("rules_not_evaluated", not_evaluated),
+    ]
+    .into_iter()
+    .map(|(name, value)| MetricRecord {
+        target: target.to_string(),
+        provider: provider.to_string(),
+        resource_type: "kxn_scan".to_string(),
+        metric_name: name.to_string(),
+        value_num: Some(value as f64),
+        value_str: None,
+        timestamp,
+        object: None,
+    })
+    .collect()
+}
+
 /// Flatten gathered JSON into individual metric records for time-series
 pub fn flatten_gathered(
     gathered: &Value,
@@ -472,6 +627,7 @@ pub fn flatten_gathered(
                 Some(o) => o,
                 None => continue,
             };
+            let object = object_name(item);
 
             for (key, value) in item_obj {
                 let (value_num, value_str) = extract_metric_value(value);
@@ -483,6 +639,7 @@ pub fn flatten_gathered(
                     value_num,
                     value_str,
                     timestamp,
+                    object: object.clone(),
                 });
             }
         }
@@ -587,5 +744,125 @@ mod save_outcome_tests {
     fn every_backend_accepting_is_a_success() {
         let outcome = SaveOutcome { ok: 3, failures: Vec::new() };
         assert_eq!(outcome.into_result().expect("no failure"), 3);
+    }
+}
+
+#[cfg(test)]
+mod parse_save_uri_tests {
+    use super::parse_save_uri;
+
+    #[test]
+    fn loki_uris_select_the_loki_backend() {
+        for uri in ["loki://loki.monitoring.svc:3100", "loki+https://loki.example.com"] {
+            let cfg = parse_save_uri(uri).unwrap();
+            assert_eq!(cfg.backend, "loki");
+            assert_eq!(cfg.url, uri);
+        }
+    }
+
+    #[test]
+    fn cassandra_and_sql_server_uris_select_their_backends() {
+        for (uri, backend) in [
+            ("cassandra://kxn:pw@cassandra.kxn.svc:9042/kxn", "cassandra"),
+            ("scylla://scylla.kxn.svc", "cassandra"),
+            ("mssql://sa:pw@mssql.kxn.svc:1433/kxn", "mssql"),
+            ("sqlserver://sa:pw@db.example", "mssql"),
+        ] {
+            assert_eq!(parse_save_uri(uri).unwrap().backend, backend, "{uri}");
+        }
+    }
+
+    #[test]
+    fn unknown_scheme_is_rejected() {
+        assert!(parse_save_uri("nope://x").is_err());
+    }
+
+    #[test]
+    fn unknown_scheme_error_hides_the_password() {
+        let msg = parse_save_uri("postgre://kxn:S3cr3t-pw@db:5432/kxn").unwrap_err().to_string();
+        assert!(!msg.contains("S3cr3t-pw"), "{msg}");
+        assert!(msg.contains("postgre://***:***@db:5432/kxn"), "{msg}");
+    }
+}
+
+#[cfg(test)]
+mod redact_record_tests {
+    use super::*;
+
+    #[test]
+    fn uri_credentials_in_the_object_are_masked_and_free_text_is_kept() {
+        let mut r = ScanRecord {
+            target: "http://u:pw@h".into(),
+            provider: "http".into(),
+            rule_name: "r".into(),
+            rule_description: String::new(),
+            level: 1,
+            level_label: "warning".into(),
+            object_type: "request".into(),
+            object_content: serde_json::json!({
+                "url": "http://kxnuser:S3cret-pw@nginx.svc/path?x=1",
+                "nested": [{ "dsn": "postgresql://app:pg-pw@db:5432/app" }],
+                "text": "see http://a:b c@d for details",
+            }),
+            error: true,
+            messages: vec![],
+            conditions: Value::Null,
+            compliance: vec![],
+            batch_id: "b".into(),
+            timestamp: chrono::Utc::now(),
+            tags: Default::default(),
+        };
+        redact_record(&mut r);
+        let out = r.object_content.to_string();
+        assert!(!out.contains("S3cret-pw") && !out.contains("pg-pw"), "{out}");
+        assert_eq!(r.object_content["url"], "http://***:***@nginx.svc/path?x=1");
+        assert_eq!(r.object_content["text"], "see http://a:b c@d for details");
+        assert_eq!(r.target, "http://***:***@h");
+    }
+}
+
+#[cfg(test)]
+mod object_name_tests {
+    use super::object_name;
+    use serde_json::json;
+
+    #[test]
+    fn names_items_the_way_providers_do() {
+        assert_eq!(object_name(&json!({"name": "api", "namespace": "web"})).as_deref(), Some("web/api"));
+        assert_eq!(
+            object_name(&json!({"namespace": "web", "pod": "api-1", "container": "app", "restart_count": 2})).as_deref(),
+            Some("web/api-1/app")
+        );
+        assert_eq!(object_name(&json!({"namespace": "web", "phase": "Running", "count": 3})).as_deref(), Some("web/Running"));
+        assert_eq!(object_name(&json!({"metadata": {"name": "n1"}})).as_deref(), Some("n1"));
+        assert_eq!(object_name(&json!({"cpu": 3})), None);
+    }
+}
+
+#[cfg(test)]
+mod scan_count_tests {
+    use super::*;
+
+    #[test]
+    fn one_record_per_count_under_kxn_scan() {
+        let ts = chrono::Utc::now();
+        let m = scan_count_metrics("my-cluster", "kubernetes", 778, 775, 3, 2, ts);
+        let got: Vec<(&str, f64)> = m
+            .iter()
+            .map(|r| (r.metric_name.as_str(), r.value_num.unwrap()))
+            .collect();
+        assert_eq!(
+            got,
+            vec![
+                ("rules_total", 778.0),
+                ("rules_passed", 775.0),
+                ("rules_failed", 3.0),
+                ("rules_not_evaluated", 2.0),
+            ]
+        );
+        assert!(m.iter().all(|r| r.resource_type == "kxn_scan"
+            && r.target == "my-cluster"
+            && r.provider == "kubernetes"
+            && r.timestamp == ts));
     }
 }

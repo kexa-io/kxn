@@ -110,6 +110,11 @@ pub struct WatchArgs {
     /// Minimum severity level
     #[arg(short = 'l', long = "min-level")]
     pub min_level: Option<u8>,
+    /// Only rules mapped to this compliance framework: NIS2, SOC2, GDPR (or
+    /// RGPD), ISO-27001 (or iso), CIS, DORA... Repeat it or separate with
+    /// commas for several
+    #[arg(long = "framework", value_delimiter = ',')]
+    pub frameworks: Vec<String>,
 
     /// Apply the remediations carried by the rules, on every scan cycle.
     /// Off by default: a rule's fix rewrites the target (`sed -i`,
@@ -125,7 +130,7 @@ pub struct WatchArgs {
 }
 
 /// Rich violation with full context for AI agent remediation
-#[derive(Clone, serde::Serialize)]
+#[derive(Clone, Default, serde::Serialize)]
 pub struct Violation {
     pub rule: String,
     pub description: String,
@@ -210,7 +215,14 @@ fn resource_fingerprint(content: &Value) -> u64 {
 /// ever happening.
 async fn post_webhook(client: &reqwest::Client, url: &str, body: &Value) {
     if let Err(e) = client.post(url).json(body).send().await {
-        eprintln!("[{}] webhook delivery failed url={}: {}", timestamp(), url, e);
+        // A webhook URL carries its token in the path, and reqwest's error
+        // quotes the URL again: print neither in the clear.
+        eprintln!(
+            "[{}] webhook delivery failed url={}: {}",
+            timestamp(),
+            kxn_rules::secrets::redact_urls(url),
+            kxn_rules::secrets::redact_urls(&e.to_string())
+        );
     }
 }
 
@@ -227,6 +239,10 @@ pub struct ScanSummary {
     /// object absent from the payload. Counted apart from `total` so a target
     /// scanned with the wrong pack cannot look like a clean run.
     pub not_evaluated: usize,
+    /// Names of the rules counted in `not_evaluated`, for the per-control
+    /// report of `--framework`. Not serialized: the JSON keeps its shape.
+    #[serde(skip)]
+    pub not_evaluated_rules: Vec<String>,
     pub violations: Vec<Violation>,
     pub duration_ms: u128,
 }
@@ -685,14 +701,17 @@ fn resolve_config_targets(
                 continue;
             }
         };
-        let provider = provider.as_str();
-        if !native_names.contains(&provider) {
-            eprintln!(
-                "Warning: skipping target '{}' — provider '{}' not supported in watch mode",
-                tc.name, provider
-            );
-            continue;
-        }
+        // Aliases (`gws`, `k8s`, `gitea`…) name the same provider.
+        let provider = match kxn_providers::canonical_provider_name(&provider) {
+            Some(p) if native_names.contains(&p) => p,
+            _ => {
+                eprintln!(
+                    "Warning: skipping target '{}' — provider '{}' not supported in watch mode",
+                    tc.name, provider
+                );
+                continue;
+            }
+        };
 
         // Filter rules for this target
         let files = if tc.rules.is_empty() {
@@ -766,6 +785,7 @@ fn load_config_rule_files(
         exclude: config.rules.exclude.clone(),
         tags: config.rules.tags.clone(),
         min_level: config.rules.min_level,
+        frameworks: config.rules.frameworks.clone(),
         ..Default::default()
     };
     if !filter.is_empty() {
@@ -848,6 +868,7 @@ fn load_rules_cli(
         exclude: args.exclude.clone(),
         tags: args.tags.clone(),
         min_level: args.min_level,
+        frameworks: args.frameworks.clone(),
         ..Default::default()
     };
     if !filter.is_empty() {
@@ -892,6 +913,7 @@ async fn run_target_loop(
 
     loop {
         iteration += 1;
+        let cycle_start = std::time::Instant::now();
         let batch_id = uuid::Uuid::new_v4().to_string();
         let now_ts = chrono::Utc::now();
 
@@ -913,7 +935,7 @@ async fn run_target_loop(
                     post_webhook(client, url, &error_payload).await;
                 }
 
-                tokio::time::sleep(Duration::from_secs(target.interval)).await;
+                tokio::time::sleep(next_cycle_delay(target.interval, cycle_start)).await;
                 continue;
             }
         };
@@ -979,19 +1001,28 @@ async fn run_target_loop(
 
         // Save results + raw metrics to databases
         if !save_configs.is_empty() {
-            let records = build_save_records(&summary, &batch_id, now_ts, &save_configs);
-            let metrics = crate::save::flatten_gathered(
+            let records = build_save_records(&summary, &batch_id, now_ts);
+            let mut metrics = crate::save::flatten_gathered(
                 &gathered,
                 &target.name,
                 &target.provider,
                 now_ts,
             );
+            metrics.extend(crate::save::scan_count_metrics(
+                &target.name,
+                &target.provider,
+                summary.total,
+                summary.passed,
+                summary.failed,
+                summary.not_evaluated,
+                now_ts,
+            ));
             if let Err(e) = crate::save::save_all(&save_configs, &records, &metrics)
                 .await
                 .and_then(|o| o.into_result())
             {
                 let error_msg = format!("{}", e);
-                eprintln!("[{}] {} save error: {}", timestamp(), target.name, error_msg);
+                eprintln!("[{}] {} save error: {}", timestamp(), target.name, kxn_rules::secrets::redact_urls(&error_msg.to_string()));
                 let error_payload = build_error_webhook_payload(
                     &target.name,
                     &target.provider,
@@ -1025,8 +1056,18 @@ async fn run_target_loop(
 
         process_violations(&mut alerts, &target, &summary.violations, iteration).await;
 
-        tokio::time::sleep(Duration::from_secs(target.interval)).await;
+        tokio::time::sleep(next_cycle_delay(target.interval, cycle_start)).await;
     }
+}
+
+/// Time left until the next cycle, so that cycles *start* every `interval`.
+///
+/// Sleeping the full interval after a scan that itself took minutes stretched
+/// a 300 s target to one sample every 7–10 min, which time-series panels then
+/// drew as holes. A cycle that overruns its interval starts the next one at
+/// once.
+fn next_cycle_delay(interval_secs: u64, cycle_start: std::time::Instant) -> Duration {
+    Duration::from_secs(interval_secs).saturating_sub(cycle_start.elapsed())
 }
 
 /// Fast CPU/RAM loop for one Kubernetes target (`--usage-interval`).
@@ -1163,7 +1204,7 @@ async fn run_usage_sampler(
                                 eprintln!("[{}] {} usage save | {} rows | {}ms", timestamp(), target.name, pods.len() + nodes.len(), t0.elapsed().as_millis());
                             }
                         }
-                        Err(e) => eprintln!("[{}] {} usage save error: {}", timestamp(), target.name, e),
+                        Err(e) => eprintln!("[{}] {} usage save error: {}", timestamp(), target.name, kxn_rules::secrets::redact_urls(&format!("{:#}", e))),
                     }
                 }
             }
@@ -1366,15 +1407,10 @@ fn build_save_records(
     summary: &ScanSummary,
     batch_id: &str,
     timestamp: chrono::DateTime<chrono::Utc>,
-    save_configs: &[kxn_rules::SaveConfig],
 ) -> Vec<crate::save::ScanRecord> {
-    // Collect tags from all save configs (merged)
-    let mut tags = std::collections::HashMap::new();
-    for cfg in save_configs {
-        for (k, v) in &cfg.tags {
-            tags.insert(k.clone(), v.to_string().trim_matches('"').to_string());
-        }
-    }
+    // [save.tags] are per [[save]] block: save_all adds each block's own tags.
+    // Merging them here sent every block's tags to every backend.
+    let tags = std::collections::HashMap::new();
 
     summary
         .violations
@@ -1816,7 +1852,9 @@ fn run_scan(
                 rule_provider: pack_providers.get(pack).cloned().flatten(),
             });
         }
-        kxn_rules::Event::NotEvaluated { .. } => {}
+        kxn_rules::Event::NotEvaluated { rule, .. } => {
+            summary.not_evaluated_rules.push(rule.name.clone());
+        }
     });
 
     summary.total = totals.evaluated();
@@ -2241,7 +2279,9 @@ pub fn run_scan_pub(
     files: &[(String, RuleFile)],
     resources: &Value,
 ) -> ScanSummary {
-    run_scan(target_name, provider_name, files, resources)
+    let summary = run_scan(target_name, provider_name, files, resources);
+    crate::telemetry::record_results(summary.total, summary.failed);
+    summary
 }
 
 pub fn build_generic_alert_payload(violations: &[Violation], target_uri: &str) -> Value {
@@ -2276,6 +2316,16 @@ pub fn build_generic_alert_payload(violations: &[Violation], target_uri: &str) -
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn cycles_start_every_interval_whatever_the_scan_took() {
+        let started = std::time::Instant::now() - Duration::from_secs(120);
+        let left = next_cycle_delay(300, started);
+        assert!(left <= Duration::from_secs(180) && left > Duration::from_secs(170));
+        // An overrun starts the next cycle immediately.
+        let started = std::time::Instant::now() - Duration::from_secs(400);
+        assert_eq!(next_cycle_delay(300, started), Duration::ZERO);
+    }
 
     #[test]
     fn alert_channels_index_by_severity() {

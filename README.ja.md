@@ -126,9 +126,9 @@ kxn ssh://root@server             # detects CVEs in installed packages (dpkg/rpm
 
 Slack、Discord、Teams、Email (SMTP)、SMS (Twilio)、Jira、PagerDuty、Opsgenie、ServiceNow、Linear、Splunk On-Call、Zendesk、Kafka、汎用webhook。
 
-## 保存バックエンド (16)
+## 保存バックエンド (19)
 
-PostgreSQL、MySQL、MongoDB、Elasticsearch、OpenSearch、S3、GCS、Azure Blob、Kafka、Event Hubs、SNS、Pub/Sub、Redis、Splunk HEC、InfluxDB、JSONLファイル。
+PostgreSQL、MySQL、MongoDB、Cassandra、SQL Server、Elasticsearch、OpenSearch、S3、GCS、Azure Blob、Kafka、Event Hubs、SNS、Pub/Sub、Redis、Splunk HEC、InfluxDB、Grafana Loki、JSONLファイル。
 
 ## ルール
 
@@ -232,4 +232,4 @@ CVEデータは公開フィード（NVD、CISA、EPSS）から取得されてお
 
 ## ライセンス
 
-[BSL 1.1](LICENSE) — 競合しない使用については無料。2030-03-25にApache 2.0に変更されます。
+[Apache-2.0](LICENSE)

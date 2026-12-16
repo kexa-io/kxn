@@ -1,0 +1,178 @@
+[metadata]
+version = "1.0.0"
+provider = "cassandra"
+description = "Cassandra replication, durability, client TLS and thread-pool backlog"
+tags = ["cassandra", "database", "monitoring"]
+
+[[rules]]
+name = "cassandra-system-auth-replication"
+description = "system_auth should be replicated to at least 3 nodes, or a node failure locks every client out"
+level = 2
+object = "keyspaces"
+apply_to = "keyspace=system_auth"
+
+  [[rules.conditions]]
+  property = "replication_factor"
+  condition = "SUP_OR_EQUAL"
+  value = 3
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.c"
+section = "Business continuity"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.2"
+section = "Backup and recovery infrastructure"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.c"
+section = "Ability to restore availability and access to personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.14"
+section = "Redundancy of information processing facilities"
+
+
+[[rules]]
+name = "cassandra-keyspace-replication"
+description = "Application keyspaces should have a replication factor of at least 3"
+level = 1
+object = "keyspaces"
+apply_to = "is_system=false"
+
+  [[rules.conditions]]
+  property = "replication_factor"
+  condition = "SUP_OR_EQUAL"
+  value = 3
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.c"
+section = "Business continuity"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.2"
+section = "Backup and recovery infrastructure"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.c"
+section = "Ability to restore availability and access to personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.14"
+section = "Redundancy of information processing facilities"
+
+
+[[rules]]
+name = "cassandra-keyspace-network-topology"
+description = "Application keyspaces should use NetworkTopologyStrategy, which places replicas by data center and rack"
+level = 1
+object = "keyspaces"
+apply_to = "is_system=false"
+
+  [[rules.conditions]]
+  property = "replication_class"
+  condition = "EQUAL"
+  value = "NetworkTopologyStrategy"
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.c"
+section = "Business continuity"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.2"
+section = "Backup and recovery infrastructure"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.c"
+section = "Ability to restore availability and access to personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.14"
+section = "Redundancy of information processing facilities"
+
+
+[[rules]]
+name = "cassandra-durable-writes"
+description = "durable_writes should stay on, or writes are lost when a node stops before flushing"
+level = 2
+object = "keyspaces"
+
+  [[rules.conditions]]
+  property = "durable_writes"
+  condition = "EQUAL"
+  value = true
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
+
+
+[[rules]]
+name = "cassandra-client-tls"
+description = "Every connected client should use TLS"
+level = 1
+object = "db_stats"
+
+  [[rules.conditions]]
+  property = "connections_without_tls"
+  condition = "EQUAL"
+  value = 0
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.h"
+section = "Cryptography"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.7"
+section = "Protection of data in transmission"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.a"
+section = "Pseudonymisation and encryption of personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
+
+[[rules]]
+name = "cassandra-thread-pool-backlog"
+description = "Thread pools should not have more than 100 pending tasks"
+level = 1
+object = "db_stats"
+
+  [[rules.conditions]]
+  property = "thread_pool_pending"
+  condition = "INF"
+  value = 100
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"

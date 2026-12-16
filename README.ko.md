@@ -126,9 +126,9 @@ kxn ssh://root@server             # detects CVEs in installed packages (dpkg/rpm
 
 Slack, Discord, Teams, Email (SMTP), SMS (Twilio), Jira, PagerDuty, Opsgenie, ServiceNow, Linear, Splunk On-Call, Zendesk, Kafka, 범용 webhook.
 
-## 저장 백엔드 (16)
+## 저장 백엔드 (19)
 
-PostgreSQL, MySQL, MongoDB, Elasticsearch, OpenSearch, S3, GCS, Azure Blob, Kafka, Event Hubs, SNS, Pub/Sub, Redis, Splunk HEC, InfluxDB, JSONL 파일.
+PostgreSQL, MySQL, MongoDB, Cassandra, SQL Server, Elasticsearch, OpenSearch, S3, GCS, Azure Blob, Kafka, Event Hubs, SNS, Pub/Sub, Redis, Splunk HEC, InfluxDB, Grafana Loki, JSONL 파일.
 
 ## 규칙
 
@@ -232,4 +232,4 @@ CVE 데이터는 공개 피드(NVD, CISA, EPSS)에서 가져오며, 불완전하
 
 ## 라이선스
 
-[BSL 1.1](LICENSE) — 경쟁하지 않는 사용에 대해 무료. 2030-03-25에 Apache 2.0으로 변경됩니다.
+[Apache-2.0](LICENSE)

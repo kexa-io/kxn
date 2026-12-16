@@ -15,9 +15,19 @@ use crate::save::LogRecord;
 
 #[derive(Args)]
 pub struct LogsArgs {
-    /// SSH target URI (e.g. ssh://root@host)
+    /// Target URI: ssh://user@host, k8s://<context>[/<namespace>[/<pod>]]
+    /// (the pod is a name prefix, e.g. k8s://prod/monitoring/kxn), or a database:
+    /// postgresql://, mysql://, mongodb://, oracle://
     #[arg()]
     pub target: Option<String>,
+
+    /// Keep printing new log lines
+    #[arg(short = 'f', long)]
+    pub follow: bool,
+
+    /// Lines printed first (per container for Kubernetes targets)
+    #[arg(long, default_value = "100")]
+    pub tail: u32,
 
     /// Collection interval in seconds
     #[arg(short = 'n', long, default_value = "300")]
@@ -76,6 +86,21 @@ pub struct LogsArgs {
     pub stream_batch_ms: u64,
 }
 
+/// Providers whose `logs` object (or `pod_logs` for Kubernetes) kxn logs can read.
+const LOG_PROVIDERS: &[&str] = &["ssh", "kubernetes", "postgresql", "mysql", "mongodb", "oracle"];
+
+/// The log provider a URI points to, if any.
+fn log_provider_for_uri(uri: &str) -> Option<&'static str> {
+    let scheme = uri.split("://").next()?;
+    let provider = match scheme {
+        "k8s" | "kubernetes" => "kubernetes",
+        "postgres" => "postgresql",
+        "mongodb+srv" => "mongodb",
+        other => other,
+    };
+    LOG_PROVIDERS.iter().copied().find(|p| *p == provider)
+}
+
 struct LogTarget {
     name: String,
     /// "ssh" or "kubernetes" — determines which provider + resource_type to
@@ -103,6 +128,25 @@ struct LogMetrics {
 type SharedLogMetrics = Arc<RwLock<Vec<LogMetrics>>>;
 
 pub async fn run(args: LogsArgs, global_config: Option<PathBuf>) -> Result<()> {
+    // `kxn logs k8s://ctx/ns/pod`: print the lines themselves, like
+    // `kubectl logs`. The collection daemon (save backends, metrics,
+    // --stream) keeps its behaviour.
+    if let Some(uri) = &args.target {
+        let (provider, config) = parse_target_uri(uri).map_err(|e| anyhow::anyhow!("{}", e))?;
+        let daemon = args.stream || args.metrics_port.is_some() || !args.webhook.is_empty();
+        let has_saves = {
+            let file = args.config_file.clone().or(global_config.clone());
+            file.and_then(|p| parse_config(&p).ok()).is_some_and(|c| !c.save.is_empty())
+        };
+        if !daemon && !has_saves {
+            if provider == "kubernetes" {
+                return view_kubernetes_logs(&args, config).await;
+            }
+            if LOG_PROVIDERS.contains(&provider.as_str()) {
+                return view_provider_logs(&args, &provider, config).await;
+            }
+        }
+    }
     let config_file = args.config_file.clone().or(global_config).or_else(|| {
         let default = PathBuf::from("kxn.toml");
         if default.exists() { Some(default) } else { None }
@@ -187,6 +231,143 @@ pub async fn run(args: LogsArgs, global_config: Option<PathBuf>) -> Result<()> {
     Ok(())
 }
 
+/// Print a Kubernetes pod's (or namespace's) log lines, then follow them
+/// with `-f`.
+async fn view_kubernetes_logs(args: &LogsArgs, config: Value) -> Result<()> {
+    use std::io::IsTerminal;
+    let pod_prefix = config.get("K8S_POD").and_then(|v| v.as_str()).map(String::from);
+    let provider = kxn_providers::native::kubernetes::KubernetesProvider::new(config)
+        .map_err(|e| anyhow::anyhow!("{}", e))?;
+    let filter = LogFilter {
+        levels: args.level.clone(),
+        sources: args.source.clone(),
+        pattern: args.pattern.as_ref().map(|p| regex::Regex::new(p)).transpose()?,
+    };
+    let color = std::io::stdout().is_terminal();
+    let multi_pod = pod_prefix.is_none();
+    let mut since: HashMap<String, String> = HashMap::new();
+    let mut printed_any = false;
+
+    loop {
+        let lines = provider
+            .pod_log_lines(pod_prefix.as_deref(), args.tail, &since)
+            .await
+            .map_err(|e| anyhow::anyhow!("{}", e))?;
+        for (source, container, raw) in lines {
+            let (ts, msg) = parse_k8s_log_timestamp(&raw);
+            if let Some(ts) = &ts {
+                since.insert(format!("{}/{}", source, container), ts.clone());
+            }
+            let level = infer_level(msg);
+            let entry = serde_json::json!({ "source": source, "level": level, "message": msg });
+            if !filter.matches(&entry) {
+                continue;
+            }
+            printed_any = true;
+            let time = ts.as_deref().and_then(|t| t.get(11..19)).unwrap_or("");
+            let who = if multi_pod { format!("{} ", source) } else { String::new() };
+            if color {
+                let c = match level {
+                    "error" => "\x1b[31m",
+                    "warning" => "\x1b[33m",
+                    _ => "\x1b[2m",
+                };
+                println!("\x1b[2m{}\x1b[0m {}{}{}\x1b[0m", time, who, c, msg);
+            } else {
+                println!("{} {}{}", time, who, msg);
+            }
+        }
+        if !args.follow {
+            if !printed_any {
+                eprintln!("no matching log lines");
+            }
+            return Ok(());
+        }
+        tokio::time::sleep(Duration::from_secs(2)).await;
+    }
+}
+
+/// Print the log entries of a server or database (`logs` object), then poll
+/// for new ones with `-f`.
+async fn view_provider_logs(args: &LogsArgs, provider_name: &str, config: Value) -> Result<()> {
+    use std::io::IsTerminal;
+    let provider = create_native_provider(provider_name, config).map_err(|e| anyhow::anyhow!("{}", e))?;
+    let filter = LogFilter {
+        levels: args.level.clone(),
+        sources: args.source.clone(),
+        pattern: args.pattern.as_ref().map(|p| regex::Regex::new(p)).transpose()?,
+    };
+    let color = std::io::stdout().is_terminal();
+    let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
+    let mut printed_any = false;
+    loop {
+        let gathered = provider.gather("logs").await.map_err(|e| anyhow::anyhow!("{}", e))?;
+        let entries: Vec<Value> = gathered
+            .iter()
+            .filter_map(|item| item.get("entries").and_then(|e| e.as_array()))
+            .flat_map(|a| a.iter().cloned())
+            .collect();
+        // Filter first, then keep the last `--tail` of what matched.
+        let matching: Vec<Value> = entries.into_iter().filter(|e| filter.matches(e)).collect();
+        let skip = matching.len().saturating_sub(args.tail as usize);
+        for entry in matching.into_iter().skip(skip) {
+            let line = format_log_entry(&entry);
+            if !seen.insert(line.clone()) {
+                continue;
+            }
+            printed_any = true;
+            let level = entry.get("level").and_then(|v| v.as_str()).unwrap_or("info");
+            if color {
+                let c = match level {
+                    "error" | "fatal" | "critical" => "\x1b[31m",
+                    "warning" | "warn" => "\x1b[33m",
+                    _ => "",
+                };
+                println!("{}{}\x1b[0m", c, line);
+            } else {
+                println!("{}", line);
+            }
+        }
+        if !args.follow {
+            if !printed_any {
+                eprintln!("no matching log lines");
+                if provider_name == "postgresql" {
+                    eprintln!(
+                        "PostgreSQL logs are read from the server's log file: it needs logging_collector = on \
+                         and a role allowed to read it (superuser or pg_read_server_files)"
+                    );
+                }
+            }
+            return Ok(());
+        }
+        tokio::time::sleep(Duration::from_secs(10)).await;
+    }
+}
+
+/// `timestamp source level message` for one entry of a `logs` object.
+fn format_log_entry(entry: &Value) -> String {
+    let text = |k: &str| -> String {
+        match entry.get(k) {
+            Some(Value::String(s)) => s.clone(),
+            Some(Value::Null) | None => String::new(),
+            Some(other) => other.to_string(),
+        }
+    };
+    let mut parts: Vec<String> = Vec::new();
+    for k in ["timestamp", "source", "level"] {
+        let v = text(k);
+        if !v.is_empty() {
+            parts.push(v);
+        }
+    }
+    let unit = text("unit");
+    if !unit.is_empty() {
+        parts.push(format!("{unit}:"));
+    }
+    parts.push(text("message").replace('\n', " "));
+    parts.join(" ")
+}
+
 struct LogFilter {
     levels: Vec<String>,
     sources: Vec<String>,
@@ -228,14 +409,16 @@ fn resolve_log_targets(
     if let Some(ref uri) = args.target {
         let (provider, config) =
             parse_target_uri(uri).map_err(|e| anyhow::anyhow!("{}", e))?;
-        if provider != "ssh" && provider != "kubernetes" {
+        if !LOG_PROVIDERS.contains(&provider.as_str()) {
             anyhow::bail!(
-                "kxn logs supports ssh:// and kubernetes:// targets, got '{}'",
+                "kxn logs reads ssh://, k8s://, postgresql://, mysql://, mongodb:// and oracle:// targets, got '{}'",
                 provider
             );
         }
         return Ok(vec![LogTarget {
-            name: uri.clone(),
+            // The URI may carry a password: it labels every saved line and
+            // webhook payload, so keep only its redacted form.
+            name: kxn_rules::secrets::redact(uri),
             provider_kind: provider,
             provider_config: config,
             interval: args.interval,
@@ -251,22 +434,12 @@ fn resolve_log_targets(
     let mut targets = Vec::new();
     for tc in &config.targets {
         let provider_kind = match &tc.provider {
-            Some(p) if p == "ssh" || p == "kubernetes" => p.clone(),
+            Some(p) if LOG_PROVIDERS.contains(&p.as_str()) => p.clone(),
             Some(_) => continue, // skip other providers
-            None => {
-                // Try to infer from URI
-                if let Some(ref uri) = tc.uri {
-                    if uri.starts_with("ssh://") {
-                        "ssh".to_string()
-                    } else if uri.starts_with("kubernetes://") {
-                        "kubernetes".to_string()
-                    } else {
-                        continue;
-                    }
-                } else {
-                    continue;
-                }
-            }
+            None => match tc.uri.as_deref().and_then(log_provider_for_uri) {
+                Some(p) => p.to_string(),
+                None => continue,
+            },
         };
 
         let config_value = toml_table_to_json(&tc.config);
@@ -665,17 +838,27 @@ fn parse_k8s_log_timestamp(line: &str) -> (Option<String>, &str) {
 /// case-insensitively — "error", "fatal", "panic", "exception" → error,
 /// "warn" → warning, otherwise info.
 fn infer_level(line: &str) -> &'static str {
-    let lower = line.to_ascii_lowercase();
-    if lower.contains("error")
-        || lower.contains("fatal")
-        || lower.contains("panic")
-        || lower.contains("exception")
+    use std::sync::LazyLock;
+    static ANSI: LazyLock<regex::Regex> =
+        LazyLock::new(|| regex::Regex::new(r"\x1b\[[0-9;]*[A-Za-z]").expect("ansi regex"));
+    // The first level word standing on its own decides. Matching "error"
+    // anywhere made `idx_scans_error` or `0 errors` an error line, and a
+    // line tagged INFO that mentions an error later an error too.
+    static LEVEL: LazyLock<regex::Regex> = LazyLock::new(|| {
+        regex::Regex::new(
+            r"(?i)\b(fatal|panic|panicked|crit|critical|emerg|alert|err|error|exception|warn|warning|info|notice|debug|trace)\b",
+        )
+        .expect("level regex")
+    });
+    let clean = ANSI.replace_all(line, "");
+    match LEVEL
+        .captures(&clean)
+        .map(|c| c[1].to_ascii_lowercase())
+        .as_deref()
     {
-        "error"
-    } else if lower.contains("warn") {
-        "warning"
-    } else {
-        "info"
+        Some("warn" | "warning") => "warning",
+        Some("info" | "notice" | "debug" | "trace") | None => "info",
+        Some(_) => "error",
     }
 }
 
@@ -916,19 +1099,33 @@ async fn flush_stream_batch(
 }
 
 fn infer_level_from_message(msg: &str) -> String {
-    let lower = msg.to_lowercase();
-    if lower.contains("error") || lower.contains("fatal") || lower.contains("panic") {
-        "error".to_string()
-    } else if lower.contains("warn") {
-        "warning".to_string()
-    } else {
-        "info".to_string()
-    }
+    infer_level(msg).to_string()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_format_log_entry() {
+        let e = serde_json::json!({"timestamp": "2026-11-22T21:47:23Z", "source": "mongo_global",
+            "level": "warning", "message": "Overriding max connections"});
+        assert_eq!(format_log_entry(&e), "2026-11-22T21:47:23Z mongo_global warning Overriding max connections");
+        let j = serde_json::json!({"source": "journal", "unit": "sshd", "message": "Accepted publickey"});
+        assert_eq!(format_log_entry(&j), "journal sshd: Accepted publickey");
+        let o = serde_json::json!({"source": "slow_op", "level": "warning", "message": {"op": "query"}});
+        assert_eq!(format_log_entry(&o), "slow_op warning {\"op\":\"query\"}");
+    }
+
+    #[test]
+    fn test_log_provider_for_uri() {
+        assert_eq!(log_provider_for_uri("ssh://root@h"), Some("ssh"));
+        assert_eq!(log_provider_for_uri("k8s://prod/ns"), Some("kubernetes"));
+        assert_eq!(log_provider_for_uri("postgres://u@db/x"), Some("postgresql"));
+        assert_eq!(log_provider_for_uri("mongodb+srv://c.example.net"), Some("mongodb"));
+        assert_eq!(log_provider_for_uri("oracle://u@db:1521/ORCL"), Some("oracle"));
+        assert_eq!(log_provider_for_uri("gcp://p"), None);
+    }
 
     #[test]
     fn test_infer_level() {
@@ -938,6 +1135,10 @@ mod tests {
         assert_eq!(infer_level("uncaught exception"), "error");
         assert_eq!(infer_level("[WARN] disk almost full"), "warning");
         assert_eq!(infer_level("starting server on :8080"), "info");
+        // A level word must stand on its own, and the first one decides.
+        assert_eq!(infer_level("NOTICE: relation \"idx_scans_error\" already exists"), "info");
+        assert_eq!(infer_level("\x1b[32m INFO\x1b[0m tokio_postgres: query error retried"), "info");
+        assert_eq!(infer_level("{\"level\":\"warn\",\"msg\":\"slow\"}"), "warning");
     }
 
     #[test]

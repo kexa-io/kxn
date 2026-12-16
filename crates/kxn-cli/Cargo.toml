@@ -1,7 +1,8 @@
 [package]
 name = "kxn-cli"
-version = "0.57.1"
+version = "0.67.0"
 edition = "2021"
+license.workspace = true
 
 [[bin]]
 name = "kxn"
@@ -12,6 +13,7 @@ kxn-core = { workspace = true }
 kxn-rules = { workspace = true }
 kxn-providers = { workspace = true }
 kxn-mcp = { workspace = true }
+kxn-paths = { workspace = true }
 tokio = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
@@ -26,6 +28,9 @@ regex = { workspace = true }
 tokio-postgres = { workspace = true }
 mysql_async = { workspace = true }
 mongodb = { workspace = true }
+scylla = { workspace = true }
+tiberius = { workspace = true }
+tokio-util = { workspace = true, features = ["compat"] }
 uuid = { version = "1", features = ["v4"] }
 reqwest = { workspace = true }
 chrono = { workspace = true }
@@ -41,6 +46,7 @@ glob = { workspace = true }
 lettre = { workspace = true }
 axum = { workspace = true }
 flate2 = { workspace = true }
+tar = { workspace = true }
 toon = "0.1.2"
 
 [dev-dependencies]

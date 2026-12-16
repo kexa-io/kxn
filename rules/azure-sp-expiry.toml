@@ -7,7 +7,7 @@ tags = ["azure", "security", "sp", "rotation"]
 [[rules]]
 name = "sp-secret-expired"
 description = "Service principal secret is expired — rotate immediately"
-level = 5
+level = 3
 object = "service_principals"
 
   [[rules.conditions]]
@@ -16,10 +16,30 @@ object = "service_principals"
     { property = "days_until_expiry", condition = "SUP", value = "0" },
   ]
 
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.h"
+section = "Cryptography"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.1"
+section = "Logical access security and encryption"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.a"
+section = "Pseudonymisation and encryption of personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
+
 [[rules]]
 name = "sp-secret-expiring-7d"
 description = "Service principal secret expires in less than 7 days — rotate now"
-level = 4
+level = 3
 object = "service_principals"
 
   [[rules.conditions]]
@@ -27,6 +47,26 @@ object = "service_principals"
   criteria = [
     { property = "days_until_expiry", condition = "SUP", value = "7" },
   ]
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.h"
+section = "Cryptography"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.1"
+section = "Logical access security and encryption"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.a"
+section = "Pseudonymisation and encryption of personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
 
 [[rules]]
 name = "sp-secret-expiring-30d"
@@ -39,3 +79,23 @@ object = "service_principals"
   criteria = [
     { property = "days_until_expiry", condition = "SUP", value = "30" },
   ]
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.h"
+section = "Cryptography"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.1"
+section = "Logical access security and encryption"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.a"
+section = "Pseudonymisation and encryption of personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"

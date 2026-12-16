@@ -18,6 +18,16 @@ tags = ["availability", "critical"]
   condition = "EQUAL"
   value = "ok"
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
+
 [[rules]]
 name = "http-no-5xx-errors"
 description = "Endpoint should not return 5xx server errors"
@@ -29,6 +39,16 @@ tags = ["availability", "critical"]
   property = "code"
   condition = "INF"
   value = 500
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
 
 [[rules]]
 name = "http-no-4xx-errors"
@@ -46,6 +66,16 @@ tags = ["availability", "warning"]
 
 # --- Response Time ---
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
+
 [[rules]]
 name = "http-response-time-critical"
 description = "Response time should not exceed 10000ms"
@@ -58,6 +88,16 @@ tags = ["performance", "critical"]
   condition = "INF"
   value = 10000
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
+
 [[rules]]
 name = "http-response-time-warning"
 description = "Response time should not exceed 3000ms"
@@ -69,6 +109,16 @@ tags = ["performance", "warning"]
   property = "delays"
   condition = "INF"
   value = 3000
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
 
 [[rules]]
 name = "http-response-time-fast"
@@ -84,6 +134,16 @@ tags = ["performance", "info"]
 
 # --- TLS / Certificate ---
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
+
 [[rules]]
 name = "http-tls-handshake-success"
 description = "TLS handshake should succeed"
@@ -95,6 +155,26 @@ tags = ["tls", "critical"]
   property = "tls.connected"
   condition = "EQUAL"
   value = true
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.h"
+section = "Cryptography"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.7"
+section = "Protection of data in transmission"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.a"
+section = "Pseudonymisation and encryption of personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
 
 [[rules]]
 name = "http-cert-not-expired"
@@ -108,6 +188,26 @@ tags = ["tls", "certificate", "critical"]
   condition = "SUP"
   value = 0
 
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.h"
+section = "Cryptography"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.7"
+section = "Protection of data in transmission"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.a"
+section = "Pseudonymisation and encryption of personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
+
 [[rules]]
 name = "http-cert-expiry-30-days"
 description = "TLS certificate should have more than 30 days before expiry"
@@ -119,6 +219,26 @@ tags = ["tls", "certificate"]
   property = "certificate.days_remaining"
   condition = "SUP"
   value = 30
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.h"
+section = "Cryptography"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.7"
+section = "Protection of data in transmission"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.a"
+section = "Pseudonymisation and encryption of personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
 
 [[rules]]
 name = "http-cert-expiry-7-days"
@@ -134,6 +254,26 @@ tags = ["tls", "certificate", "critical"]
 
 # --- DNS ---
 
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.h"
+section = "Cryptography"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.7"
+section = "Protection of data in transmission"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.a"
+section = "Pseudonymisation and encryption of personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
+
 [[rules]]
 name = "http-dns-resolves"
 description = "DNS resolution should succeed"
@@ -148,6 +288,16 @@ tags = ["dns", "critical"]
 
 # --- Content ---
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
+
 [[rules]]
 name = "http-response-not-empty"
 description = "Response body should not be empty"
@@ -159,6 +309,16 @@ tags = ["content", "warning"]
   property = "content_length"
   condition = "SUP"
   value = 0
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
 
 [[rules]]
 name = "http-no-redirect-loop"
@@ -172,6 +332,16 @@ tags = ["redirects", "availability"]
   condition = "DIFFERENT"
   value = "too_many_redirects"
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
+
 [[rules]]
 name = "http-no-timeout"
 description = "Endpoint should not timeout"
@@ -183,6 +353,16 @@ tags = ["timeout", "critical"]
   property = "status"
   condition = "DIFFERENT"
   value = "timeout"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
 
 [[rules]]
 name = "http-no-connection-refused"
@@ -198,6 +378,16 @@ tags = ["connection", "critical"]
 
 # --- HTTPS / TLS Deep Checks ---
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
+
 [[rules]]
 name = "https-tls-version-1-2-minimum"
 description = "TLS version should be at least 1.2 (no SSLv3, TLS 1.0, TLS 1.1)"
@@ -209,6 +399,26 @@ tags = ["tls", "version", "security"]
   property = "tls.version"
   condition = "DIFFERENT"
   value = "TLSv1.0"
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.h"
+section = "Cryptography"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.7"
+section = "Protection of data in transmission"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.a"
+section = "Pseudonymisation and encryption of personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
 
 [[rules]]
 name = "https-no-tls-1-1"
@@ -222,6 +432,26 @@ tags = ["tls", "version", "security"]
   condition = "DIFFERENT"
   value = "TLSv1.1"
 
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.h"
+section = "Cryptography"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.7"
+section = "Protection of data in transmission"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.a"
+section = "Pseudonymisation and encryption of personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
+
 [[rules]]
 name = "https-no-sslv3"
 description = "SSLv3 should not be used"
@@ -233,6 +463,26 @@ tags = ["tls", "version", "critical"]
   property = "tls.version"
   condition = "DIFFERENT"
   value = "SSLv3"
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.h"
+section = "Cryptography"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.7"
+section = "Protection of data in transmission"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.a"
+section = "Pseudonymisation and encryption of personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
 
 [[rules]]
 name = "https-cert-issuer-not-self-signed"
@@ -246,17 +496,61 @@ tags = ["tls", "certificate"]
   condition = "EQUAL"
   value = false
 
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.h"
+section = "Cryptography"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.7"
+section = "Protection of data in transmission"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.a"
+section = "Pseudonymisation and encryption of personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
+
 [[rules]]
 name = "https-cert-key-size"
-description = "Certificate key size should be at least 2048 bits"
+description = "RSA certificate keys should be at least 2048 bits (EC keys are compliant)"
 level = 2
 object = "request"
 tags = ["tls", "certificate", "crypto"]
 
+  # A 256-bit EC key is stronger than a 2048-bit RSA one; the RSA threshold
+  # applies to RSA keys only.
   [[rules.conditions]]
-  property = "certificate.key_bits"
-  condition = "SUP_OR_EQUAL"
-  value = 2048
+  operator = "OR"
+  criteria = [
+    { property = "certificate.key_type", condition = "DIFFERENT", value = "RSA" },
+    { property = "certificate.key_bits", condition = "SUP_OR_EQUAL", value = 2048 },
+  ]
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.h"
+section = "Cryptography"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.7"
+section = "Protection of data in transmission"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.a"
+section = "Pseudonymisation and encryption of personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
 
 [[rules]]
 name = "https-cert-sha256-signature"
@@ -270,6 +564,26 @@ tags = ["tls", "certificate", "crypto"]
   condition = "NOT_INCLUDE"
   value = "sha1"
 
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.h"
+section = "Cryptography"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.7"
+section = "Protection of data in transmission"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.a"
+section = "Pseudonymisation and encryption of personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
+
 [[rules]]
 name = "https-cert-cn-matches"
 description = "Certificate Common Name or SAN should match the hostname"
@@ -281,6 +595,26 @@ tags = ["tls", "certificate"]
   property = "certificate.cn_match"
   condition = "EQUAL"
   value = true
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.h"
+section = "Cryptography"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.7"
+section = "Protection of data in transmission"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.a"
+section = "Pseudonymisation and encryption of personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
 
 [[rules]]
 name = "https-cert-chain-valid"
@@ -294,6 +628,26 @@ tags = ["tls", "certificate", "critical"]
   condition = "EQUAL"
   value = true
 
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.h"
+section = "Cryptography"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.7"
+section = "Protection of data in transmission"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.a"
+section = "Pseudonymisation and encryption of personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
+
 [[rules]]
 name = "https-cert-expiry-90-days"
 description = "Certificate should have more than 90 days before expiry"
@@ -305,6 +659,26 @@ tags = ["tls", "certificate", "info"]
   property = "certificate.days_remaining"
   condition = "SUP"
   value = 90
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.h"
+section = "Cryptography"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.7"
+section = "Protection of data in transmission"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.a"
+section = "Pseudonymisation and encryption of personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
 
 [[rules]]
 name = "https-no-weak-cipher"
@@ -318,6 +692,26 @@ tags = ["tls", "cipher", "security"]
   condition = "NOT_INCLUDE"
   value = "RC4"
 
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.h"
+section = "Cryptography"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.7"
+section = "Protection of data in transmission"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.a"
+section = "Pseudonymisation and encryption of personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
+
 [[rules]]
 name = "https-no-null-cipher"
 description = "TLS cipher suite should not be NULL"
@@ -329,6 +723,26 @@ tags = ["tls", "cipher", "critical"]
   property = "tls.cipher"
   condition = "NOT_INCLUDE"
   value = "NULL"
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.h"
+section = "Cryptography"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.7"
+section = "Protection of data in transmission"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.a"
+section = "Pseudonymisation and encryption of personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
 
 [[rules]]
 name = "https-no-des-cipher"
@@ -343,6 +757,26 @@ tags = ["tls", "cipher", "security"]
   value = "DES"
 
 # --- HTTP Content & Behavior ---
+
+[[rules.compliance]]
+framework = "NIS2"
+control = "21.2.h"
+section = "Cryptography"
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC6.7"
+section = "Protection of data in transmission"
+
+[[rules.compliance]]
+framework = "GDPR"
+control = "32.1.a"
+section = "Pseudonymisation and encryption of personal data"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.24"
+section = "Use of cryptography"
 
 [[rules]]
 name = "http-content-type-present"

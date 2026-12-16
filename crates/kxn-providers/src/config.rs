@@ -152,6 +152,7 @@ fn db_query_params(parsed: &url::Url, config: &mut Value) -> Result<(), Provider
 /// read by both, and a test that keeps it in step with the match below.
 pub const URI_SCHEMES: &[&str] = &[
     "aws",
+    "cassandra",
     "postgresql",
     "postgres",
     "mysql",
@@ -168,6 +169,9 @@ pub const URI_SCHEMES: &[&str] = &[
     "azurerm",
     "msgraph",
     "microsoft.graph",
+    "m365",
+    "microsoft365",
+    "o365",
     "gcp",
     "google",
     "prometheus",
@@ -175,15 +179,108 @@ pub const URI_SCHEMES: &[&str] = &[
     "helm",
     "kubernetes",
     "k8s",
+    "github",
+    "docker",
+    "forgejo",
+    "googleworkspace",
+    "gitlab",
+    "pulumi",
 ];
 
 /// Parse a target URI into (provider_name, config JSON).
 ///
 /// Supported schemes: postgresql, mysql, mongodb, ssh, local, oracle, http, https, grpc
 pub fn parse_target_uri(uri: &str) -> Result<(String, Value), ProviderError> {
+    // A Pulumi program is not a live target: `kxn pulumi://<dir>` previews it
+    // and scans the resources it would create (see `crate::pulumi`).
+    if uri.starts_with("pulumi://") {
+        return Err(ProviderError::InvalidConfig(
+            "pulumi:// names a Pulumi program, scanned before deployment by `kxn pulumi://<project>`; \
+             it has no live provider to gather from"
+                .into(),
+        ));
+    }
     // `local://` has no host and url::Url::parse rejects it — short-circuit.
     if uri == "local://" || uri.starts_with("local://") {
         return Ok(("local".to_string(), serde_json::json!({})));
+    }
+
+    // kubernetes:// or k8s:// — handled before URL parsing: the part after
+    // `://` names a kubeconfig context, and context names are not host names
+    // (EKS uses `arn:aws:eks:…`, which url::Url rejects as a bad port).
+    // Nothing means the current context, `in-cluster` the pod's
+    // ServiceAccount. Optional query params override defaults:
+    //   kubernetes://in-cluster?namespace=foo&insecure=true
+    let kube = [("kubernetes://", "kubernetes"), ("k8s://", "kubernetes"), ("helm://", "helm")]
+        .into_iter()
+        .find_map(|(prefix, provider)| uri.strip_prefix(prefix).map(|rest| (rest, provider)));
+    if let Some((rest, provider)) = kube {
+        let mut config = serde_json::json!({});
+        let (context, namespace, pod) = kube_target_from_uri(uri);
+        if let Some(context) = context {
+            config["K8S_CONTEXT"] = Value::String(context);
+        }
+        if let Some(namespace) = namespace {
+            config["K8S_NAMESPACE"] = Value::String(namespace);
+        }
+        if let Some(pod) = pod {
+            config["K8S_POD"] = Value::String(pod);
+        }
+        if let Some((_, query)) = rest.split_once('?') {
+            for (key, value) in url::form_urlencoded::parse(query.as_bytes()) {
+                let upper = match key.as_ref() {
+                    "namespace" | "ns" => "K8S_NAMESPACE".to_string(),
+                    "insecure" => "K8S_INSECURE".to_string(),
+                    "api_url" => "K8S_API_URL".to_string(),
+                    "token" => "K8S_TOKEN".to_string(),
+                    "ca_file" => "K8S_CA_FILE".to_string(),
+                    "token_file" => "K8S_TOKEN_FILE".to_string(),
+                    other => format!("K8S_{}", other.to_uppercase()),
+                };
+                config[upper] = Value::String(value.to_string());
+            }
+        }
+        return Ok((provider.to_string(), config));
+    }
+
+    // Providers whose target is a name rather than a host:port.
+    //   github://<org>                     token: GITHUB_TOKEN, else `gh auth token`
+    //   docker://                          the local Docker socket (?socket=… to change)
+    //   forgejo://<host>[/<owner>/<repo>]  token: FORGEJO_TOKEN; https unless ?insecure
+    //   googleworkspace://<domain>         credentials: ADC or ?credentials_file=…
+    //   gitlab://<host>                    token: GITLAB_TOKEN; https unless ?insecure=true
+    for (prefix, provider) in [
+        ("github://", "github"),
+        ("docker://", "docker"),
+        ("forgejo://", "forgejo"),
+        ("googleworkspace://", "googleworkspace"),
+        ("gitlab://", "gitlab"),
+    ] {
+        let Some(rest) = uri.strip_prefix(prefix) else { continue };
+        let (path, query) = rest.split_once('?').unwrap_or((rest, ""));
+        let path = path.trim_end_matches('/');
+        let (head, tail) = path.split_once('/').unwrap_or((path, ""));
+        let mut config = serde_json::json!({});
+        match provider {
+            "github" if !head.is_empty() => config["GITHUB_ORG"] = Value::String(head.to_string()),
+            "forgejo" if !head.is_empty() => {
+                config["URL"] = Value::String(format!("https://{head}"));
+                if !tail.is_empty() {
+                    config["REPOS"] = Value::String(tail.to_string());
+                }
+            }
+            "googleworkspace" if !head.is_empty() => config["DOMAIN"] = Value::String(head.to_string()),
+            "gitlab" if !head.is_empty() => config["URL"] = Value::String(format!("https://{head}")),
+            _ => {}
+        }
+        for (k, v) in url::form_urlencoded::parse(query.as_bytes()) {
+            let key = match (provider, k.as_ref()) {
+                ("docker", "socket") => "DOCKER_SOCKET".to_string(),
+                _ => k.to_uppercase(),
+            };
+            config[key] = Value::String(v.to_string());
+        }
+        return Ok((provider.to_string(), config));
     }
 
     let parsed = url::Url::parse(uri)
@@ -238,6 +335,28 @@ pub fn parse_target_uri(uri: &str) -> Result<(String, Value), ProviderError> {
             db_query_params(&parsed, &mut config)?;
             ("mysql".to_string(), config)
         }
+        "cassandra" => {
+            let host = parsed.host_str().unwrap_or("localhost");
+            let port = parsed.port().unwrap_or(9042);
+            let user = urlencoding::decode(parsed.username()).map(|c| c.into_owned()).unwrap_or_default();
+            let password = parsed
+                .password()
+                .map(|p| urlencoding::decode(p).map(|c| c.into_owned()).unwrap_or_default())
+                .unwrap_or_default();
+            let mut config = serde_json::json!({
+                "CASSANDRA_HOST": host,
+                "CASSANDRA_PORT": port.to_string(),
+            });
+            // Credentials left out of the URI come from CASSANDRA_USER and
+            // CASSANDRA_PASSWORD; an empty value here would hide them.
+            if !user.is_empty() {
+                config["CASSANDRA_USER"] = Value::String(user);
+            }
+            if !password.is_empty() {
+                config["CASSANDRA_PASSWORD"] = Value::String(password);
+            }
+            ("cassandra".to_string(), config)
+        }
         "mongodb" | "mongodb+srv" => (
             "mongodb".to_string(),
             serde_json::json!({ "MONGODB_URI": uri }),
@@ -261,12 +380,24 @@ pub fn parse_target_uri(uri: &str) -> Result<(String, Value), ProviderError> {
                 "SSH_PORT": port.to_string(),
                 "SSH_USER": user,
             });
+            // ssh://admin@fw01?os=fortios — a network device; unset: detected.
+            for (key, value) in parsed.query_pairs() {
+                if key == "os" {
+                    config["SSH_OS"] = Value::String(value.to_string());
+                }
+            }
             if !password.is_empty() {
                 config["SSH_PASSWORD"] = Value::String(password.to_string());
             } else if let Ok(p) = std::env::var("SSH_PASSWORD") {
                 config["SSH_PASSWORD"] = Value::String(p);
             } else if let Ok(k) = std::env::var("SSH_KEY_PATH") {
                 config["SSH_KEY_PATH"] = Value::String(k);
+            } else if std::env::var_os("SSH_KEY").is_some()
+                || std::env::var_os("SSH_PRIVATE_KEY").is_some()
+            {
+                // A key given in the environment: the provider reads it. The
+                // default ~/.ssh key used to be put in the config here, and the
+                // config is read before SSH_PRIVATE_KEY, so it silently won.
             } else if let Some(home) = dirs::home_dir() {
                 for name in &["id_ed25519", "id_rsa", "id_ecdsa"] {
                     let path = home.join(".ssh").join(name);
@@ -356,6 +487,15 @@ pub fn parse_target_uri(uri: &str) -> Result<(String, Value), ProviderError> {
             }
             ("azure".to_string(), config)
         }
+        // m365://[tenant-id] — Microsoft 365 (Graph, Exchange Online, Teams);
+        // credentials from AZURE_TENANT_ID / AZURE_CLIENT_ID / AZURE_CLIENT_SECRET.
+        "m365" | "microsoft365" | "o365" => {
+            let mut config = serde_json::json!({});
+            if let Some(tenant) = parsed.host_str().filter(|h| !h.is_empty()) {
+                config["TENANT_ID"] = Value::String(tenant.to_string());
+            }
+            ("m365".to_string(), config)
+        }
         // msgraph:// — Microsoft Graph API provider (uses AZURE_* env vars)
         "msgraph" | "microsoft.graph" => {
             ("microsoft.graph".to_string(), serde_json::json!({}))
@@ -399,65 +539,25 @@ pub fn parse_target_uri(uri: &str) -> Result<(String, Value), ProviderError> {
         // The URL is reconstructed (scheme stripped, http:// added) so
         // both `prometheus://host:9100/metrics` and
         // `prometheus://host:9100/metrics?include_prefixes=traefik_,go_`
-        // work. Optional query params map to PROM_* config keys.
+        // work. Optional query params map to the provider's config keys —
+        // bare names, which is what it reads from the JSON config; the
+        // `PROM_` prefix only applies to environment variables. With
+        // `PROM_URL` here, every `prometheus://` target failed with
+        // "Prometheus URL not set".
         "prometheus" | "prom" => {
             let host = parsed.host_str().unwrap_or("localhost");
             let port = parsed.port().map(|p| format!(":{}", p)).unwrap_or_default();
             let path = if parsed.path().is_empty() { "/metrics" } else { parsed.path() };
             let mut config = serde_json::json!({
-                "PROM_URL": format!("http://{}{}{}", host, port, path),
+                "URL": format!("http://{}{}{}", host, port, path),
             });
             for (key, value) in parsed.query_pairs() {
-                let upper = match key.as_ref() {
-                    "include_prefixes" => "PROM_INCLUDE_PREFIXES".to_string(),
-                    "exclude_prefixes" => "PROM_EXCLUDE_PREFIXES".to_string(),
-                    "bearer_token" => "PROM_BEARER_TOKEN".to_string(),
-                    "insecure" => "PROM_INSECURE".to_string(),
-                    other => format!("PROM_{}", other.to_uppercase()),
-                };
-                config[upper] = Value::String(value.to_string());
+                config[key.to_uppercase()] = Value::String(value.to_string());
             }
             ("prometheus".to_string(), config)
         }
         // helm:// — Helm releases, read from the cluster's own state. Takes the
         // same options as kubernetes:// since that is where Helm keeps them.
-        "helm" => {
-            let mut config = serde_json::json!({});
-            for (key, value) in parsed.query_pairs() {
-                let upper = match key.as_ref() {
-                    "namespace" | "ns" => "K8S_NAMESPACE".to_string(),
-                    "insecure" => "K8S_INSECURE".to_string(),
-                    "api_url" => "K8S_API_URL".to_string(),
-                    "token" => "K8S_TOKEN".to_string(),
-                    "ca_file" => "K8S_CA_FILE".to_string(),
-                    "token_file" => "K8S_TOKEN_FILE".to_string(),
-                    other => format!("K8S_{}", other.to_uppercase()),
-                };
-                config[upper] = Value::String(value.to_string());
-            }
-            ("helm".to_string(), config)
-        }
-        // kubernetes:// or k8s:// — Kubernetes provider.
-        // Host segment is informational (e.g. `in-cluster`, `prod-cluster`);
-        // the API URL resolves from K8S_API_URL or the in-cluster ServiceAccount
-        // mount. Optional query params override defaults:
-        //   kubernetes://in-cluster?namespace=foo&insecure=true
-        "kubernetes" | "k8s" => {
-            let mut config = serde_json::json!({});
-            for (key, value) in parsed.query_pairs() {
-                let upper = match key.as_ref() {
-                    "namespace" | "ns" => "K8S_NAMESPACE".to_string(),
-                    "insecure" => "K8S_INSECURE".to_string(),
-                    "api_url" => "K8S_API_URL".to_string(),
-                    "token" => "K8S_TOKEN".to_string(),
-                    "ca_file" => "K8S_CA_FILE".to_string(),
-                    "token_file" => "K8S_TOKEN_FILE".to_string(),
-                    other => format!("K8S_{}", other.to_uppercase()),
-                };
-                config[upper] = Value::String(value.to_string());
-            }
-            ("kubernetes".to_string(), config)
-        }
         _ => {
             return Err(ProviderError::InvalidConfig(format!(
                 "Unsupported URI scheme '{}'. Supported: {}",
@@ -478,15 +578,86 @@ pub fn parse_target_uri(uri: &str) -> Result<(String, Value), ProviderError> {
     Ok((provider, config))
 }
 
+/// `kubernetes://<context>[/<namespace>[/<pod>]]`, from the raw URI:
+/// context names are not host names — EKS uses `arn:aws:eks:…:cluster/<name>`
+/// (one `/` of its own), others carry capitals or `@`, which URL host parsing
+/// would mangle or lowercase.
+fn kube_target_from_uri(uri: &str) -> (Option<String>, Option<String>, Option<String>) {
+    let Some((_, rest)) = uri.split_once("://") else { return (None, None, None) };
+    let end = rest.find(['?', '#']).unwrap_or(rest.len());
+    let path = rest[..end].trim_end_matches('/');
+    let parts: Vec<&str> = path.split('/').collect();
+    let ctx_len = if path.starts_with("arn:") { 2.min(parts.len()) } else { 1 };
+    let some = |s: String| (!s.is_empty()).then_some(s);
+    let context = some(parts[..ctx_len].join("/"));
+    let namespace = parts.get(ctx_len).map(|s| s.to_string()).and_then(some);
+    let pod = parts.get(ctx_len + 1).map(|s| s.to_string()).and_then(some);
+    (context, namespace, pod)
+}
+
 #[cfg(test)]
 mod uri_scheme_tests {
     use super::*;
+
+    #[test]
+    fn kubernetes_uri_names_a_kubeconfig_context() {
+        let ctx = |u: &str| parse_target_uri(u).unwrap().1.get("K8S_CONTEXT").and_then(|v| v.as_str()).map(String::from);
+        assert_eq!(ctx("k8s://homelab").as_deref(), Some("homelab"));
+        assert_eq!(ctx("kubernetes://Prod-EU?namespace=x").as_deref(), Some("Prod-EU"));
+        assert_eq!(
+            ctx("k8s://arn:aws:eks:eu-west-1:123:cluster/prod").as_deref(),
+            Some("arn:aws:eks:eu-west-1:123:cluster/prod")
+        );
+        assert_eq!(ctx("kubernetes://"), None);
+        let cfg = |u: &str, k: &str| parse_target_uri(u).unwrap().1.get(k).and_then(|v| v.as_str()).map(String::from);
+        assert_eq!(cfg("k8s://homelab/monitoring/kxn", "K8S_CONTEXT").as_deref(), Some("homelab"));
+        assert_eq!(cfg("k8s://homelab/monitoring/kxn", "K8S_NAMESPACE").as_deref(), Some("monitoring"));
+        assert_eq!(cfg("k8s://homelab/monitoring/kxn", "K8S_POD").as_deref(), Some("kxn"));
+        assert_eq!(cfg("k8s://homelab/monitoring", "K8S_POD"), None);
+        let arn = "k8s://arn:aws:eks:eu-west-1:123:cluster/prod/default/api";
+        assert_eq!(cfg(arn, "K8S_CONTEXT").as_deref(), Some("arn:aws:eks:eu-west-1:123:cluster/prod"));
+        assert_eq!(cfg(arn, "K8S_NAMESPACE").as_deref(), Some("default"));
+        assert_eq!(cfg(arn, "K8S_POD").as_deref(), Some("api"));
+    }
+
+    /// The URI must produce the keys the provider reads, or the target can
+    /// never be built.
+    #[test]
+    fn prometheus_uri_yields_a_buildable_provider() {
+        let (provider, config) =
+            parse_target_uri("prometheus://node:9100/metrics?include_prefixes=go_").unwrap();
+        assert_eq!(provider, "prometheus");
+        assert_eq!(config["URL"], "http://node:9100/metrics");
+        assert_eq!(config["INCLUDE_PREFIXES"], "go_");
+        assert!(crate::create_native_provider("prometheus", config).is_ok());
+    }
 
     /// The dispatcher and the parser must agree: a scheme listed in
     /// `URI_SCHEMES` has to reach a real branch of the match, and a scheme that
     /// is not listed has to be refused. Without this the two lists drift, which
     /// is how `prometheus://` became unreachable from the command line while
     /// the parser handled it.
+    #[test]
+    fn name_targets_map_to_their_provider_settings() {
+        let (p, c) = parse_target_uri("github://kexa-io").unwrap();
+        assert_eq!((p.as_str(), c["GITHUB_ORG"].as_str()), ("github", Some("kexa-io")));
+        let (p, c) = parse_target_uri("forgejo://git.example.com/acme/api").unwrap();
+        assert_eq!(p, "forgejo");
+        assert_eq!(c["URL"], "https://git.example.com");
+        assert_eq!(c["REPOS"], "acme/api");
+        let (p, c) = parse_target_uri("docker://?socket=/run/podman/podman.sock").unwrap();
+        assert_eq!((p.as_str(), c["DOCKER_SOCKET"].as_str()), ("docker", Some("/run/podman/podman.sock")));
+        let (p, c) = parse_target_uri("m365://").unwrap();
+        assert_eq!((p.as_str(), c.get("TENANT_ID")), ("m365", None));
+        let (p, c) = parse_target_uri("o365://e17d1063-88c2-4368-9d08-203b84a1bb40").unwrap();
+        assert_eq!((p.as_str(), c["TENANT_ID"].as_str()), ("m365", Some("e17d1063-88c2-4368-9d08-203b84a1bb40")));
+        let (p, c) = parse_target_uri("googleworkspace://example.com").unwrap();
+        assert_eq!((p.as_str(), c["DOMAIN"].as_str()), ("googleworkspace", Some("example.com")));
+        let (p, c) = parse_target_uri("gitlab://gitlab.example.com?insecure=true").unwrap();
+        assert_eq!((p.as_str(), c["URL"].as_str()), ("gitlab", Some("https://gitlab.example.com")));
+        assert_eq!(c["INSECURE"], "true");
+    }
+
     #[test]
     fn every_listed_scheme_is_parsed() {
         for scheme in URI_SCHEMES {
