@@ -76,16 +76,31 @@ pub async fn run(args: UpdateArgs) -> Result<()> {
                 println!("Binary: {} → {} available", current_version, v);
                 if matches!(install, InstallMethod::Homebrew) && !args.force {
                     println!("  Installed via Homebrew — run: brew upgrade kexa-io/tap/kxn");
-                } else if args.apply {
-                    update_binary(v, &install).await?;
-                } else {
+                } else if !args.apply {
                     println!("  Run with --apply to download and install");
+                } else if let Some(dir) = unwritable_install_dir() {
+                    // Checked before downloading. Rules and the CVE database
+                    // still update below, for this user.
+                    println!(
+                        "  {} is not writable by this user. Update the binary with:\n    sudo kxn update --apply --binary-only",
+                        dir.display()
+                    );
+                } else {
+                    update_binary(v, &install).await?;
                 }
             }
             Some(_) => println!("Binary: up to date ({})", current_version),
             None => println!("Binary: could not check latest version"),
         }
         println!();
+    }
+
+    // Under sudo, rules and the CVE database belong to the user who ran sudo:
+    // scans read them from that user's cache, not from /root/.cache.
+    if args.apply && (do_rules || do_cve) {
+        if let Some(user) = sudo_invoker() {
+            return update_data_as(&user, do_rules, do_cve);
+        }
     }
 
     // ── 2. Update rules ──
@@ -133,6 +148,95 @@ pub async fn run(args: UpdateArgs) -> Result<()> {
     Ok(())
 }
 
+/// The user who ran `sudo kxn ...`, when kxn runs as root through sudo.
+fn sudo_invoker() -> Option<String> {
+    if !running_as_root() {
+        return None;
+    }
+    std::env::var("SUDO_USER").ok().and_then(|u| plain_login(&u))
+}
+
+/// A login name safe to hand to `sudo -u`, and not root itself.
+fn plain_login(name: &str) -> Option<String> {
+    let name = name.trim();
+    let plain = !name.is_empty()
+        && name != "root"
+        && !name.starts_with('-')
+        && name
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.'));
+    plain.then(|| name.to_string())
+}
+
+fn running_as_root() -> bool {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        // The owner of a file this process just created is its effective uid.
+        let probe = std::env::temp_dir().join(format!("kxn-uid-{}", std::process::id()));
+        let uid = std::fs::write(&probe, b"")
+            .and_then(|_| std::fs::metadata(&probe))
+            .map(|m| m.uid())
+            .ok();
+        let _ = std::fs::remove_file(&probe);
+        uid == Some(0)
+    }
+    #[cfg(not(unix))]
+    {
+        false
+    }
+}
+
+/// Update rules and the CVE database as `user`, with that user's home.
+fn update_data_as(user: &str, do_rules: bool, do_cve: bool) -> Result<()> {
+    let exe = std::env::current_exe()?;
+    println!("Rules and CVE database: updating for user {user} (not root)");
+    let mut parts: Vec<&str> = Vec::new();
+    if do_rules {
+        parts.push("--rules-only");
+    }
+    if do_cve {
+        parts.push("--cve-only");
+    }
+    for part in parts {
+        let status = std::process::Command::new("sudo")
+            .args(["-u", user, "-H", "--"])
+            .arg(&exe)
+            .args(["update", "--apply", part])
+            .status()
+            .with_context(|| format!("could not run kxn as {user}"))?;
+        if !status.success() {
+            anyhow::bail!("kxn update {part} as {user} failed ({status})");
+        }
+    }
+    Ok(())
+}
+
+/// The directory of the running binary, when this process cannot replace
+/// files in it.
+fn unwritable_install_dir() -> Option<PathBuf> {
+    let exe = std::env::current_exe().ok()?;
+    let dir = exe.parent()?.to_path_buf();
+    let probe = dir.join(format!(".kxn-write-test-{}", std::process::id()));
+    match std::fs::write(&probe, b"") {
+        Ok(()) => {
+            let _ = std::fs::remove_file(&probe);
+            None
+        }
+        Err(_) => Some(dir),
+    }
+}
+
+/// The SHA-256 that `checksums.txt` lists for `asset` (`<hex>  <name>` lines).
+fn expected_sha256(checksums: &str, asset: &str) -> Option<String> {
+    checksums.lines().find_map(|line| {
+        let mut it = line.split_whitespace();
+        let (hash, name) = (it.next()?, it.next()?);
+        (name.trim_start_matches('*') == asset && hash.len() == 64)
+            .then(|| hash.to_ascii_lowercase())
+    })
+}
+
 async fn fetch_latest_version() -> Result<String> {
     let client = crate::alerts::shared_client();
     let resp: serde_json::Value = client
@@ -166,10 +270,14 @@ async fn update_binary(version: &str, install: &InstallMethod) -> Result<()> {
         _ => anyhow::bail!("Unsupported platform: {}-{}", os, arch),
     };
 
-    let url = format!(
-        "https://github.com/kexa-io/kxn/releases/download/v{}/kxn-{}.tar.gz",
-        version, target
-    );
+    if os == "windows" {
+        anyhow::bail!(
+            "Self-update is not supported on Windows: download kxn-{target}.zip from https://github.com/kexa-io/kxn/releases/tag/v{version}"
+        );
+    }
+    let asset = format!("kxn-{}.tar.gz", target);
+    let base = format!("https://github.com/kexa-io/kxn/releases/download/v{}", version);
+    let url = format!("{}/{}", base, asset);
 
     println!("  Downloading {}...", url);
 
@@ -182,6 +290,32 @@ async fn update_binary(version: &str, install: &InstallMethod) -> Result<()> {
         .error_for_status()?;
 
     let bytes = resp.bytes().await.context("Failed to read download")?;
+
+    // Never install a binary the release's checksums.txt does not vouch for.
+    let checksums = client
+        .get(format!("{}/checksums.txt", base))
+        .send()
+        .await
+        .and_then(|r| r.error_for_status())
+        .context("Failed to download checksums.txt")?
+        .text()
+        .await
+        .context("Failed to read checksums.txt")?;
+    let expected = expected_sha256(&checksums, &asset)
+        .with_context(|| format!("{} is not listed in checksums.txt", asset))?;
+    let actual = {
+        use sha2::{Digest, Sha256};
+        hex::encode(Sha256::digest(&bytes))
+    };
+    if actual != expected {
+        anyhow::bail!(
+            "Checksum mismatch for {}: expected {}, got {}. Nothing was installed.",
+            asset,
+            expected,
+            actual
+        );
+    }
+    println!("  Checksum verified (SHA-256)");
 
     // Extract tar.gz to temp dir
     let tmp_dir = std::env::temp_dir().join(format!("kxn-update-{}", std::process::id()));
@@ -230,4 +364,39 @@ async fn update_binary(version: &str, install: &InstallMethod) -> Result<()> {
     }
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn checksum_line_for_the_asset() {
+        let sums = "aaaa  kxn-wasm.tar.gz\n\
+            0123456789abcdef0123456789abcdef0123456789abcdef0123456789ABCDEF  kxn-x86_64-unknown-linux-gnu.tar.gz\n";
+        assert_eq!(
+            expected_sha256(sums, "kxn-x86_64-unknown-linux-gnu.tar.gz").as_deref(),
+            Some("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef")
+        );
+        assert_eq!(expected_sha256(sums, "kxn-aarch64-apple-darwin.tar.gz"), None);
+        // A truncated hash is not accepted.
+        assert_eq!(expected_sha256(sums, "kxn-wasm.tar.gz"), None);
+    }
+
+    #[test]
+    fn binary_mode_marker_is_ignored() {
+        let h = "f".repeat(64);
+        let sums = format!("{h} *kxn-aarch64-apple-darwin.tar.gz\n");
+        assert_eq!(expected_sha256(&sums, "kxn-aarch64-apple-darwin.tar.gz"), Some(h));
+    }
+
+    #[test]
+    fn sudo_user_needs_a_plain_non_root_name() {
+        assert_eq!(plain_login("patrick").as_deref(), Some("patrick"));
+        assert_eq!(plain_login(" ci-runner.2 ").as_deref(), Some("ci-runner.2"));
+        assert_eq!(plain_login("root"), None);
+        assert_eq!(plain_login(""), None);
+        assert_eq!(plain_login("-u"), None);
+        assert_eq!(plain_login("bob; rm"), None);
+    }
 }
