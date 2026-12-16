@@ -184,12 +184,22 @@ pub const URI_SCHEMES: &[&str] = &[
     "forgejo",
     "googleworkspace",
     "gitlab",
+    "pulumi",
 ];
 
 /// Parse a target URI into (provider_name, config JSON).
 ///
 /// Supported schemes: postgresql, mysql, mongodb, ssh, local, oracle, http, https, grpc
 pub fn parse_target_uri(uri: &str) -> Result<(String, Value), ProviderError> {
+    // A Pulumi program is not a live target: `kxn pulumi://<dir>` previews it
+    // and scans the resources it would create (see `crate::pulumi`).
+    if uri.starts_with("pulumi://") {
+        return Err(ProviderError::InvalidConfig(
+            "pulumi:// names a Pulumi program, scanned before deployment by `kxn pulumi://<project>`; \
+             it has no live provider to gather from"
+                .into(),
+        ));
+    }
     // `local://` has no host and url::Url::parse rejects it — short-circuit.
     if uri == "local://" || uri.starts_with("local://") {
         return Ok(("local".to_string(), serde_json::json!({})));

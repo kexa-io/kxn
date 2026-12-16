@@ -1,0 +1,9 @@
+name: kxn-fixture-aws-python
+runtime:
+  name: python
+  options:
+    toolchain: pip
+    virtualenv: venv
+description: >
+  kxn test fixture: an AWS program in Python, some resources compliant and
+  some not, scanned before deployment by `kxn pulumi://`. Never deployed.

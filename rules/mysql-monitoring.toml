@@ -16,6 +16,16 @@ tags = ["connections", "capacity"]
   condition = "INF"
   value = 100
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
+
 [[rules]]
 name = "mysql-aborted-connections"
 description = "Aborted connections should stay low"
@@ -27,6 +37,16 @@ tags = ["connections", "warning"]
   property = "connections_aborted"
   condition = "INF"
   value = 100
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
 
 [[rules]]
 name = "mysql-slow-queries"
@@ -40,6 +60,16 @@ tags = ["queries", "performance"]
   condition = "INF"
   value = 100
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
+
 [[rules]]
 name = "mysql-innodb-deadlocks"
 description = "InnoDB deadlocks should be 0"
@@ -51,6 +81,16 @@ tags = ["deadlocks", "critical"]
   property = "innodb_deadlocks"
   condition = "EQUAL"
   value = 0
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
 
 [[rules]]
 name = "mysql-buffer-pool-hit-ratio"
@@ -64,6 +104,16 @@ tags = ["cache", "performance"]
   condition = "SUP"
   value = 95
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
+
 [[rules]]
 name = "mysql-table-locks-waited"
 description = "Table lock waits indicate contention"
@@ -75,6 +125,16 @@ tags = ["locks", "performance"]
   property = "table_locks_waited"
   condition = "INF"
   value = 1000
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
 
 [[rules]]
 name = "mysql-tmp-disk-tables"
@@ -88,6 +148,16 @@ tags = ["temp", "performance"]
   condition = "INF"
   value = 10000
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
+
 [[rules]]
 name = "mysql-replication-lag"
 description = "Replication lag should be under 30 seconds"
@@ -100,6 +170,16 @@ tags = ["replication", "critical"]
   condition = "INF"
   value = 30
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
+
 [[rules]]
 name = "mysql-select-full-join"
 description = "Full table joins should be avoided"
@@ -111,6 +191,16 @@ tags = ["queries", "optimization"]
   property = "select_full_join"
   condition = "INF"
   value = 1000
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
 
 [[rules]]
 name = "mysql-log-errors"

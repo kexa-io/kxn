@@ -1,0 +1,300 @@
+name: kxn-fixture-aws-yaml
+runtime: yaml
+description: >
+  kxn test fixture: AWS resources, some compliant and some not, scanned before
+  deployment by `kxn pulumi://`. Never deployed. The expected findings are
+  listed in the comments and asserted by the kxn-cli tests.
+
+resources:
+  # --- S3 --------------------------------------------------------------------
+  # Compliant: versioned, encrypted with KMS.
+  logs-bucket:
+    type: aws:s3:BucketV2
+    properties:
+      bucket: kxn-fixture-logs
+  logs-versioning:
+    type: aws:s3:BucketVersioningV2
+    properties:
+      bucket: ${logs-bucket.id}
+      versioningConfiguration:
+        status: Enabled
+  logs-sse:
+    type: aws:s3:BucketServerSideEncryptionConfigurationV2
+    properties:
+      bucket: ${logs-bucket.id}
+      rules:
+        - applyServerSideEncryptionByDefault:
+            sseAlgorithm: aws:kms
+  # FINDING aws-cis-2.1.2-s3-versioning: never versioned.
+  # (Encryption passes: AWS applies SSE-S3 to every new bucket.)
+  scratch-bucket:
+    type: aws:s3:BucketV2
+  # FINDING aws-cis-2.1.1-s3-restrict-public-buckets.
+  account-public-access:
+    type: aws:s3:AccountPublicAccessBlock
+    properties:
+      blockPublicAcls: true
+      blockPublicPolicy: true
+      ignorePublicAcls: true
+
+  # --- Network -----------------------------------------------------------------
+  main:
+    type: aws:ec2:Vpc
+    properties:
+      cidrBlock: 10.0.0.0/16
+  main-flow-log:
+    type: aws:ec2:FlowLog
+    properties:
+      vpcId: ${main.id}
+      trafficType: ALL
+      logDestinationType: s3
+      logDestination: ${logs-bucket.arn}
+  # FINDING aws-cis-5.4-no-open-all-traffic: the default group keeps a rule.
+  main-default-sg:
+    type: aws:ec2:DefaultSecurityGroup
+    properties:
+      vpcId: ${main.id}
+      ingress:
+        - protocol: "-1"
+          self: true
+          fromPort: 0
+          toPort: 0
+  # Compliant: HTTPS from anywhere, SSH from the private range only.
+  web-sg:
+    type: aws:ec2:SecurityGroup
+    properties:
+      description: web
+      vpcId: ${main.id}
+      ingress:
+        - protocol: tcp
+          fromPort: 443
+          toPort: 443
+          cidrBlocks: ["0.0.0.0/0"]
+        - protocol: tcp
+          fromPort: 22
+          toPort: 22
+          cidrBlocks: ["10.0.0.0/8"]
+  bastion-sg:
+    type: aws:ec2:SecurityGroup
+    properties:
+      description: bastion
+      vpcId: ${main.id}
+  # FINDING aws-cis-5.2-no-open-ssh.
+  bastion-ssh:
+    type: aws:ec2:SecurityGroupRule
+    properties:
+      type: ingress
+      securityGroupId: ${bastion-sg.id}
+      protocol: tcp
+      fromPort: 22
+      toPort: 22
+      cidrBlocks: ["0.0.0.0/0"]
+  # FINDING aws-cis-5.3-no-open-rdp.
+  bastion-rdp:
+    type: aws:ec2:SecurityGroupRule
+    properties:
+      type: ingress
+      securityGroupId: ${bastion-sg.id}
+      protocol: tcp
+      fromPort: 3389
+      toPort: 3389
+      cidrBlocks: ["0.0.0.0/0"]
+
+  # --- RDS -----------------------------------------------------------------------
+  rds-monitoring:
+    type: aws:iam:Role
+    properties:
+      assumeRolePolicy:
+        fn::toJSON:
+          Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Action: sts:AssumeRole
+              Principal:
+                Service: monitoring.rds.amazonaws.com
+  rds-monitoring-policy:
+    type: aws:iam:RolePolicyAttachment
+    properties:
+      role: ${rds-monitoring.name}
+      policyArn: arn:aws:iam::aws:policy/service-role/AmazonRDSEnhancedMonitoringRole
+  # Compliant on every rds_instance rule.
+  db-good:
+    type: aws:rds:Instance
+    properties:
+      engine: postgres
+      instanceClass: db.t3.micro
+      allocatedStorage: 20
+      username: kxn
+      manageMasterUserPassword: true
+      storageEncrypted: true
+      multiAz: true
+      backupRetentionPeriod: 7
+      monitoringInterval: 60
+      monitoringRoleArn: ${rds-monitoring.arn}
+      skipFinalSnapshot: true
+  # FINDINGS aws-cis-2.3.1 (not encrypted), 2.3.3 (public), 2.3.4 (single AZ),
+  # 2.3.6 (no enhanced monitoring). 2.3.5 (backups) is not evaluable: the
+  # retention is left to AWS.
+  db-bad:
+    type: aws:rds:Instance
+    properties:
+      engine: mysql
+      instanceClass: db.t3.micro
+      allocatedStorage: 20
+      username: kxn
+      manageMasterUserPassword: true
+      publiclyAccessible: true
+      skipFinalSnapshot: true
+
+  # --- EBS / EC2 -----------------------------------------------------------------
+  data-encrypted:
+    type: aws:ebs:Volume
+    properties:
+      availabilityZone: us-east-1a
+      size: 10
+      encrypted: true
+  # FINDING aws-cis-2.2.1-ebs-volume-encrypted.
+  data-plain:
+    type: aws:ebs:Volume
+    properties:
+      availabilityZone: us-east-1a
+      size: 10
+      encrypted: false
+  # Not evaluable: unset, the account's encryption-by-default decides.
+  data-default:
+    type: aws:ebs:Volume
+    properties:
+      availabilityZone: us-east-1a
+      size: 10
+  # Compliant: IMDSv2 required, no public IP.
+  web-1:
+    type: aws:ec2:Instance
+    properties:
+      ami: ami-0123456789abcdef0
+      instanceType: t3.micro
+      associatePublicIpAddress: false
+      metadataOptions:
+        httpTokens: required
+  # FINDINGS aws-cis-2.8-ec2-imdsv2, aws-cis-5.6-ec2-no-public-ip.
+  legacy-1:
+    type: aws:ec2:Instance
+    properties:
+      ami: ami-0123456789abcdef0
+      instanceType: t3.micro
+      associatePublicIpAddress: true
+      metadataOptions:
+        httpTokens: optional
+
+  # --- IAM -------------------------------------------------------------------------
+  # FINDINGS aws-iam-cis-1.17-no-admin-policy, aws-iam-no-wildcard-resource,
+  # aws-iam-no-wildcard-action.
+  admin-policy:
+    type: aws:iam:Policy
+    properties:
+      policy:
+        fn::toJSON:
+          Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Action: "*"
+              Resource: "*"
+  read-logs-policy:
+    type: aws:iam:Policy
+    properties:
+      policy:
+        fn::toJSON:
+          Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Action: ["s3:GetObject"]
+              Resource: ["arn:aws:s3:::kxn-fixture-logs/*"]
+  # FINDING aws-cis-1.16-no-wildcard-iam-policies (AdministratorAccess
+  # attached). The cross-account check is not evaluable without ?account_id=.
+  ci-role:
+    type: aws:iam:Role
+    properties:
+      assumeRolePolicy:
+        fn::toJSON:
+          Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Action: sts:AssumeRole
+              Principal:
+                AWS: arn:aws:iam::111122223333:root
+  ci-admin:
+    type: aws:iam:RolePolicyAttachment
+    properties:
+      role: ${ci-role.name}
+      policyArn: arn:aws:iam::aws:policy/AdministratorAccess
+  # FINDING aws-iam-no-star-principal.
+  open-role:
+    type: aws:iam:Role
+    properties:
+      assumeRolePolicy:
+        fn::toJSON:
+          Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Action: sts:AssumeRole
+              Principal:
+                AWS: "*"
+
+  # --- KMS / CloudTrail ----------------------------------------------------------
+  key-rotated:
+    type: aws:kms:Key
+    properties:
+      enableKeyRotation: true
+  # FINDING aws-cis-3.8-kms-key-rotation.
+  key-static:
+    type: aws:kms:Key
+  # FINDINGS aws-cis-3.2-cloudtrail-log-file-validation,
+  # aws-cis-3.4-cloudtrail-cloudwatch-integration.
+  trail:
+    type: aws:cloudtrail:Trail
+    properties:
+      s3BucketName: ${logs-bucket.id}
+      isMultiRegionTrail: true
+
+  # --- Lambda ----------------------------------------------------------------------
+  lambda-role:
+    type: aws:iam:Role
+    properties:
+      assumeRolePolicy:
+        fn::toJSON:
+          Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Action: sts:AssumeRole
+              Principal:
+                Service: lambda.amazonaws.com
+  # FINDING aws-cis-lambda-no-public-access: invokable by anyone.
+  fn-public:
+    type: aws:lambda:Function
+    properties:
+      runtime: python3.12
+      handler: index.handler
+      role: ${lambda-role.arn}
+      s3Bucket: kxn-fixture-artifacts
+      s3Key: fn.zip
+  fn-public-invoke:
+    type: aws:lambda:Permission
+    properties:
+      function: ${fn-public.name}
+      action: lambda:InvokeFunction
+      principal: "*"
+  # Compliant: invoked by S3 from one bucket only.
+  fn-private:
+    type: aws:lambda:Function
+    properties:
+      runtime: nodejs20.x
+      handler: index.handler
+      role: ${lambda-role.arn}
+      s3Bucket: kxn-fixture-artifacts
+      s3Key: fn.zip
+  fn-private-invoke:
+    type: aws:lambda:Permission
+    properties:
+      function: ${fn-private.name}
+      action: lambda:InvokeFunction
+      principal: s3.amazonaws.com
+      sourceArn: ${logs-bucket.arn}

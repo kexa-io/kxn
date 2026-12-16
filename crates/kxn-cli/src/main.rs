@@ -15,6 +15,7 @@ pub const VERSION: &str = match option_env!("KXN_BUILD_VERSION") {
 mod targets;
 mod update_notice;
 mod commands;
+mod audit_report;
 mod compliance_report;
 pub mod config;
 pub mod output;
@@ -41,6 +42,8 @@ struct Cli {
 enum Commands {
     /// Initialize kxn: install the binary and register the MCP server with your AI agents
     Init(commands::init::InitArgs),
+    /// Scan every target once and report by compliance control (SOC 2, NIS2, ISO 27001...)
+    Audit(commands::audit::AuditArgs),
     /// Check a JSON resource against TOML rules (zero infra)
     Check(commands::check::CheckArgs),
     /// Scan resources from providers against rules
@@ -95,6 +98,7 @@ impl Commands {
     fn telemetry_name(&self) -> Option<&'static str> {
         Some(match self {
             Commands::Init(_) => "init",
+            Commands::Audit(_) => "audit",
             Commands::Check(_) => "check",
             Commands::Scan(_) => "scan",
             Commands::Gather(_) => "gather",
@@ -147,6 +151,7 @@ fn parse_quick_args(args: Vec<String>) -> Result<commands::monitor::QuickScanArg
     let mut frameworks: Vec<String> = Vec::new();
     let mut output = "text".to_string();
     let mut verbose = false;
+    let mut preview_file = None;
 
     let mut i = 2;
     while i < args.len() {
@@ -196,6 +201,12 @@ fn parse_quick_args(args: Vec<String>) -> Result<commands::monitor::QuickScanArg
                     saves.push(args[i].clone());
                 }
             }
+            "--preview-file" => {
+                i += 1;
+                if i < args.len() {
+                    preview_file = Some(PathBuf::from(&args[i]));
+                }
+            }
             "-v" | "--verbose" => verbose = true,
             "--json" => output = "json".to_string(),
             // An unknown flag used to be skipped silently, so `--tag cis` or
@@ -203,11 +214,16 @@ fn parse_quick_args(args: Vec<String>) -> Result<commands::monitor::QuickScanArg
             // had filtered.
             other => anyhow::bail!(
                 "Unknown option '{}' for a quick scan. Supported: --compliance, --alert, \
-                 --save, --metrics, -R/--rules, -l/--min-level, --framework, -o/--output, --json, -v/--verbose",
+                 --save, --metrics, -R/--rules, -l/--min-level, --framework, -o/--output, --json, -v/--verbose, \
+                 --preview-file (pulumi:// only)",
                 other
             ),
         }
         i += 1;
+    }
+
+    if preview_file.is_some() && !uri.starts_with("pulumi://") {
+        anyhow::bail!("--preview-file only applies to a pulumi:// target");
     }
 
     if !QUICK_OUTPUT_FORMATS.contains(&output.as_str()) {
@@ -229,6 +245,7 @@ fn parse_quick_args(args: Vec<String>) -> Result<commands::monitor::QuickScanArg
         frameworks,
         output,
         verbose,
+        preview_file,
     })
 }
 
@@ -263,11 +280,15 @@ async fn main() -> Result<()> {
                 if uris.len() > 1 {
                     println!("\n=== {} ===", uri);
                 }
-                let code = commands::monitor::run_quick_code(commands::monitor::QuickScanArgs {
+                let one = commands::monitor::QuickScanArgs {
                     uri: uri.clone(),
                     ..args.clone()
-                })
-                .await;
+                };
+                let code = if uri.starts_with("pulumi://") {
+                    commands::pulumi::run_quick(one).await
+                } else {
+                    commands::monitor::run_quick_code(one).await
+                };
                 worst = worst.max(match code {
                     Ok(c) => c,
                     Err(e) if uris.len() > 1 => {
@@ -311,6 +332,7 @@ async fn main() -> Result<()> {
 
     let result = match cli.command {
         Commands::Init(args) => commands::init::run(args).await,
+        Commands::Audit(args) => commands::audit::run(args, cli.config).await,
         Commands::Check(args) => commands::check::run(args).await,
         Commands::Scan(args) => commands::scan::run(args).await,
         Commands::Gather(args) => commands::gather::run(args).await,

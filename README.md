@@ -8,6 +8,8 @@
 
 <p align="center">One Rust binary. No agent to install. 1,800+ rules (CIS, OWASP, CVEs). Open source, Apache-2.0.</p>
 
+<p align="center">The successor of <a href="https://github.com/kexa-io/Kexa">Kexa v2</a> (TypeScript, now archived).</p>
+
 <p align="center">
   <a href="https://github.com/kexa-io/kxn/releases/latest"><img src="https://img.shields.io/github/v/release/kexa-io/kxn?sort=semver" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="Apache-2.0 License"></a>
@@ -28,6 +30,7 @@
   <a href="docs/providers.md"><img src="https://img.shields.io/badge/MySQL-555?logo=mysql&logoColor=white" alt="MySQL"></a>
   <a href="docs/providers.md"><img src="https://img.shields.io/badge/MongoDB-555?logo=mongodb&logoColor=white" alt="MongoDB"></a>
   <a href="docs/providers.md"><img src="https://img.shields.io/badge/Websites_%26_APIs-555?logo=letsencrypt&logoColor=white" alt="Websites and APIs"></a>
+  <a href="docs/pulumi.md"><img src="https://img.shields.io/badge/Pulumi-555?logo=pulumi&logoColor=white" alt="Pulumi"></a>
   <br>
   <a href="docs/providers.md"><img src="https://img.shields.io/badge/GitHub-555?logo=github&logoColor=white" alt="GitHub"></a>
   <a href="docs/providers.md"><img src="https://img.shields.io/badge/GitLab-555?logo=gitlab&logoColor=white" alt="GitLab"></a>
@@ -68,7 +71,7 @@ code 1 when a rule fails, so it drops straight into CI.
 |---|---|
 | Homebrew (macOS, Linux) | `brew install kexa-io/tap/kxn` |
 | Cargo (from source, needs `protoc`) | `cargo install --git https://github.com/kexa-io/kxn kxn-cli` |
-| Docker | `docker run --rm kexa/kxn:v0.58.0 <target>` |
+| Docker | `docker run --rm kexa/kxn:v0.67.0 <target>` <!-- x-release-please-version --> |
 | Development build (latest pre-release) | `curl -fsSL https://raw.githubusercontent.com/kexa-io/kxn/main/install.sh \| KXN_VERSION=dev sh` |
 | Windows, or any binary | Download from the [releases page](https://github.com/kexa-io/kxn/releases) (x86_64 and arm64) |
 
@@ -77,7 +80,7 @@ provenance attestation, so you can check it was built by this repository's CI:
 
 ```bash
 gh attestation verify kxn-x86_64-unknown-linux-gnu.tar.gz --repo kexa-io/kxn
-gh attestation verify oci://docker.io/kexa/kxn:v0.58.0 --repo kexa-io/kxn
+gh attestation verify oci://docker.io/kexa/kxn:v0.67.0 --repo kexa-io/kxn # x-release-please-version
 ```
 
 ## What it checks
@@ -98,6 +101,7 @@ Give kxn a target; it loads every rule pack for that kind of target.
 | GitLab | `kxn gitlab://gitlab.example.com` (uses `GITLAB_TOKEN`, scope `read_api`) | Version, sign-up, 2FA for every user, token lifetime |
 | GitHub organization | `kxn github://my-org` (uses `GITHUB_TOKEN` or your `gh` login) | 2FA, branch protection, Dependabot, secret scanning, Actions |
 | Docker, Forgejo, Google Workspace | `kxn docker://`, `kxn forgejo://git.example.com/owner/repo`, `kxn googleworkspace://example.com` | Container, CI and identity checks |
+| Pulumi program, before deployment | `kxn pulumi://./infra` (runs `pulumi preview` on a throwaway local stack with fake credentials), or `--preview-file preview.json` | The AWS, Azure, GCP and Kubernetes rules above, on the resources the program would create, pointing at their URN and source line ([how it works](docs/pulumi.md)) |
 | 3000+ Terraform providers | `kxn gather -p hashicorp/<name> -t <data source>` | Raw resources as JSON, to check with rules |
 
 ### Cloud and SaaS benchmarks, one command each
@@ -126,6 +130,34 @@ kxn azure://<subscription-id> --framework gdpr   # GDPR rules only, then a table
 ```
 
 Scans only read. Fixes run only when you ask for them: `kxn remediate`, `kxn watch --remediate`, or the `kxn_remediate` tool of the MCP server.
+
+## Compliance audit: SOC 2, NIS2, ISO 27001 across the whole infrastructure
+
+List every system in scope in `kxn.toml` (cloud accounts, Microsoft 365 or
+Google Workspace, GitHub, clusters, Proxmox nodes, servers, databases), then
+one command scans them all and reports by control, across every target:
+
+```bash
+kxn audit --framework soc2 -o html --output-file soc2-audit.html
+kxn audit --framework nis2,iso27001 -o markdown
+kxn audit ssh://root@pve01 k8s://prod --framework soc2   # or targets on the command line
+```
+
+```
+SOC2 | 11 controls, 4 failing | 1287 checks: 1050 passed, 41 failed, 196 not evaluated
+  Control     Section                                                 Pass    Fail     N/E  Status
+  A1.2        Backup and recovery infrastructure                          4       0      12  PASS
+  CC6.1       Logical access security and encryption                    310      12      40  FAIL
+  CC6.3       Role-based access, least privilege and segregation of     118       6       9  FAIL
+```
+
+A control fails when any target fails any of its rules, and the HTML,
+Markdown and JSON reports list each failing target and rule under it. A
+target kxn could not reach is listed as not scanned, never silently dropped.
+For a SOC 2 Type II period, `kxn watch` with a `[[save]]` backend keeps every
+dated scan. kxn covers the technical controls; policies, risk analysis and
+training stay with your ISMS. Step by step:
+[preparing a SOC 2 or NIS2 audit](docs/compliance-audit.md).
 
 ## Keep watching
 

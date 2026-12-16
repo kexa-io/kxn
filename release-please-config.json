@@ -96,7 +96,8 @@
         { "type": "generic", "path": "docs/kubernetes-rotation-azure.md" },
         { "type": "generic", "path": "docs/kubernetes-rotation-gcp.md" },
         { "type": "generic", "path": "docs/providers.md" },
-        { "type": "generic", "path": "docs/reference.md" }
+        { "type": "generic", "path": "docs/reference.md" },
+        { "type": "generic", "path": "README.md" }
       ]
     }
   }

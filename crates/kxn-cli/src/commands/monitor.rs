@@ -15,7 +15,17 @@ fn parse_target_uri(uri: &str) -> Result<(String, Value)> {
 ///
 /// Default: *-monitoring.toml files matching the provider
 /// --compliance: adds *-cis.toml files matching the provider
-fn auto_select_rules(
+/// The provider whose rule packs judge a target. `local://` gathers the same
+/// objects as `ssh://` on the machine kxn runs on, so the ssh packs apply.
+pub(crate) fn rules_provider(provider: &str) -> &str {
+    if provider == "local" {
+        "ssh"
+    } else {
+        provider
+    }
+}
+
+pub(crate) fn auto_select_rules(
     provider: &str,
     _compliance: bool,
     rules_dir: &std::path::Path,
@@ -59,8 +69,7 @@ fn auto_select_rules(
         let matches_provider = rf
             .metadata
             .as_ref()
-            .map(|m| m.provider.as_deref() == Some(provider))
-            .unwrap_or(false);
+            .is_some_and(|m| m.provider.as_deref() == Some(rules_provider(provider)));
 
         if !matches_provider {
             continue;
@@ -117,6 +126,10 @@ pub struct QuickScanArgs {
 
     /// Show verbose output
     pub verbose: bool,
+
+    /// `pulumi://` only: read this `pulumi preview --json` output instead of
+    /// running Pulumi.
+    pub preview_file: Option<PathBuf>,
 }
 
 #[derive(Args)]
@@ -305,7 +318,7 @@ pub async fn run_quick_code(args: QuickScanArgs) -> Result<i32> {
         .map_err(|e| anyhow::anyhow!("{}", e))?;
 
     // Scan
-    let summary = super::watch::run_scan_pub(&shown_uri, &provider, &files, &gathered);
+    let summary = super::watch::run_scan_pub(&shown_uri, rules_provider(&provider), &files, &gathered);
 
     // Output
     print!("{}", crate::output::format_output(&summary, &args.output, &shown_uri));
@@ -497,7 +510,7 @@ pub async fn run_monitor(args: MonitorArgs) -> Result<()> {
             }
         };
 
-        let summary = super::watch::run_scan_pub(&shown_uri, &provider, &files, &gathered);
+        let summary = super::watch::run_scan_pub(&shown_uri, rules_provider(&provider), &files, &gathered);
 
         // Output
         match args.output.as_str() {
@@ -607,7 +620,7 @@ fn timestamp() -> String {
 /// Convert violations into ScanRecords for save backends
 /// `now` is also the timestamp of the cycle's count metrics: dashboards find
 /// the violations of a target's last cycle by that exact time.
-fn violations_to_records(
+pub(crate) fn violations_to_records(
     violations: &[super::watch::Violation],
     provider: &str,
     now: chrono::DateTime<chrono::Utc>,
@@ -806,6 +819,14 @@ value = "5"
             assert!(names.contains(&"ssh-cis"));
             assert!(!names.contains(&"mysql-monitoring"));
         }
+    }
+
+    #[test]
+    fn local_takes_the_ssh_packs() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(dir.path().join("ssh-cis.toml"), PACK.replace("\"cve\"", "\"ssh\"")).unwrap();
+        assert_eq!(auto_select_rules("local", false, dir.path()).unwrap().len(), 1);
+        assert!(auto_select_rules("postgresql", false, dir.path()).unwrap().is_empty());
     }
 
     #[test]

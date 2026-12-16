@@ -49,14 +49,55 @@ NIS2 = {
 # One wording per control, close to the text of the framework.
 SOC2 = {
     "CC6.1": "Logical access security and encryption",
+    "CC6.2": "Registration, authorization and removal of user access",
+    "CC6.3": "Role-based access, least privilege and segregation of duties",
     "CC6.6": "Protection against threats from outside system boundaries",
     "CC6.7": "Protection of data in transmission",
+    "CC6.8": "Prevention and detection of unauthorized or malicious software",
     "CC7.1": "Detection of configuration changes and vulnerabilities",
     "CC7.2": "Monitoring of system components for anomalies",
     "CC8.1": "Change management",
     "CC9.2": "Vendor and business partner risk",
+    "A1.1": "Capacity management and monitoring of processing capacity",
     "A1.2": "Backup and recovery infrastructure",
     "C1.1": "Confidential information",
+}
+
+# An availability rule that checks that a component is up and healthy (rather
+# than how much capacity it has left) is monitoring for anomalies.
+HEALTH = (r"not.?ready|available|failed|crash|restart|oom|pending|\bdown\b|offline|online|"
+          r"running|health|errors?\b|events?\b|stopped|5xx|50[234]|serving|unknown|"
+          r"alert|deadlock|aborted|rollbacks?|timed.?out|timeout|refused|reachable|resolv|"
+          r"listening|enabled|uptime|connect(ed|ion.?success)|\blogs?\b")
+
+# Refinements of the SOC 2 criterion inside a category, on the rule's name
+# and description (first match wins; the property names would mislead: a
+# `password_last_used` column does not make a root account check about
+# unused accounts), as ISO_REFINE does for ISO 27001: an auditor looks for
+# evidence of each criterion, not of one CC6.1 that holds every access rule.
+SOC2_REFINE = {
+    "access": [
+        # Removing unused accounts and keys: access is withdrawn when no
+        # longer needed.
+        (r"inactive|unused|stale|dormant|last.?(login|logon|used|activity)|"
+         r"orphan|deprovision|offboard|disabled.?users?", "CC6.2"),
+        (r"privileg|\badmin|administrator|superuser|\broles?\b|rbac|least|wildcard|cluster.?admin|"
+         r"system.?masters|global.?admin|full.?access|\bsudo\b|\broot\b|\*:\*", "CC6.3"),
+        # Other secrets and passwords stay "logical access security".
+        (r"password|passwd|credential|api.?key|access.?key|ssh.?key|\btokens?\b|secret", "CC6.1"),
+        # Who may create an account: self sign-up, registration approval.
+        (r"sign.?up|self.?regist|registration", "CC6.2"),
+    ],
+    "vuln": [
+        (r"malware|antivirus|anti.?virus|clamav|\bedr\b|defender.?for.?(endpoint|servers)", "CC6.8"),
+    ],
+    "supply": [
+        (r"\badmin", "CC6.3"),
+        (r"image|registry|provenance|digest|signed|signature", "CC6.8"),
+    ],
+    "availability": [
+        (HEALTH, "CC7.2"),
+    ],
 }
 GDPR = {
     "25": "Data protection by design and by default",
@@ -135,6 +176,7 @@ ISO_BASE = {
     "supply": "A.5.19",
     "hardening": "A.8.9",
     "residency": "A.5.34",
+    "availability": "A.8.6",
 }
 # Applies to every category: a time source check is clock synchronization.
 ISO_CLOCK = re.compile(r"\bntp\b|chrony|time.?sync|timesyncd|clock.?sync", re.I)
@@ -177,6 +219,9 @@ ISO_REFINE = {
         (r"\badmin", "A.8.2"),
         (r"image|registry|provenance|digest", "A.8.19"),
     ],
+    "availability": [
+        (HEALTH, "A.8.16"),
+    ],
 }
 
 
@@ -188,7 +233,7 @@ def iso_control(cat, text):
             return control
     return ISO_BASE[cat]
 
-# category: (NIS2 key, SOC 2 control, GDPR article or None)
+# category: (NIS2 key or None, SOC 2 control, GDPR article or None)
 MAP = {
     "mfa": ("j", "CC6.1", "32.1.b"),
     "backup": ("c", "A1.2", "32.1.c"),
@@ -202,6 +247,12 @@ MAP = {
     "access": ("i", "CC6.1", "32.1.b"),
     "hardening": ("e", "CC7.1", "32.1.b"),
     "residency": ("i", "C1.1", "44"),
+    # Availability and capacity monitoring of the *-monitoring, *-dba,
+    # resources, kubernetes and proxmox packs: SOC 2 A1.1 (or CC7.2 for a
+    # health check, see SOC2_REFINE) and ISO A.8.6 / A.8.16. NIS2 and GDPR
+    # ask for continuity and resilience, which a CPU or uptime check does not
+    # prove on its own: no block for them.
+    "availability": (None, "A1.1", None),
 }
 
 # Ordered: the first category whose pattern matches the rule's text wins.
@@ -219,7 +270,7 @@ CATEGORIES = [
     ("rest", r"encrypt|\bkms\b|cmek|\bcmk\b|csek|\btde\b|(key|secret|credential|kms).{0,20}rotat|rotat.{0,20}(key|secret|credential)|rotation.?period|expir|secret|scram|md5|"
              r"password_encryption|hsm|key.?vault"),
     ("vuln", r"\bscan(s|ning)?\b|\bcve|vulnerab|\bkev\b|epss|patch|outdated|end.?of.?life|\beol\b|upgrade|updates?\b|"
-             r"packages?\b|defender|malware|antivirus|secret.?scanning"),
+             r"packages?\b|defender|malware|antivirus|secret.?scanning|version.?supported|unsupported"),
     ("logging", r"\blogs?\b|logging|\blog_|_log\b|audit|alert|cloudtrail|\btrail|flow.?log|syslog|journal|"
                 r"diagnostic|monitor|siem|activity|failed.?login|auth.?fail|sign.?in.?risk|user.?risk"),
     ("change", r"branch|pull.?request|merge.?request|code.?review|codeowner|force.?push|signed.?commit|"
@@ -238,16 +289,27 @@ CATEGORIES = [
 # Packs whose rules are hardening controls even when no keyword matches.
 HARDENING_PACK = re.compile(r"(cis|security|scuba|best-practices|hardening)", re.I)
 # Packs of performance / capacity rules: only an explicit security match counts.
-OPS_PACK = re.compile(r"(monitoring|dba|resources|^kubernetes\.toml$|proxmox)", re.I)
+OPS_PACK = re.compile(r"(monitoring|dba|resources|^kubernetes\.toml$|^proxmox\.toml$)", re.I)
 SKIP_FILES = {"compliance-mapping.toml"}
 # In those ops packs, a rule is tagged only when its text names a security
 # subject; "sessions high", "work_mem" or "schema size" are not controls.
 OPS_SECURITY = re.compile(
     r"auth|password|\btls\b|\bssl|\bcerts?\b|certificate|cipher|hsts|anonymous|cors|\broot\b|scram|"
     r"permission|fail2ban|failed.?login|\bcve|\bkev\b|epss|backup|recovery.?dest|archive.?mode|"
-    r"replication|version.?leak|default.?password|admin.?password", re.I)
+    r"replication|version.?leak|default.?password|admin.?password|supported|end.?of.?life", re.I)
 # ... unless it measures speed or load: replication lag, a slow backup.
 OPS_PERF = re.compile(r"\blag\b|slow|unavailable|directory.?per|max.?wal.?senders", re.I)
+# The other rules of those packs are availability evidence (SOC 2 A1.1 or
+# CC7.2), except the ones about API hygiene, inventory or content ...
+NOT_AVAILABILITY = re.compile(
+    r"content.?type|version.?header|deprecat|\btags?\b|dashboards?.?exist|datasources?.?exist|"
+    r"sensitive.?data|\bindex(es)?\b|fragment|myisam|engine|file.?per.?table|sparse|"
+    r"directory.?per|performance.?schema|profil|gzip|compression|cache.?headers?", re.I)
+# ... and, in the *-dba packs (tuning advice), the ones that are not about
+# capacity: a missing index is not an availability control, a full disk is.
+CAPACITY = re.compile(
+    r"usage|near.?limit|too.?small|connections?|sessions?|\bspace\b|tablespace|capacity|disk|"
+    r"memory|\bcpu\b|\bfull\b|size|cache|buffer|\blag\b|lock|queue|wal|temp", re.I)
 
 
 def norm_fw(name):
@@ -281,7 +343,12 @@ def rule_text(rule):
 # the reading of a rule no vulnerability keyword matched.
 CATEGORY_OF_MAPPING = {}
 for _cat, (_nis2, _soc2, _gdpr) in MAP.items():
+    if _nis2 is None:
+        continue
     CATEGORY_OF_MAPPING.setdefault((NIS2[_nis2][0], _soc2), _cat)
+    # A SOC 2 block refined by SOC2_REFINE still tells the category.
+    for _pat, _refined in SOC2_REFINE.get(_cat, []):
+        CATEGORY_OF_MAPPING.setdefault((NIS2[_nis2][0], _refined), _cat)
 CATEGORY_OF_MAPPING[("21.2.e", "CC7.1")] = "hardening"
 
 
@@ -290,20 +357,38 @@ def category_from_mapping(rule):
     return CATEGORY_OF_MAPPING.get((controls.get("nis2"), controls.get("soc2")))
 
 
+def availability(text, fname):
+    """Category of a non-security rule of an ops pack: availability or none."""
+    if NOT_AVAILABILITY.search(text):
+        return None
+    if "dba" in fname and not CAPACITY.search(text):
+        return None
+    return "availability"
+
+
 def classify(rule, fname):
     text = rule_text(rule)
-    # Workload health checks that sit in a CIS pack are not controls either.
+    # Workload health checks (pending pods, crash loops, OOM kills) are
+    # availability monitoring, even in a CIS pack.
     if re.search(r"pending.?pods|crash.?loop|oom.?kill", text):
-        return None
+        return "availability"
     ops = bool(OPS_PACK.search(fname))
     if ops and (not OPS_SECURITY.search(text) or OPS_PERF.search(text)):
-        return None
+        return availability(text, fname)
     for cat, pat in CATEGORIES:
         if re.search(pat, text, re.I):
             return cat
     if HARDENING_PACK.search(fname) and not ops:
         return "hardening"
-    return None
+    return availability(text, fname) if ops else None
+
+
+def soc2_control(cat, rule):
+    text = f"{rule.get('name', '')} {rule.get('description', '')}".replace("_", " ").replace("-", " ")
+    for pat, control in SOC2_REFINE.get(cat, []):
+        if re.search(pat, text, re.I):
+            return control
+    return MAP[cat][1]
 
 
 ISO_FW = "ISO-27001"
@@ -368,11 +453,20 @@ def process(path, report=False):
         add = ""
         if cat is not None:
             have = {norm_fw(c.get("framework", "")) for c in rule.get("compliance", []) or []}
-            nis2_key, soc2, gdpr = MAP[cat]
-            if "nis2" not in have:
+            nis2_key, base_soc2, gdpr = MAP[cat]
+            soc2 = soc2_control(cat, rule)
+            if nis2_key and "nis2" not in have:
                 add += block(indent, "NIS2", *NIS2[nis2_key])
             if "soc2" not in have:
                 add += block(indent, "SOC2", soc2, SOC2[soc2])
+            elif soc2 != base_soc2:
+                # A block this script wrote with the category's base criterion
+                # (its exact wording) takes the refined one; a hand-written
+                # block is kept.
+                seg = re.sub(
+                    r'(framework = "SOC2"\n[ \t]*control = ")' + re.escape(base_soc2) +
+                    r'("\n[ \t]*section = ")' + re.escape(SOC2[base_soc2]) + '"',
+                    lambda m: m[1] + soc2 + m[2] + SOC2[soc2] + '"', seg)
             if gdpr and "gdpr" not in have:
                 add += block(indent, "GDPR", gdpr, GDPR[gdpr])
             if not have & ISO_NAMES:

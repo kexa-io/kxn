@@ -1,0 +1,104 @@
+name: kxn-fixture-azure-yaml
+runtime: yaml
+description: >
+  kxn test fixture: Azure Native resources, some compliant and some not,
+  scanned before deployment by `kxn pulumi://`. Never deployed.
+
+resources:
+  rg:
+    type: azure-native:resources:ResourceGroup
+    properties:
+      resourceGroupName: kxn-fixture
+  # Hardened storage account, with its blob service settings.
+  stgood:
+    type: azure-native:storage:StorageAccount
+    properties:
+      accountName: kxnfixturegood
+      resourceGroupName: ${rg.name}
+      kind: StorageV2
+      sku:
+        name: Standard_GRS
+      allowBlobPublicAccess: false
+      allowSharedKeyAccess: false
+      minimumTlsVersion: TLS1_2
+      enableHttpsTrafficOnly: true
+      publicNetworkAccess: Disabled
+      allowCrossTenantReplication: false
+      defaultToOAuthAuthentication: true
+      networkRuleSet:
+        defaultAction: Deny
+        bypass: AzureServices
+      encryption:
+        keySource: Microsoft.Storage
+        requireInfrastructureEncryption: true
+      keyPolicy:
+        keyExpirationPeriodInDays: 90
+  stgood-blob:
+    type: azure-native:storage:BlobServiceProperties
+    properties:
+      accountName: ${stgood.name}
+      resourceGroupName: ${rg.name}
+      blobServicesName: default
+      isVersioningEnabled: true
+      deleteRetentionPolicy:
+        enabled: true
+        days: 7
+      containerDeleteRetentionPolicy:
+        enabled: true
+        days: 7
+  # FINDINGS: public blob access, TLS 1.0, open network, shared keys, no soft
+  # delete, no versioning, locally redundant...
+  stbad:
+    type: azure-native:storage:StorageAccount
+    properties:
+      accountName: kxnfixturebad
+      resourceGroupName: ${rg.name}
+      kind: StorageV2
+      sku:
+        name: Standard_LRS
+      allowBlobPublicAccess: true
+      minimumTlsVersion: TLS1_0
+      enableHttpsTrafficOnly: false
+  # FINDINGS azure-cis-7.1 (RDP) and 7.2 (SSH) from the internet.
+  nsg-open:
+    type: azure-native:network:NetworkSecurityGroup
+    properties:
+      resourceGroupName: ${rg.name}
+      securityRules:
+        - name: rdp
+          priority: 100
+          direction: Inbound
+          access: Allow
+          protocol: Tcp
+          sourceAddressPrefix: "*"
+          sourcePortRange: "*"
+          destinationAddressPrefix: "*"
+          destinationPortRange: "3389"
+  nsg-open-ssh:
+    type: azure-native:network:SecurityRule
+    properties:
+      resourceGroupName: ${rg.name}
+      networkSecurityGroupName: ${nsg-open.name}
+      priority: 110
+      direction: Inbound
+      access: Allow
+      protocol: Tcp
+      sourceAddressPrefix: Internet
+      sourcePortRange: "*"
+      destinationAddressPrefix: "*"
+      destinationPortRange: "22"
+  # Compliant: HTTPS from the corporate range only.
+  nsg-closed:
+    type: azure-native:network:NetworkSecurityGroup
+    properties:
+      resourceGroupName: ${rg.name}
+      securityRules:
+        - name: https-corp
+          priority: 100
+          direction: Inbound
+          access: Allow
+          protocol: Tcp
+          sourceAddressPrefix: 10.0.0.0/8
+          sourcePortRange: "*"
+          destinationAddressPrefix: "*"
+          destinationPortRange: "443"

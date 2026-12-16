@@ -30,6 +30,16 @@ tags = ["availability", "critical"]
   command = "systemctl start sshd"
   timeout = 15
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
+
 [[rules]]
 name = "ssh-service-enabled"
 description = "SSH daemon should be enabled at boot"
@@ -54,6 +64,16 @@ tags = ["availability", "boot"]
   command = "systemctl enable sshd"
   timeout = 15
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
+
 [[rules]]
 name = "ssh-port-listening"
 description = "SSH port should be in LISTEN state"
@@ -68,6 +88,16 @@ tags = ["availability", "critical"]
 
 # --- Active Sessions ---
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
+
 [[rules]]
 name = "ssh-active-sessions-warning"
 description = "Active SSH sessions should not exceed 20"
@@ -80,6 +110,16 @@ tags = ["sessions", "warning"]
   condition = "INF"
   value = 20
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
+
 [[rules]]
 name = "ssh-active-sessions-critical"
 description = "Active SSH sessions should not exceed 50"
@@ -91,6 +131,16 @@ tags = ["sessions", "critical"]
   property = "ssh_sessions_count"
   condition = "INF"
   value = 50
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
 
 [[rules]]
 name = "ssh-root-sessions-zero"
@@ -113,8 +163,8 @@ section = "Access control and asset management"
 
 [[rules.compliance]]
 framework = "SOC2"
-control = "CC6.1"
-section = "Logical access security and encryption"
+control = "CC6.3"
+section = "Role-based access, least privilege and segregation of duties"
 
 [[rules.compliance]]
 framework = "GDPR"
@@ -331,6 +381,16 @@ tags = ["protection", "brute-force"]
   command = "systemctl start fail2ban && systemctl enable fail2ban"
   timeout = 15
 
+[[rules.compliance]]
+framework = "SOC2"
+control = "CC7.2"
+section = "Monitoring of system components for anomalies"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.16"
+section = "Monitoring activities"
+
 [[rules]]
 name = "ssh-fail2ban-jail-active"
 description = "Fail2ban SSH jail should be active"
@@ -342,6 +402,16 @@ tags = ["protection", "brute-force"]
   property = "sshd_jail_active"
   condition = "EQUAL"
   value = true
+
+[[rules.compliance]]
+framework = "SOC2"
+control = "A1.1"
+section = "Capacity management and monitoring of processing capacity"
+
+[[rules.compliance]]
+framework = "ISO-27001"
+control = "A.8.6"
+section = "Capacity management"
 
 [[rules]]
 name = "ssh-fail2ban-banned-ips"

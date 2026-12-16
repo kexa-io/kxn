@@ -431,6 +431,10 @@ fn csv_escape(s: &str) -> String {
 }
 
 fn resource_name(content: &Value, object_type: &str) -> String {
+    // A resource of a Pulumi program is known by its logical name there.
+    if let Some(s) = content.pointer("/_pulumi/name").and_then(|v| v.as_str()) {
+        return s.to_string();
+    }
     // Try common name fields
     for key in ["name", "id", "url", "host", "cve_id"] {
         if let Some(s) = content.get(key).and_then(|v| v.as_str()) {

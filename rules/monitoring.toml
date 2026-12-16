@@ -43,6 +43,16 @@ tags = ["cpu", "warning"]
   condition = "INF"
   value = 80
 
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.1"
+  section = "Capacity management and monitoring of processing capacity"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.6"
+  section = "Capacity management"
+
 [[rules]]
 name = "memory-usage-critical"
 description = "Memory usage should not exceed 90%"
@@ -81,6 +91,16 @@ tags = ["memory", "warning"]
   property = "memory_percent"
   condition = "INF"
   value = 80
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.1"
+  section = "Capacity management and monitoring of processing capacity"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.6"
+  section = "Capacity management"
 
 [[rules]]
 name = "disk-usage-critical"
@@ -121,6 +141,16 @@ tags = ["disk", "warning"]
   condition = "INF"
   value = 80
 
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.1"
+  section = "Capacity management and monitoring of processing capacity"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.6"
+  section = "Capacity management"
+
 [[rules]]
 name = "load-average-high"
 description = "Load average (1m) should not exceed 4"
@@ -133,6 +163,16 @@ tags = ["load", "performance"]
   condition = "INF"
   value = 4
 
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.1"
+  section = "Capacity management and monitoring of processing capacity"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.6"
+  section = "Capacity management"
+
 [[rules]]
 name = "process-count-high"
 description = "Process count should not exceed 500"
@@ -144,6 +184,16 @@ tags = ["process", "performance"]
   property = "process_count"
   condition = "INF"
   value = 500
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.1"
+  section = "Capacity management and monitoring of processing capacity"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.6"
+  section = "Capacity management"
 
 [[rules]]
 name = "swap-usage-critical"
@@ -162,6 +212,16 @@ tags = ["swap", "critical"]
   command = "sync && swapoff -a && swapon -a && echo 'swap cleared'"
   timeout = 30
 
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.1"
+  section = "Capacity management and monitoring of processing capacity"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.6"
+  section = "Capacity management"
+
 [[rules]]
 name = "swap-usage-warning"
 description = "Swap usage should not exceed 50%"
@@ -173,6 +233,16 @@ tags = ["swap", "warning"]
   property = "swap_percent"
   condition = "INF"
   value = 50
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.1"
+  section = "Capacity management and monitoring of processing capacity"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.6"
+  section = "Capacity management"
 
 [[rules]]
 name = "open-files-high"
@@ -186,6 +256,16 @@ tags = ["files", "performance"]
   condition = "INF"
   value = 800000
 
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.1"
+  section = "Capacity management and monitoring of processing capacity"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.6"
+  section = "Capacity management"
+
 [[rules]]
 name = "network-rx-errors"
 description = "Network receive errors should be 0"
@@ -197,6 +277,16 @@ tags = ["network", "errors"]
   property = "net_rx_errors"
   condition = "EQUAL"
   value = 0
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.16"
+  section = "Monitoring activities"
 
 [[rules]]
 name = "network-tx-errors"
@@ -212,6 +302,16 @@ tags = ["network", "errors"]
 
 # --- Uptime & Services ---
 
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.16"
+  section = "Monitoring activities"
+
 [[rules]]
 name = "uptime-minimum"
 description = "System uptime should be over 1 hour (detect unexpected reboots)"
@@ -223,6 +323,16 @@ tags = ["uptime", "stability"]
   property = "uptime_seconds"
   condition = "SUP"
   value = 3600
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "CC7.2"
+  section = "Monitoring of system components for anomalies"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.16"
+  section = "Monitoring activities"
 
 [[rules]]
 name = "zombie-processes"
@@ -241,6 +351,16 @@ tags = ["process", "health"]
   command = "ps -eo pid,stat,comm | awk '$2 ~ /Z/ {print $1}' | xargs -r kill -9 2>/dev/null; echo 'zombies cleaned'"
   timeout = 10
 
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.1"
+  section = "Capacity management and monitoring of processing capacity"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.6"
+  section = "Capacity management"
+
 [[rules]]
 name = "inode-usage-critical"
 description = "Inode usage should not exceed 90%"
@@ -253,6 +373,16 @@ tags = ["disk", "inodes", "critical"]
   condition = "INF"
   value = 90
 
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.1"
+  section = "Capacity management and monitoring of processing capacity"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.6"
+  section = "Capacity management"
+
 [[rules]]
 name = "inode-usage-warning"
 description = "Inode usage should not exceed 80%"
@@ -264,6 +394,16 @@ tags = ["disk", "inodes", "warning"]
   property = "disk_inodes_percent"
   condition = "INF"
   value = 80
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.1"
+  section = "Capacity management and monitoring of processing capacity"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.6"
+  section = "Capacity management"
 
 [[rules]]
 name = "oom-killer-invocations"
@@ -318,6 +458,16 @@ tags = ["load", "performance"]
 # collector takes one. Adding the second sample costs another second on every
 # cycle of every host, which is a trade to make deliberately, not in passing.
 
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.1"
+  section = "Capacity management and monitoring of processing capacity"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.6"
+  section = "Capacity management"
+
 [[rules]]
 name = "network-dropped-packets"
 description = "Network dropped packets should be 0"
@@ -330,6 +480,16 @@ tags = ["network", "drops"]
   condition = "EQUAL"
   value = 0
 
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.1"
+  section = "Capacity management and monitoring of processing capacity"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.6"
+  section = "Capacity management"
+
 [[rules]]
 name = "conntrack-usage-high"
 description = "Connection tracking table usage should not exceed 80%"
@@ -341,3 +501,13 @@ tags = ["network", "conntrack"]
   property = "conntrack_percent"
   condition = "INF"
   value = 80
+
+  [[rules.compliance]]
+  framework = "SOC2"
+  control = "A1.1"
+  section = "Capacity management and monitoring of processing capacity"
+
+  [[rules.compliance]]
+  framework = "ISO-27001"
+  control = "A.8.6"
+  section = "Capacity management"
