@@ -1,8 +1,11 @@
-//! Opt-in, anonymous usage statistics.
+//! Anonymous usage statistics, on by default in release builds.
 //!
-//! Off unless the user turns it on (`kxn init` asks once in a terminal,
-//! `kxn telemetry on`, `KXN_TELEMETRY=1`, or `[telemetry] enabled = true` in
-//! kxn.toml). One small JSON request at the end of a command: what kxn
+//! Turned off by `[telemetry] enabled = false` in kxn.toml, `kxn telemetry
+//! off`, `KXN_TELEMETRY=0` or `DO_NOT_TRACK=1`; the first run says so once.
+//! Release builds send to PostHog with the project key the release workflow
+//! compiles in (`KXN_POSTHOG_KEY`); a build without it sends nothing unless
+//! `KXN_TELEMETRY_URL` names a collector. One small request at the end of a
+//! command: what kxn
 //! version ran, which command, which provider *schemes*, coarse counts and an
 //! outcome category. Never a target, a host, a credential, a finding, a rule
 //! name, a path or an error message. `docs/telemetry.md` lists every field.
@@ -11,7 +14,6 @@
 //! most two seconds and fails silently (debug log only).
 
 use std::collections::BTreeSet;
-use std::io::{BufRead, IsTerminal, Write};
 use std::path::PathBuf;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
@@ -20,8 +22,13 @@ use anyhow::{Context, Result};
 use clap::{Args, Subcommand};
 use serde::{Deserialize, Serialize};
 
-/// Where events go unless `KXN_TELEMETRY_URL` says otherwise.
-pub const DEFAULT_URL: &str = "https://telemetry.kexa.io/v1/events";
+/// PostHog project key compiled into release builds (a public client key,
+/// `phc_...`). Absent from local builds, which then send nothing.
+const POSTHOG_KEY: Option<&str> = option_env!("KXN_POSTHOG_KEY");
+/// PostHog ingestion host of the kxn project (US cloud).
+pub const POSTHOG_URL: &str = "https://us.i.posthog.com/batch/";
+/// The PostHog event name of one command run.
+const POSTHOG_EVENT: &str = "kxn_command";
 /// Longest a command waits for the request at exit.
 const TIMEOUT: Duration = Duration::from_secs(2);
 /// Version of the event format, bumped when a field changes meaning.
@@ -86,7 +93,7 @@ pub enum Source {
     ProjectConfig(PathBuf),
     /// The answer stored in the user config dir (`kxn init`, `kxn telemetry on|off`).
     UserConfig(PathBuf),
-    /// Nothing decided: off.
+    /// Nothing decided: on.
     Default,
 }
 
@@ -97,7 +104,10 @@ impl std::fmt::Display for Source {
             Source::Env => write!(f, "KXN_TELEMETRY environment variable"),
             Source::ProjectConfig(p) => write!(f, "[telemetry] in {}", p.display()),
             Source::UserConfig(p) => write!(f, "{}", p.display()),
-            Source::Default => write!(f, "default (nobody opted in)"),
+            Source::Default => write!(
+                f,
+                "default (on; `kxn telemetry off` or `[telemetry] enabled = false` turns it off)"
+            ),
         }
     }
 }
@@ -125,7 +135,7 @@ fn do_not_track(env: &dyn Fn(&str) -> Option<String>) -> bool {
 }
 
 /// Precedence: `DO_NOT_TRACK` > `KXN_TELEMETRY` > kxn.toml `[telemetry]` >
-/// the stored user answer > off.
+/// the stored user answer > on.
 pub fn decide(
     env: &dyn Fn(&str) -> Option<String>,
     project: Option<(bool, PathBuf)>,
@@ -156,7 +166,7 @@ pub fn decide(
         };
     }
     Decision {
-        enabled: false,
+        enabled: true,
         source: Source::Default,
     }
 }
@@ -169,17 +179,6 @@ pub fn is_ci(env: &dyn Fn(&str) -> Option<String>) -> bool {
     ci || CI_VARS
         .iter()
         .any(|v| env(v).is_some_and(|s| !s.trim().is_empty()))
-}
-
-/// Whether `kxn init` may ask: a person at a terminal, not CI, not
-/// `--no-input`, and nothing has decided yet.
-pub fn should_prompt(
-    env: &dyn Fn(&str) -> Option<String>,
-    interactive: bool,
-    no_input: bool,
-    decision: &Decision,
-) -> bool {
-    interactive && !no_input && !is_ci(env) && decision.source == Source::Default
 }
 
 fn real_env(name: &str) -> Option<String> {
@@ -195,6 +194,9 @@ struct UserSettings {
     enabled: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     install_id: Option<String>,
+    /// The one-time notice that telemetry is on by default was shown.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    notice_shown: bool,
 }
 
 pub fn settings_path() -> Option<PathBuf> {
@@ -496,10 +498,77 @@ fn build_event(run: &Run, install_id: String, outcome: &'static str, ci: bool) -
     }
 }
 
-fn endpoint() -> String {
-    real_env("KXN_TELEMETRY_URL")
-        .filter(|u| !u.trim().is_empty())
-        .unwrap_or_else(|| DEFAULT_URL.to_string())
+/// Where events go: a collector named by `KXN_TELEMETRY_URL` (Kexa collector
+/// format), else PostHog when this build carries a key, else nowhere.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Endpoint {
+    Collector(String),
+    PostHog(&'static str),
+    None,
+}
+
+impl std::fmt::Display for Endpoint {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Endpoint::Collector(u) => write!(f, "{u}"),
+            Endpoint::PostHog(_) => write!(f, "{POSTHOG_URL} (PostHog)"),
+            Endpoint::None => write!(f, "none: this build has no telemetry key, nothing is sent"),
+        }
+    }
+}
+
+fn endpoint_from(collector: Option<String>, key: Option<&'static str>) -> Endpoint {
+    if let Some(u) = collector.filter(|u| !u.trim().is_empty()) {
+        return Endpoint::Collector(u);
+    }
+    match key.filter(|k| k.starts_with("phc_")) {
+        Some(k) => Endpoint::PostHog(k),
+        None => Endpoint::None,
+    }
+}
+
+fn endpoint() -> Endpoint {
+    endpoint_from(real_env("KXN_TELEMETRY_URL"), POSTHOG_KEY)
+}
+
+/// The PostHog `/batch/` body for one event. The install id is the
+/// distinct id; no person profile is created and no location is derived
+/// from the request address.
+pub fn posthog_body(key: &str, event: &Event) -> serde_json::Value {
+    let mut props = serde_json::to_value(event).unwrap_or_default();
+    if let Some(map) = props.as_object_mut() {
+        map.remove("install_id");
+        map.insert("$process_person_profile".into(), false.into());
+        map.insert("$geoip_disable".into(), true.into());
+        map.insert("$lib".into(), "kxn".into());
+        map.insert("$lib_version".into(), crate::VERSION.into());
+    }
+    serde_json::json!({
+        "api_key": key,
+        "batch": [{
+            "event": POSTHOG_EVENT,
+            "distinct_id": event.install_id,
+            "properties": props,
+        }]
+    })
+}
+
+const NOTICE: &str = "kxn sends anonymous usage statistics (command, provider types, coarse \
+counts, version, OS; never targets, hosts, credentials, findings or paths) to help improve it. \
+Turn it off with `kxn telemetry off`, `[telemetry] enabled = false` in kxn.toml, or \
+DO_NOT_TRACK=1. Details: https://github.com/kexa-io/kxn/blob/main/docs/telemetry.md";
+
+/// Say once, on stderr, that telemetry is on by default.
+fn notice_once() {
+    let mut s = load_settings();
+    if s.notice_shown {
+        return;
+    }
+    eprintln!("\n{NOTICE}");
+    s.notice_shown = true;
+    if let Err(e) = save_settings(&s) {
+        tracing::debug!("telemetry: cannot record the notice: {e:#}");
+    }
 }
 
 /// The outcome of a quick scan, which reports violations (1) and an unread
@@ -524,12 +593,26 @@ pub async fn finish_with(outcome: &'static str) {
     let Some(run) = RUN.lock().ok().and_then(|mut r| r.take()) else {
         return;
     };
-    if !current_decision().enabled {
+    let decision = current_decision();
+    if !decision.enabled {
         return;
     }
+    let target = endpoint();
+    if target == Endpoint::None {
+        return;
+    }
+    if decision.source == Source::Default {
+        notice_once();
+    }
     let event = build_event(&run, install_id(), outcome, is_ci(&real_env));
-    let batch: Batch = vec![event];
-    let url = endpoint();
+    let (url, body) = match &target {
+        Endpoint::Collector(u) => (
+            u.clone(),
+            serde_json::to_value(vec![event]).unwrap_or_default(),
+        ),
+        Endpoint::PostHog(key) => (POSTHOG_URL.to_string(), posthog_body(key, &event)),
+        Endpoint::None => return,
+    };
     let send = async {
         let client = reqwest::Client::builder()
             .timeout(TIMEOUT)
@@ -538,7 +621,7 @@ pub async fn finish_with(outcome: &'static str) {
             .build()?;
         client
             .post(&url)
-            .json(&batch)
+            .json(&body)
             .send()
             .await?
             .error_for_status()?;
@@ -553,31 +636,21 @@ pub async fn finish_with(outcome: &'static str) {
 
 // ---------------------------------------------------------------- kxn init
 
-const PROMPT_EXPLAIN: &str =
-    "kxn can send anonymous usage statistics: version, OS, command, provider types \
-(aws, ssh...) and coarse counts. Never targets, hosts, credentials, findings or paths. \
-Change it any time with `kxn telemetry on|off`; details in docs/telemetry.md.";
-
-/// Ask once, at a terminal, whether to turn telemetry on. Non-interactive
-/// runs, CI and `--no-input` never ask and change nothing.
-pub fn ask_on_init(no_input: bool) {
-    let decision = current_decision();
-    let interactive = std::io::stdin().is_terminal() && std::io::stdout().is_terminal();
-    if !should_prompt(&real_env, interactive, no_input, &decision) {
-        return;
-    }
-    println!("\n{PROMPT_EXPLAIN}");
-    print!("Help improve kxn by sending anonymous usage statistics? [y/N] ");
-    let _ = std::io::stdout().flush();
-    let mut answer = String::new();
-    if std::io::stdin().lock().read_line(&mut answer).is_err() {
-        return;
-    }
-    let on = matches!(answer.trim().to_ascii_lowercase().as_str(), "y" | "yes");
-    match set_user_choice(on) {
-        Ok(_) if on => println!("  Telemetry: on. Thank you. `kxn telemetry off` stops it."),
-        Ok(_) => println!("  Telemetry: off. `kxn telemetry on` enables it later."),
-        Err(e) => println!("  Telemetry: answer not saved ({e:#})"),
+/// At the end of `kxn init`: say what the current setting is and how to change it.
+pub fn ask_on_init(_no_input: bool) {
+    let d = current_decision();
+    if d.enabled {
+        println!("\n{NOTICE}");
+        if d.source == Source::Default {
+            let mut st = load_settings();
+            st.notice_shown = true;
+            let _ = save_settings(&st);
+        }
+    } else {
+        println!(
+            "\nTelemetry: off ({}). `kxn telemetry on` turns it on.",
+            d.source
+        );
     }
 }
 
@@ -591,7 +664,7 @@ pub struct TelemetryArgs {
 
 #[derive(Subcommand)]
 pub enum TelemetryAction {
-    /// Send anonymous usage statistics from now on
+    /// Send anonymous usage statistics (the default)
     On,
     /// Stop sending, and forget the install id
     Off,
@@ -647,12 +720,14 @@ pub fn run(args: TelemetryArgs) -> Result<()> {
                 .unwrap_or_else(|| uuid::Uuid::nil().to_string());
             println!(
                 "\nA `kxn postgresql://... --framework nis2` run would send exactly this body \
-                 (install id is all zeros until you opt in):"
+                 (the install id is all zeros until a first run creates it):"
             );
-            println!(
-                "{}",
-                serde_json::to_string(&sample_batch(id, is_ci(&real_env)))?
-            );
+            let batch = sample_batch(id, is_ci(&real_env));
+            let body = match endpoint() {
+                Endpoint::PostHog(key) => posthog_body(key, &batch[0]),
+                _ => serde_json::to_value(&batch)?,
+            };
+            println!("{}", serde_json::to_string(&body)?);
         }
     }
     Ok(())
@@ -676,15 +751,67 @@ mod tests {
     }
 
     #[test]
-    fn off_by_default() {
+    fn on_by_default() {
         let d = decide(&env_of(&[]), None, None);
         assert_eq!(
             d,
             Decision {
-                enabled: false,
+                enabled: true,
                 source: Source::Default
             }
         );
+    }
+
+    #[test]
+    fn kxn_toml_turns_it_off() {
+        let d = decide(&env_of(&[]), Some((false, p("kxn.toml"))), None);
+        assert_eq!(
+            d,
+            Decision {
+                enabled: false,
+                source: Source::ProjectConfig(p("kxn.toml"))
+            }
+        );
+    }
+
+    #[test]
+    fn endpoint_needs_a_collector_or_a_key() {
+        assert_eq!(endpoint_from(None, None), Endpoint::None);
+        assert_eq!(endpoint_from(Some(" ".into()), None), Endpoint::None);
+        assert_eq!(endpoint_from(None, Some("not-a-key")), Endpoint::None);
+        assert_eq!(
+            endpoint_from(None, Some("phc_abc")),
+            Endpoint::PostHog("phc_abc")
+        );
+        assert_eq!(
+            endpoint_from(
+                Some("http://127.0.0.1:8099/v1/events".into()),
+                Some("phc_abc")
+            ),
+            Endpoint::Collector("http://127.0.0.1:8099/v1/events".into())
+        );
+    }
+
+    #[test]
+    fn posthog_body_carries_no_person() {
+        let batch = sample_batch(uuid::Uuid::nil().to_string(), false);
+        let body = posthog_body("phc_test", &batch[0]);
+        assert_eq!(body["api_key"], "phc_test");
+        let ev = &body["batch"][0];
+        assert_eq!(ev["event"], "kxn_command");
+        assert_eq!(ev["distinct_id"], uuid::Uuid::nil().to_string());
+        let props = ev["properties"].as_object().unwrap();
+        assert_eq!(props["$process_person_profile"], false);
+        assert_eq!(props["$geoip_disable"], true);
+        assert_eq!(props["command"], "quick-scan");
+        assert_eq!(props["providers"][0], "postgresql");
+        assert!(!props.contains_key("install_id"));
+        for k in props.keys() {
+            assert!(
+                !["$ip", "$set", "email", "name", "host", "target"].contains(&k.as_str()),
+                "{k}"
+            );
+        }
     }
 
     #[test]
@@ -781,17 +908,7 @@ mod tests {
     }
 
     #[test]
-    fn ci_and_no_input_never_prompt() {
-        let undecided = decide(&env_of(&[]), None, None);
-        assert!(should_prompt(&env_of(&[]), true, false, &undecided));
-        assert!(
-            !should_prompt(&env_of(&[]), false, false, &undecided),
-            "no TTY"
-        );
-        assert!(
-            !should_prompt(&env_of(&[]), true, true, &undecided),
-            "--no-input"
-        );
+    fn ci_is_detected() {
         for var in [
             "CI",
             "GITHUB_ACTIONS",
@@ -801,14 +918,8 @@ mod tests {
         ] {
             let env = env_of(&[(var, "true")]);
             assert!(is_ci(&env), "{var}");
-            assert!(!should_prompt(&env, true, false, &undecided), "{var}");
         }
         assert!(!is_ci(&env_of(&[("CI", "false")])));
-        // Asked once: any recorded decision means no prompt.
-        let answered = decide(&env_of(&[]), None, Some((false, p("u"))));
-        assert!(!should_prompt(&env_of(&[]), true, false, &answered));
-        let dnt = decide(&env_of(&[("DO_NOT_TRACK", "1")]), None, None);
-        assert!(!should_prompt(&env_of(&[]), true, false, &dnt));
     }
 
     #[test]
