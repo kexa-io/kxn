@@ -1,6 +1,6 @@
 //! Runs the real `kxn` binary against a local HTTP server standing in for the
-//! telemetry collector: the exact body when on, nothing at all when off, and
-//! the exit code unchanged either way.
+//! telemetry collector: on by default with a one-time notice, the exact body
+//! when on, nothing at all when off, and the exit code unchanged either way.
 
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpListener;
@@ -236,38 +236,77 @@ fn uuid_version(id: &str) -> Option<char> {
 }
 
 #[test]
-fn nothing_is_sent_by_default() {
+fn on_by_default_with_a_one_time_notice() {
     let home = tempfile::tempdir().unwrap();
     let (url, rx) = collector();
-    let out = kxn(
-        home.path(),
-        &[("KXN_TELEMETRY_URL", &url)],
-        &["list-providers"],
-    );
+    let env = [("KXN_TELEMETRY_URL", url.as_str())];
+    let out = kxn(home.path(), &env, &["list-providers"]);
     assert!(out.status.success());
-    assert!(
-        rx.recv_timeout(Duration::from_secs(1)).is_err(),
-        "sent without opt-in"
-    );
-    assert!(!kxn_config_dir(home.path()).join("telemetry.toml").exists());
+    rx.recv_timeout(Duration::from_secs(5))
+        .expect("on by default: an event");
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(stderr.contains("kxn telemetry off"), "{stderr}");
+    assert!(stderr.contains("enabled = false"), "{stderr}");
 
-    // `kxn telemetry off` wins over a later stored answer too.
-    let out = kxn(
-        home.path(),
-        &[("KXN_TELEMETRY_URL", &url)],
-        &["telemetry", "off"],
+    // The notice is shown once.
+    let out = kxn(home.path(), &env, &["list-providers"]);
+    rx.recv_timeout(Duration::from_secs(5)).expect("an event");
+    assert!(
+        !String::from_utf8_lossy(&out.stderr).contains("anonymous usage"),
+        "notice shown twice"
     );
+
+    // `kxn telemetry off` stops it.
+    let out = kxn(home.path(), &env, &["telemetry", "off"]);
     assert!(out.status.success());
-    let out = kxn(
-        home.path(),
-        &[("KXN_TELEMETRY_URL", &url)],
-        &["list-providers"],
-    );
-    assert!(out.status.success());
+    kxn(home.path(), &env, &["list-providers"]);
     assert!(
         rx.recv_timeout(Duration::from_secs(1)).is_err(),
         "sent after `telemetry off`"
     );
+}
+
+#[test]
+fn kxn_toml_turns_it_off() {
+    let home = tempfile::tempdir().unwrap();
+    let (url, rx) = collector();
+    std::fs::write(
+        home.path().join("kxn.toml"),
+        "[telemetry]\nenabled = false\n",
+    )
+    .unwrap();
+    let out = kxn(
+        home.path(),
+        &[("KXN_TELEMETRY_URL", &url)],
+        &["list-providers"],
+    );
+    assert!(out.status.success());
+    assert!(
+        rx.recv_timeout(Duration::from_secs(1)).is_err(),
+        "sent despite [telemetry] enabled = false"
+    );
+    assert!(
+        out.stderr.is_empty(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+}
+
+#[test]
+fn a_build_without_a_key_sends_nothing() {
+    // Test builds carry no KXN_POSTHOG_KEY and no collector is set.
+    if option_env!("KXN_POSTHOG_KEY").is_some() {
+        return;
+    }
+    let home = tempfile::tempdir().unwrap();
+    let out = kxn(home.path(), &[], &["list-providers"]);
+    assert!(out.status.success());
+    assert!(
+        out.stderr.is_empty(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(!kxn_config_dir(home.path()).join("telemetry.toml").exists());
 }
 
 #[test]
@@ -305,11 +344,18 @@ fn an_unresponsive_collector_delays_exit_by_at_most_the_timeout() {
 #[test]
 fn status_prints_the_decision_and_a_sample_body() {
     let home = tempfile::tempdir().unwrap();
+    let collector = [("KXN_TELEMETRY_URL", "http://127.0.0.1:9/v1/events")];
+    let out = kxn(home.path(), &collector, &["telemetry", "status"]);
+    let text = String::from_utf8(out.stdout).unwrap();
+    assert!(text.contains("Telemetry: on"), "{text}");
+    assert!(text.contains("default"), "{text}");
+    assert!(text.contains(r#"[{"kind":"kxn","schema":1,"#), "{text}");
+
+    let out = kxn(home.path(), &[], &["telemetry", "off"]);
+    assert!(out.status.success());
     let out = kxn(home.path(), &[], &["telemetry", "status"]);
     let text = String::from_utf8(out.stdout).unwrap();
     assert!(text.contains("Telemetry: off"), "{text}");
-    assert!(text.contains("default"), "{text}");
-    assert!(text.contains(r#"[{"kind":"kxn","schema":1,"#), "{text}");
 
     let out = kxn(home.path(), &[("DO_NOT_TRACK", "1")], &["telemetry", "on"]);
     let text = String::from_utf8(out.stdout).unwrap();

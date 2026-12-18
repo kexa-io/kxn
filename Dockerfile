@@ -91,7 +91,9 @@ COPY skills/ ./skills/
 # artifacts — the final binary ends up as the stub `fn main() {}`.
 RUN find crates -name '*.rs' -exec touch {} +
 
-RUN cargo build --release --bin kxn \
+# PostHog project key for docs/telemetry.md (public, phc_...). Empty: no telemetry.
+ARG KXN_POSTHOG_KEY=""
+RUN KXN_POSTHOG_KEY="${KXN_POSTHOG_KEY}" cargo build --release --bin kxn \
  && strip target/release/kxn
 
 # ---------- Runtime stage --------------------------------------------------

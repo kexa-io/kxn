@@ -71,6 +71,8 @@ jobs:
           context: .
           push: true
           platforms: linux/${{ matrix.arch }}
+          build-args: |
+            KXN_POSTHOG_KEY=${{ secrets.POSTHOG_KEY }}
           tags: ${{ secrets.DOCKER_REGISTRY_NAME }}/kexa/kxn:${{ needs.release-please.outputs.tag_name }}-${{ matrix.arch }}
           cache-from: type=gha,scope=${{ matrix.arch }}
           cache-to: type=gha,mode=max,scope=${{ matrix.arch }}

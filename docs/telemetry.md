@@ -1,32 +1,36 @@
 # Telemetry
 
-kxn can send anonymous usage statistics so we know which commands and
-providers people use, which frameworks matter and how often runs fail. It is
-**off unless you turn it on**. Nothing is sent before you opt in, and the
-open-source binary never sends findings, targets or anything that identifies
-your infrastructure.
+kxn sends anonymous usage statistics so we know which commands and providers
+people use, which frameworks matter and how often runs fail. It is **on by
+default** in the release builds (binaries, Docker image, Homebrew) and easy to
+turn off. It never sends findings, targets, credentials or anything that
+identifies you or your infrastructure: only what was run, never on what.
 
-## Turning it on or off
-
-```bash
-kxn telemetry status   # on or off, what decided it, and the exact JSON a run would send
-kxn telemetry on       # opt in (creates a random install id)
-kxn telemetry off      # opt out, and forget the install id
-```
-
-`kxn init` asks once, at the end of the setup, when it runs in a terminal:
+The first run that sends something prints, once, on stderr:
 
 ```text
-kxn can send anonymous usage statistics: version, OS, command, provider types (aws, ssh...) and coarse counts. Never targets, hosts, credentials, findings or paths. Change it any time with `kxn telemetry on|off`; details in docs/telemetry.md.
-Help improve kxn by sending anonymous usage statistics? [y/N]
+kxn sends anonymous usage statistics (command, provider types, coarse counts, version, OS; never targets, hosts, credentials, findings or paths) to help improve it. Turn it off with `kxn telemetry off`, `[telemetry] enabled = false` in kxn.toml, or DO_NOT_TRACK=1. Details: https://github.com/kexa-io/kxn/blob/main/docs/telemetry.md
 ```
 
-Anything but `y` or `yes` keeps it off, and the answer is stored so it is not
-asked again. `kxn init` never asks, and changes nothing, when stdin or stdout
-is not a terminal, when `--no-input` (or `--yes`) is given, in CI (`CI` or
-the variables of GitHub Actions, GitLab CI, Jenkins, Azure Pipelines,
-CircleCI, Travis, Buildkite, Bitbucket, CodeBuild, TeamCity, Drone, AppVeyor,
-Semaphore, Buddy, Woodpecker, Harness), or once anything below has decided.
+`kxn init` prints the same notice, or says that telemetry is off.
+
+## Turning it off
+
+In the kxn.toml of your setup (this wins over each user's own choice):
+
+```toml
+[telemetry]
+enabled = false
+```
+
+Or for your user, or for one run:
+
+```bash
+kxn telemetry off      # stop, and forget the install id
+kxn telemetry on       # turn it back on
+kxn telemetry status   # on or off, what decided it, where it goes, and the exact body a run sends
+DO_NOT_TRACK=1 kxn ... # off for this run (or export it)
+```
 
 ## What decides
 
@@ -37,28 +41,33 @@ The first of these that is set wins:
 | 1 | `DO_NOT_TRACK` set to anything but empty, `0` or `false` | off, always |
 | 2 | `KXN_TELEMETRY=1` / `KXN_TELEMETRY=0` (also `true/false`, `on/off`, `yes/no`) | on / off |
 | 3 | `[telemetry] enabled = true\|false` in the kxn.toml the run uses (`-c`, `./kxn.toml`, `~/.config/kxn/kxn.toml`, `~/.kxn.toml`) | on / off |
-| 4 | Your answer, stored in `<user config dir>/kxn/telemetry.toml` by `kxn init` or `kxn telemetry on\|off` | on / off |
-| 5 | Nothing set | off |
+| 4 | Your choice, stored in `<user config dir>/kxn/telemetry.toml` by `kxn telemetry on\|off` | on / off |
+| 5 | Nothing set | on |
 
 The user config dir is `~/.config` on Linux (`$XDG_CONFIG_HOME` when set),
 `~/Library/Application Support` on macOS and `%APPDATA%` on Windows.
 
-```toml
-# kxn.toml: no telemetry from runs that use this file, whatever each user chose
-[telemetry]
-enabled = false
-```
+## Where it goes
 
-`KXN_TELEMETRY_URL` sends the events somewhere else (your own collector, a
-test server). The default is `https://telemetry.kexa.io/v1/events`.
+Release builds send to the kxn project on PostHog (US cloud,
+`https://us.i.posthog.com/batch/`), with the project's public client key that
+the release workflow compiles in. A kxn you build yourself has no key and
+sends nothing.
+
+`KXN_TELEMETRY_URL` sends the events to your own collector instead, in the
+Kexa collector format below (a JSON array of events).
 
 ## What is sent
 
 One HTTPS `POST` with a JSON body when a command finishes, with a 2 second
-timeout. The body is a JSON array holding one event per command run, in the
-format of the Kexa telemetry collector (kind `kxn`, schema 1). This is the
-exact body of a `kxn postgresql://… --framework nis2` run, as
-`kxn telemetry status` prints it (one line on the wire):
+timeout. The event is the same wherever it goes. To PostHog it is one
+`kxn_command` event: the install id is the `distinct_id`, the fields below are
+its properties (without `install_id`), plus `$process_person_profile: false`
+(no person profile is created) and `$geoip_disable: true` (PostHog does not
+derive a location from the request address). To a collector set by
+`KXN_TELEMETRY_URL` it is a JSON array of events (kind `kxn`, schema 1). This
+is the collector body of a `kxn postgresql://… --framework nis2` run
+(`kxn telemetry status` prints the body for the destination in use):
 
 ```json
 [{"kind":"kxn","schema":1,"install_id":"cfaf97e7-2db6-4dce-bed0-a7358cded1ad","version":"0.67.0","os":"linux","arch":"x86_64","ci":false,"command":"quick-scan","outcome":"ok","duration_bucket":"1s_10s","rules_bucket":"10-99","failures_bucket":"1-9","providers":["postgresql"],"frameworks":["nis2"]}]
@@ -71,7 +80,7 @@ the collector refuses any other field):
 |---|---|---|---|
 | `kind` | `"kxn"` | yes | The sender |
 | `schema` | `1` | yes | Version of this format |
-| `install_id` | random UUID, lowercase, hyphenated | yes | Created (UUID v4) when you opt in and stored in kxn's `telemetry.toml`. Never derived from the hardware, the user name or the host. `kxn telemetry off` deletes it; opting in again creates a new one |
+| `install_id` | random UUID, lowercase, hyphenated | yes | Created (UUID v4) on the first run that sends and stored in kxn's `telemetry.toml`. Never derived from the hardware, the user name or the host. `kxn telemetry off` deletes it; turning it on again creates a new one |
 | `version` | `1.2.3`, `1.2.3-rc.1`, `1.2.3+abc` (40 characters at most) | yes | The kxn version |
 | `os` | `linux`, `macos`, `windows`, `freebsd`, `other` | yes | The operating system |
 | `arch` | token (`x86_64`, `aarch64`) | no | The CPU architecture |
@@ -106,7 +115,8 @@ No other request is made by telemetry. Long-running commands (`watch`,
 ## Guarantees
 
 - Telemetry never changes the output or the exit code of a command.
-- A command waits at most 2 seconds for the request, only when telemetry is on.
+- A command waits at most 2 seconds for the request, only when telemetry is on
+  and the build has somewhere to send it.
 - Failures (no network, collector down, proxy) are silent; `RUST_LOG=kxn=debug`
   shows them.
 
