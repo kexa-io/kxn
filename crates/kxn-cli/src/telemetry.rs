@@ -602,7 +602,13 @@ pub async fn finish_with(outcome: &'static str) {
         return;
     }
     if decision.source == Source::Default {
-        notice_once();
+        // Nobody reads the output of a background update: no notice there,
+        // and nothing sent before the notice was shown.
+        if !crate::auto_update::is_child() {
+            notice_once();
+        } else if !load_settings().notice_shown {
+            return;
+        }
     }
     let event = build_event(&run, install_id(), outcome, is_ci(&real_env));
     let (url, body) = match &target {

@@ -23,6 +23,20 @@ pub struct ScanConfig {
     /// (read by kxn-cli, see docs/telemetry.md).
     #[serde(default)]
     pub telemetry: TelemetryConfig,
+    /// `[update]`: daily background updates (read by kxn-cli).
+    #[serde(default)]
+    pub update: UpdateConfig,
+}
+
+/// `[update]`: what kxn keeps up to date on its own, once a day.
+#[derive(Debug, Clone, Default, Deserialize)]
+pub struct UpdateConfig {
+    /// The CVE database, when it exists (default: true).
+    #[serde(default)]
+    pub cve: Option<bool>,
+    /// The kxn binary itself (default: false).
+    #[serde(default)]
+    pub binary: Option<bool>,
 }
 
 /// `[telemetry] enabled = true|false`. Unset leaves the decision to the user.

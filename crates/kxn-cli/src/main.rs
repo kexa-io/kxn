@@ -12,6 +12,7 @@ pub const VERSION: &str = match option_env!("KXN_BUILD_VERSION") {
     None => env!("CARGO_PKG_VERSION"),
 };
 
+mod auto_update;
 mod targets;
 mod update_notice;
 mod commands;
@@ -273,6 +274,7 @@ async fn main() -> Result<()> {
         telemetry::begin("quick-scan", &raw_args);
         let args = parse_quick_args(raw_args)?;
         update_notice::start();
+        auto_update::start();
         let outcome: Result<i32> = async {
             let uris = targets::expand(&args.uri).await?;
             let mut worst = 0;
@@ -326,7 +328,15 @@ async fn main() -> Result<()> {
     if let Some(path) = &cli.config {
         config::set_explicit_config(path.clone());
     }
+    // Not for the commands that update, configure or only report kxn itself.
+    if !matches!(
+        cli.command,
+        Commands::Update(_) | Commands::CveUpdate(_) | Commands::Telemetry(_) | Commands::Init(_)
+    ) {
+        auto_update::start();
+    }
     if let Some(name) = cli.command.telemetry_name() {
+        let name = if auto_update::is_child() { "auto-update" } else { name };
         telemetry::begin(name, &raw_args);
     }
 

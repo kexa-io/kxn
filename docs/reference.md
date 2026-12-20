@@ -108,6 +108,27 @@ The downloaded binary is installed only if its SHA-256 matches the release's
 --apply` updates the rules and the CVE database and prints the `sudo` command
 for the binary. Homebrew installs update with `brew upgrade kxn`.
 
+### Automatic updates
+
+| What | Default | How |
+|---|---|---|
+| Rule packs | on, every 24 h | checked by the scan that needs them; `[rules] refresh` (see [configuration](configuration.md)) |
+| CVE database | on, once a day | in the background, only once it exists (`kxn cve-update` creates it) |
+| kxn binary | off | in the background, with the same SHA-256 check as `kxn update` |
+
+```toml
+[update]
+cve = true       # false: only kxn update / kxn cve-update refresh it
+binary = false   # true: kxn replaces itself when a release comes out
+```
+
+The command that starts a background update does not wait for it: the next one
+uses the result. `KXN_AUTO_UPDATE=0` turns off the CVE database and binary
+updates; they never run in CI. The binary is left alone when the user cannot
+write to its directory (`/usr/local/bin` without root), and for Homebrew, Cargo
+and Windows installs. A long-running `kxn watch` or `kxn serve` starts updates
+only when it starts, and keeps running its version until restarted.
+
 ## Compliance frameworks
 
 ```bash
