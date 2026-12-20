@@ -148,6 +148,11 @@ pub async fn run(args: UpdateArgs) -> Result<()> {
     Ok(())
 }
 
+/// kxn runs as root through sudo, for another user.
+pub(crate) fn under_sudo() -> bool {
+    sudo_invoker().is_some()
+}
+
 /// The user who ran `sudo kxn ...`, when kxn runs as root through sudo.
 fn sudo_invoker() -> Option<String> {
     if !running_as_root() {
@@ -214,7 +219,7 @@ fn update_data_as(user: &str, do_rules: bool, do_cve: bool) -> Result<()> {
 
 /// The directory of the running binary, when this process cannot replace
 /// files in it.
-fn unwritable_install_dir() -> Option<PathBuf> {
+pub(crate) fn unwritable_install_dir() -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?;
     let dir = exe.parent()?.to_path_buf();
     let probe = dir.join(format!(".kxn-write-test-{}", std::process::id()));
@@ -319,7 +324,9 @@ async fn update_binary(version: &str, install: &InstallMethod) -> Result<()> {
 
     // Extract tar.gz to temp dir
     let tmp_dir = std::env::temp_dir().join(format!("kxn-update-{}", std::process::id()));
-    std::fs::create_dir_all(&tmp_dir)?;
+    // Must not exist: never extract into a directory someone else prepared.
+    std::fs::create_dir(&tmp_dir)
+        .with_context(|| format!("Failed to create {}", tmp_dir.display()))?;
 
     let tar_path = tmp_dir.join("kxn.tar.gz");
     std::fs::write(&tar_path, &bytes)?;
@@ -342,25 +349,24 @@ async fn update_binary(version: &str, install: &InstallMethod) -> Result<()> {
     // Replace binary (need to be careful on the current running process)
     println!("  Installing to {}...", exe.display());
 
-    // macOS/Linux: remove then copy (cannot overwrite running binary directly)
-    if let Some(parent) = exe.parent() {
-        let backup = parent.join("kxn.old");
-        std::fs::rename(&exe, &backup).ok();
-        match std::fs::copy(&new_binary, &exe) {
-            Ok(_) => {
-                #[cfg(unix)]
-                std::fs::set_permissions(&exe, std::os::unix::fs::PermissionsExt::from_mode(0o755))?;
-                std::fs::remove_file(&backup).ok();
-                std::fs::remove_dir_all(&tmp_dir).ok();
-                println!("  ✓ Binary updated to v{}", version);
-                if let InstallMethod::Cargo = install { println!("  Note: cargo may still show old version in ~/.cargo/.crates.toml") }
-            }
-            Err(e) => {
-                // Restore backup on failure
-                std::fs::rename(&backup, &exe).ok();
-                anyhow::bail!("Failed to install new binary: {}", e);
-            }
-        }
+    // Copied next to the running binary, then renamed over it: `kxn` is the
+    // old or the new version at any moment, never missing or half-written.
+    let staged = exe.with_file_name(format!(".kxn.new-{}", std::process::id()));
+    let install_staged = || -> std::io::Result<()> {
+        std::fs::copy(&new_binary, &staged)?;
+        #[cfg(unix)]
+        std::fs::set_permissions(&staged, std::os::unix::fs::PermissionsExt::from_mode(0o755))?;
+        std::fs::rename(&staged, &exe)
+    };
+    let installed = install_staged();
+    std::fs::remove_dir_all(&tmp_dir).ok();
+    if let Err(e) = installed {
+        std::fs::remove_file(&staged).ok();
+        anyhow::bail!("Failed to install new binary: {}", e);
+    }
+    println!("  ✓ Binary updated to v{}", version);
+    if let InstallMethod::Cargo = install {
+        println!("  Note: cargo may still show old version in ~/.cargo/.crates.toml");
     }
 
     Ok(())
