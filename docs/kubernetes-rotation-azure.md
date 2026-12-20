@@ -150,7 +150,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: kxn
-              image: kexa/kxn:v0.70.0
+              image: kexa/kxn:v0.71.0
               args:
                 - remediate
                 - "msgraph://"
