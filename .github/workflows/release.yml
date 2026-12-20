@@ -33,6 +33,9 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
+  # PostHog project key (public, phc_...) compiled into release binaries for
+  # the anonymous usage statistics of docs/telemetry.md. Unset: no telemetry.
+  KXN_POSTHOG_KEY: ${{ secrets.POSTHOG_KEY }}
 
 jobs:
   build:
@@ -103,7 +106,7 @@ jobs:
       - name: Build (Debian 12 container)
         if: matrix.debian
         run: |
-          docker run --rm -v "$PWD":/w -w /w -e CARGO_TERM_COLOR=always -e KXN_BUILD_VERSION \
+          docker run --rm -v "$PWD":/w -w /w -e CARGO_TERM_COLOR=always -e KXN_BUILD_VERSION -e KXN_POSTHOG_KEY \
             rust:1.95-bookworm bash -euc '
               apt-get update -qq
               apt-get install -qq -y --no-install-recommends \
