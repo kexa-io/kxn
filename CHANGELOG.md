@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.71.0](https://github.com/kexa-io/kxn/compare/v0.70.0...v0.71.0) (2026-12-20)
+
+
+### Features
+
+* **telemetry:** on by default, sent to PostHog, off from kxn.toml ([#336](https://github.com/kexa-io/kxn/issues/336)) ([000cc4a](https://github.com/kexa-io/kxn/commit/000cc4a9465bb5f775df19b3e802ac5e21f94511))
+
 ## [0.70.0](https://github.com/kexa-io/kxn/compare/v0.69.0...v0.70.0) (2026-12-16)
 
 
