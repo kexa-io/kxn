@@ -412,14 +412,14 @@ Secret interpolation: `${VAR}` or `${secret:env:VAR}`, `${secret:aws:name/key}`,
 
 ## Telemetry
 
-Off unless you opt in. Details and every field: [telemetry](telemetry.md).
+Anonymous usage statistics, on by default in release builds. Turn off with `[telemetry] enabled = false` in kxn.toml, `kxn telemetry off` or `DO_NOT_TRACK=1`. Details and every field: [telemetry](telemetry.md).
 
 ```bash
-kxn telemetry status    # decision, what decided it, exact JSON a run would send
+kxn telemetry status    # decision, what decided it, destination, exact body a run sends
 kxn telemetry on|off
 KXN_TELEMETRY=0|1       # overrides the stored answer and kxn.toml [telemetry]
 DO_NOT_TRACK=1          # always off
-KXN_TELEMETRY_URL=...   # collector (default https://telemetry.kexa.io/v1/events)
+KXN_TELEMETRY_URL=...   # your own collector instead of PostHog
 ```
 
 ## Development

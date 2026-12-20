@@ -214,9 +214,10 @@ Oh My Pi, Hermes, Windsurf (Devin Desktop), Cline, Roo Code, Kilo Code, Google
 Antigravity and Kimi. See [agent integration](docs/agent-integration.md) for
 the file each one uses.
 
-**Privacy:** kxn sends no usage statistics unless you opt in (`kxn init` asks
-once, `kxn telemetry on|off|status`, `DO_NOT_TRACK=1` always wins). Even then,
-never a target, host, credential or finding: see [telemetry](docs/telemetry.md).
+**Privacy:** kxn sends anonymous usage statistics (command, provider types,
+coarse counts, version, OS), never a target, host, credential or finding. Turn
+it off with `[telemetry] enabled = false` in kxn.toml, `kxn telemetry off`, or
+`DO_NOT_TRACK=1`: see [telemetry](docs/telemetry.md).
 
 ## FAQ
 
