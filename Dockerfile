@@ -33,6 +33,7 @@ WORKDIR /build
 COPY Cargo.toml Cargo.lock ./
 COPY crates/kxn-core/Cargo.toml    crates/kxn-core/Cargo.toml
 COPY crates/kxn-rules/Cargo.toml   crates/kxn-rules/Cargo.toml
+COPY crates/kxn-cloud/Cargo.toml   crates/kxn-cloud/Cargo.toml
 COPY crates/kxn-providers/Cargo.toml crates/kxn-providers/Cargo.toml
 COPY crates/kxn-mcp/Cargo.toml     crates/kxn-mcp/Cargo.toml
 COPY crates/kxn-cli/Cargo.toml     crates/kxn-cli/Cargo.toml
@@ -54,6 +55,7 @@ RUN mkdir -p \
       crates/kxn-cli/src \
       crates/kxn-wasm/src \
       crates/kxn-paths/src \
+      crates/kxn-cloud/src \
  && touch \
       crates/kxn-core/src/lib.rs \
       crates/kxn-rules/src/lib.rs \
@@ -61,6 +63,7 @@ RUN mkdir -p \
       crates/kxn-mcp/src/lib.rs \
       crates/kxn-wasm/src/lib.rs \
       crates/kxn-paths/src/lib.rs \
+      crates/kxn-cloud/src/lib.rs \
  && echo 'fn main() {}' > crates/kxn-cli/src/main.rs
 
 # kxn-providers also needs its build.rs so cargo can discover the codegen step.
@@ -79,6 +82,7 @@ RUN rm -rf \
       crates/kxn-cli/src \
       crates/kxn-wasm/src \
       crates/kxn-paths/src \
+      crates/kxn-cloud/src \
  && find target/release -name "*.d" -delete
 
 # 5. Copy the real source and run the final build.

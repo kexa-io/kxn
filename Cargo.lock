@@ -2454,6 +2454,30 @@ dependencies = [
 ]
 
 [[package]]
+name = "kxn-cloud"
+version = "0.67.0"
+dependencies = [
+ "anyhow",
+ "base64 0.22.1",
+ "chrono",
+ "dirs",
+ "gcp_auth",
+ "hex",
+ "hmac 0.12.1",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "url",
+ "urlencoding",
+ "yaml-rust2",
+]
+
+[[package]]
 name = "kxn-core"
 version = "0.67.0"
 dependencies = [
@@ -2510,6 +2534,7 @@ dependencies = [
  "http",
  "hyper-util",
  "jsonwebtoken",
+ "kxn-cloud",
  "kxn-core",
  "kxn-paths",
  "mongodb",
@@ -4006,6 +4031,7 @@ dependencies = [
  "pin-project-lite",
  "quinn",
  "rustls",
+ "rustls-native-certs",
  "rustls-pki-types",
  "serde",
  "serde_json",

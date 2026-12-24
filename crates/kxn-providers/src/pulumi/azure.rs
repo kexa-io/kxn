@@ -7,7 +7,7 @@
 //! [`azure_arm::normalize_for_rules`]), so a storage account or an NSG reads
 //! the same before and after deployment.
 //!
-//! [`azure_cis::storage_row`]: crate::native::azure_cis::storage_row
+//! [`azure_cis::storage_row`]: kxn_cloud::azure_cis::storage_row
 //! [`azure_arm::normalize_for_rules`]: crate::azure_arm::normalize_for_rules
 
 use serde_json::{json, Map, Value};
@@ -156,7 +156,7 @@ fn storage_account(res: &Resource, ctx: &Ctx) -> Value {
     let blob_doc = blob.last().map(|b| json!({ "properties": b.inputs }));
     let file_doc = file.last().map(|f| json!({ "properties": f.inputs }));
     let empty = json!({ "properties": {} });
-    let mut row = crate::native::azure_cis::storage_row(
+    let mut row = kxn_cloud::azure_cis::storage_row(
         &arm,
         Some(blob_doc.as_ref().unwrap_or(&empty)),
         Some(file_doc.as_ref().unwrap_or(&empty)),

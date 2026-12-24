@@ -115,26 +115,28 @@ impl Credentials {
             }
         }
 
-        let (creds, good_until) = Self::from_aws_cli()?;
+        let (creds, good_until) = Self::from_aws_cli(None)?;
         *cache = Some((creds.clone(), good_until));
         Ok(creds)
     }
 
     /// `aws configure export-credentials --format process`, and the instant after
     /// which the answer must be asked for again.
-    fn from_aws_cli() -> Result<(Self, std::time::Instant), SigV4Error> {
+    /// `profile` names another profile than the current one.
+    pub fn from_aws_cli(profile: Option<&str>) -> Result<(Self, std::time::Instant), SigV4Error> {
         let output = std::process::Command::new("aws")
             .args(["configure", "export-credentials", "--format", "process"])
+            .args(profile.into_iter().flat_map(|p| ["--profile", p]))
             .output()
             .map_err(|e| {
                 SigV4Error::NoCredentials(format!(
-                    "no AWS credentials in the environment and the AWS CLI could not be run                      ({e}); set AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY, or install the                      AWS CLI and log in"
+                    "no AWS credentials in the environment and the AWS CLI could not be run ({e}); set AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY, or install the AWS CLI and log in"
                 ))
             })?;
 
         if !output.status.success() {
             return Err(SigV4Error::NoCredentials(format!(
-                "no AWS credentials in the environment and `aws configure export-credentials`                  failed: {}",
+                "no AWS credentials in the environment and `aws configure export-credentials` failed: {}",
                 String::from_utf8_lossy(&output.stderr).trim()
             )));
         }

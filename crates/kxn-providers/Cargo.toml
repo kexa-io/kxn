@@ -7,6 +7,8 @@ license.workspace = true
 [dependencies]
 # For the shared models and string helpers; kxn-core has no heavy deps of its own.
 kxn-core = { workspace = true }
+# Azure, AWS, Google Cloud and Kubernetes access (sign-in, signing, listing).
+kxn-cloud = { workspace = true }
 # Attack path analysis over the AWS inventory (pure, no I/O).
 kxn-paths = { workspace = true }
 futures = "0.3"

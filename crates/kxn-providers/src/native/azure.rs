@@ -415,7 +415,7 @@ impl AzureProvider {
                 };
                 let blob = read("blobServices").await;
                 let file = read("fileServices").await;
-                super::azure_cis::storage_row(&a, blob.as_ref(), file.as_ref(), &now)
+                kxn_cloud::azure_cis::storage_row(&a, blob.as_ref(), file.as_ref(), &now)
             })
             .buffer_unordered(self.concurrency)
             .collect()
@@ -442,7 +442,7 @@ impl AzureProvider {
                 let keys = Self::vault_children(&id, "keys").await;
                 let secrets = Self::vault_children(&id, "secrets").await;
                 let diagnostics = azure_arm::list_diagnostic_settings(&id).await.ok();
-                super::azure_cis::key_vault_row(&v, keys.as_deref(), secrets.as_deref(), diagnostics.as_deref())
+                kxn_cloud::azure_cis::key_vault_row(&v, keys.as_deref(), secrets.as_deref(), diagnostics.as_deref())
             })
             .buffer_unordered(self.concurrency)
             .collect()
@@ -461,7 +461,7 @@ impl AzureProvider {
                     .await
                     .unwrap_or_default()
                     .iter()
-                    .map(|i| super::azure_cis::vault_item_row(&name, i))
+                    .map(|i| kxn_cloud::azure_cis::vault_item_row(&name, i))
                     .collect()
             })
             .buffer_unordered(self.concurrency)
@@ -474,7 +474,7 @@ impl AzureProvider {
     async fn activity_log_alerts(&self) -> Result<Vec<Value>, ProviderError> {
         let graph = self.graph().await?;
         let subscription = self.subscription_id().await?;
-        Ok(super::azure_cis::activity_alert_rows(
+        Ok(kxn_cloud::azure_cis::activity_alert_rows(
             Self::graph_rows(graph, "microsoft.insights/activitylogalerts"),
             &subscription,
         ))
@@ -513,7 +513,7 @@ impl AzureProvider {
             })
             .flat_map(|(_, rows)| rows.iter().cloned())
             .collect();
-        let row = super::azure_cis::subscription_row(&super::azure_cis::SubscriptionFacts {
+        let row = kxn_cloud::azure_cis::subscription_row(&kxn_cloud::azure_cis::SubscriptionFacts {
             subscription_id: &subscription,
             name: &name,
             diagnostic_settings: diagnostic_settings.as_deref(),

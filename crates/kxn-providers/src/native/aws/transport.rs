@@ -30,7 +30,7 @@ use std::collections::{BTreeMap, HashMap};
 
 use serde_json::Value;
 
-use super::xml::{find_first, parse_xml};
+use kxn_cloud::aws_xml::{find_first, parse_xml};
 use super::AwsProvider;
 use crate::aws_sigv4::{self, SigningRequest};
 use crate::error::ProviderError;

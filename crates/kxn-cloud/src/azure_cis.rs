@@ -16,7 +16,7 @@ const USER_ACCESS_ADMIN_ROLE: &str = "18d7d88d-d35e-4fb5-a5c3-7773c20a72d9";
 /// Microsoft cloud security benchmark, the initiative Defender for Cloud assigns.
 const MCSB_INITIATIVE: &str = "1f3afdf9-d0c9-4c3d-847f-89da613e70a8";
 /// Activity log categories CIS 6.1.1.2 wants exported.
-pub(crate) const ACTIVITY_LOG_CATEGORIES: &[&str] = &["Administrative", "Alert", "Policy", "Security"];
+pub const ACTIVITY_LOG_CATEGORIES: &[&str] = &["Administrative", "Alert", "Policy", "Security"];
 
 fn days_since(ts: &str, now: &DateTime<Utc>) -> Option<i64> {
     ts.parse::<DateTime<Utc>>().ok().map(|t| (*now - t).num_days())
@@ -43,7 +43,7 @@ fn insert(row: &mut Value, key: &str, value: Value) {
 
 /// A storage account: its Resource Graph row, plus the fields CIS section 9
 /// reads, some of which live in the blob and file service children.
-pub(crate) fn storage_row(
+pub fn storage_row(
     arg: &Value,
     blob: Option<&Value>,
     file: Option<&Value>,
@@ -121,7 +121,7 @@ fn has_auto_rotation(key: &Value) -> bool {
 }
 
 /// Whether one of the diagnostic settings exports the vault's audit events.
-pub(crate) fn exports_audit_logs(settings: &[Value]) -> bool {
+pub fn exports_audit_logs(settings: &[Value]) -> bool {
     settings.iter().any(|s| {
         s.pointer("/properties/logs").and_then(|l| l.as_array()).into_iter().flatten().any(|l| {
             l["enabled"].as_bool() == Some(true)
@@ -132,7 +132,7 @@ pub(crate) fn exports_audit_logs(settings: &[Value]) -> bool {
 }
 
 /// A key vault: its Resource Graph row, plus what CIS 6.1.1.4 and 8.3 read.
-pub(crate) fn key_vault_row(
+pub fn key_vault_row(
     arg: &Value,
     keys: Option<&[Value]>,
     secrets: Option<&[Value]>,
@@ -152,7 +152,7 @@ pub(crate) fn key_vault_row(
 }
 
 /// One key or secret of a vault, in the shape `azure-secrets-rotation` reads.
-pub(crate) fn vault_item_row(vault: &str, item: &Value) -> Value {
+pub fn vault_item_row(vault: &str, item: &Value) -> Value {
     let attrs = &item["properties"]["attributes"];
     let mut row = json!({
         "vault": vault,
@@ -179,7 +179,7 @@ pub(crate) fn vault_item_row(vault: &str, item: &Value) -> Value {
 
 /// CIS 6.1.2.1–6.1.2.11: the operation (or category) each control wants an
 /// activity log alert on.
-pub(crate) const ACTIVITY_ALERT_CONTROLS: &[(&str, &str, &str)] = &[
+pub const ACTIVITY_ALERT_CONTROLS: &[(&str, &str, &str)] = &[
     ("6.1.2.1", "create_policy_assignment", "microsoft.authorization/policyassignments/write"),
     ("6.1.2.2", "delete_policy_assignment", "microsoft.authorization/policyassignments/delete"),
     ("6.1.2.3", "create_update_nsg", "microsoft.network/networksecuritygroups/write"),
@@ -195,7 +195,7 @@ pub(crate) const ACTIVITY_ALERT_CONTROLS: &[(&str, &str, &str)] = &[
 
 /// One row per CIS 6.1.2 control: whether an enabled activity log alert on the
 /// subscription watches that operation.
-pub(crate) fn activity_alert_rows(alerts: &[Value], subscription_id: &str) -> Vec<Value> {
+pub fn activity_alert_rows(alerts: &[Value], subscription_id: &str) -> Vec<Value> {
     let sub_scope = format!("/subscriptions/{}", subscription_id.to_lowercase());
     let watching: Vec<(String, String)> = alerts
         .iter()
@@ -233,7 +233,7 @@ pub(crate) fn activity_alert_rows(alerts: &[Value], subscription_id: &str) -> Ve
 
 /// Inputs of the subscription row, each `None` when it could not be read.
 #[derive(Default)]
-pub(crate) struct SubscriptionFacts<'a> {
+pub struct SubscriptionFacts<'a> {
     pub subscription_id: &'a str,
     pub name: &'a str,
     pub diagnostic_settings: Option<&'a [Value]>,
@@ -256,7 +256,7 @@ fn role_guid(assignment: &Value) -> String {
 }
 
 /// The subscription-wide settings CIS reads, as one row.
-pub(crate) fn subscription_row(f: &SubscriptionFacts) -> Value {
+pub fn subscription_row(f: &SubscriptionFacts) -> Value {
     let sub_scope = format!("/subscriptions/{}", f.subscription_id).to_lowercase();
     let mut row = Map::new();
     row.insert("name".into(), json!(f.name));
@@ -461,7 +461,7 @@ fn strings(v: &Value, one: &str, many: &str) -> Vec<String> {
 /// CIS 7.1–7.4: what an NSG lets in from the internet. Reads the
 /// user-defined `securityRules` (ARM shape: each rule's fields under
 /// `properties`); the default rules never allow internet traffic in.
-pub(crate) fn nsg_exposure(security_rules: &[Value]) -> Value {
+pub fn nsg_exposure(security_rules: &[Value]) -> Value {
     let open = |proto_ok: &dyn Fn(&str) -> bool, port: Option<u16>| {
         security_rules.iter().any(|r| {
             let p = &r["properties"];

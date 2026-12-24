@@ -1,0 +1,36 @@
+[package]
+name = "kxn-cloud"
+version = "0.67.0"
+edition = "2021"
+description = "Read-only access to Azure, AWS, Google Cloud and Kubernetes, small enough to embed in another tool."
+license.workspace = true
+repository.workspace = true
+
+# Keep this list short: whoever embeds this crate gets all of it. No database
+# driver, no protobuf compiler and no system library (OpenSSL) belongs here.
+[dependencies]
+anyhow = { workspace = true }
+base64 = { workspace = true }
+chrono = { workspace = true }
+dirs = { workspace = true }
+gcp_auth = { workspace = true }
+hex = { workspace = true }
+hmac = { workspace = true }
+# Not the workspace entry: its default features link the system OpenSSL.
+reqwest = { version = "0.12", default-features = false, features = ["charset", "http2", "json", "rustls-tls", "rustls-tls-native-roots"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+thiserror = { workspace = true }
+tokio = { version = "1", features = ["process", "sync", "time"] }
+tracing = { workspace = true }
+url = { workspace = true }
+urlencoding = { workspace = true }
+yaml-rust2 = "0.13"
+
+[dev-dependencies]
+tempfile = { workspace = true }
+tokio = { workspace = true }
+
+[lib]
+doctest = false
