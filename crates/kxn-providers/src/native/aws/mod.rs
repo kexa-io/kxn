@@ -83,7 +83,6 @@ mod restjson;
 mod scan_helpers;
 mod transport;
 mod util;
-mod xml;
 
 mod accessanalyzer;
 mod acm;
@@ -150,7 +149,7 @@ mod prelude {
     pub(super) use super::normalize;
     pub(super) use super::transport::{Host, Service};
     pub(super) use super::util::*;
-    pub(super) use super::xml::*;
+    pub(super) use kxn_cloud::aws_xml::*;
     pub(super) use super::{AwsObject, AwsProvider};
     pub(super) use crate::error::ProviderError;
 }

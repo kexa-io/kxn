@@ -12,7 +12,7 @@ use serde_json::{Map, Value};
 ///
 /// Returns the root element's content, so `/GetAccountSummaryResult/SummaryMap`
 /// addresses the same path a JSON reader would use.
-pub(super) fn parse_xml(input: &str) -> Option<Value> {
+pub fn parse_xml(input: &str) -> Option<Value> {
     let bytes = input.as_bytes();
     let mut pos = 0usize;
     // (element name, children, accumulated text)
@@ -148,7 +148,7 @@ fn unescape_xml(raw: &str) -> String {
 
 /// Depth-first search for the first element with this name — used only to pull
 /// `<Code>` out of an IAM error body, whose nesting differs between services.
-pub(super) fn find_first<'a>(doc: &'a Value, name: &str) -> Option<&'a Value> {
+pub fn find_first<'a>(doc: &'a Value, name: &str) -> Option<&'a Value> {
     match doc {
         Value::Object(map) => {
             if let Some(hit) = map.get(name) {
@@ -163,13 +163,13 @@ pub(super) fn find_first<'a>(doc: &'a Value, name: &str) -> Option<&'a Value> {
 
 /// `<Xs><member>…</member></Xs>` — one member parses to an object, several to an
 /// array, and none to nothing. All three have to walk the same way.
-pub(super) fn members(list: Option<&Value>) -> Vec<&Value> {
+pub fn members(list: Option<&Value>) -> Vec<&Value> {
     repeated(list, "member")
 }
 
 /// Children named `tag` of `list`, one or many alike: `members` for IAM, RDS
 /// and SNS (`<member>`), `repeated(list, "item")` for EC2 (`<item>`).
-pub(super) fn repeated<'a>(list: Option<&'a Value>, tag: &str) -> Vec<&'a Value> {
+pub fn repeated<'a>(list: Option<&'a Value>, tag: &str) -> Vec<&'a Value> {
     match list.and_then(|l| l.get(tag)) {
         Some(Value::Array(items)) => items.iter().collect(),
         Some(single) => vec![single],
@@ -178,7 +178,7 @@ pub(super) fn repeated<'a>(list: Option<&'a Value>, tag: &str) -> Vec<&'a Value>
 }
 
 /// IAM paginates with `IsTruncated` + `Marker`.
-pub(super) fn next_marker(result: &Value) -> Option<String> {
+pub fn next_marker(result: &Value) -> Option<String> {
     let truncated = result
         .get("IsTruncated")
         .and_then(|v| v.as_str())

@@ -3,6 +3,7 @@ resolver = "2"
 members = [
     "crates/kxn-core",
     "crates/kxn-rules",
+    "crates/kxn-cloud",
     "crates/kxn-providers",
     "crates/kxn-mcp",
     "crates/kxn-cli",
@@ -85,6 +86,7 @@ rusqlite = { version = "0.41", features = ["bundled"] }
 # Internal crates
 kxn-core = { path = "crates/kxn-core" }
 kxn-rules = { path = "crates/kxn-rules" }
+kxn-cloud = { path = "crates/kxn-cloud" }
 kxn-providers = { path = "crates/kxn-providers" }
 kxn-mcp = { path = "crates/kxn-mcp" }
 kxn-paths = { path = "crates/kxn-paths" }

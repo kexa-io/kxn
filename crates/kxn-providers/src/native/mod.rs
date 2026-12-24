@@ -3,7 +3,6 @@ pub mod azure;
 pub mod cassandra;
 mod azure_arg;
 mod azure_arg_types;
-pub(crate) mod azure_cis;
 pub(crate) mod oscfg;
 #[cfg(unix)]
 pub mod docker;

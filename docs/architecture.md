@@ -61,6 +61,7 @@ flowchart TB
 | `kxn-cli` | The `kxn` binary: commands, alerts, storage backends, Prometheus endpoint |
 | `kxn-core` | Rules engine: conditions, operators, evaluation |
 | `kxn-rules` | Rule pack parser, `kxn.toml` configuration, secret references |
+| `kxn-cloud` | Sign-in and read access to Azure, AWS, Google Cloud and Kubernetes, without system libraries: the part another tool can embed |
 | `kxn-providers` | Native providers and the Terraform provider bridge |
 | `kxn-mcp` | MCP server exposing kxn to AI agents |
 | `kxn-wasm` | The rules engine compiled to WebAssembly |

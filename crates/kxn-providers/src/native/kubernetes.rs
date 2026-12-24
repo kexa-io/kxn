@@ -1,5 +1,6 @@
 use crate::config::get_config_or_env;
 use crate::error::ProviderError;
+use kxn_cloud::kube::{client_identity, read_pem_material};
 use crate::traits::Provider;
 use base64::Engine as _;
 use serde_json::{json, Value};
@@ -2891,33 +2892,6 @@ impl Provider for KubernetesProvider {
 }
 
 
-/// Read PEM material given as a file path, as inline PEM, or base64-encoded.
-///
-/// A kubeconfig stores certificates base64-encoded
-/// (`certificate-authority-data`, `client-certificate-data`), while an operator
-/// writing a config file by hand will point at a path — and a Kubernetes
-/// manifest may inline the PEM itself. All three are the same material.
-fn read_pem_material(value: &str) -> Option<Vec<u8>> {
-    let trimmed = value.trim();
-    if trimmed.is_empty() {
-        return None;
-    }
-    if trimmed.contains("-----BEGIN") {
-        return Some(trimmed.as_bytes().to_vec());
-    }
-    if let Ok(bytes) = std::fs::read(trimmed) {
-        return Some(bytes);
-    }
-    use base64::Engine;
-    if let Ok(decoded) = base64::engine::general_purpose::STANDARD.decode(trimmed.as_bytes()) {
-        if decoded.starts_with(b"-----BEGIN") {
-            return Some(decoded);
-        }
-    }
-    None
-}
-
-/// Build a TLS client identity from a certificate and its private key.
 /// Fill the `K8S_*` settings from the kubeconfig, like `kubectl`.
 ///
 /// `K8S_CONTEXT` (from `kubernetes://<context>`) names the context; without
@@ -2953,30 +2927,6 @@ fn with_kubeconfig(mut config: Value) -> Result<Value, ProviderError> {
         }
     }
     Ok(config)
-}
-
-fn client_identity(cert: &str, key: &str) -> Result<reqwest::Identity, ProviderError> {
-    let cert_pem = read_pem_material(cert).ok_or_else(|| {
-        ProviderError::InvalidConfig(
-            "K8S_CLIENT_CERT is neither a readable file, inline PEM, nor base64 PEM".into(),
-        )
-    })?;
-    let key_pem = read_pem_material(key).ok_or_else(|| {
-        ProviderError::InvalidConfig(
-            "K8S_CLIENT_KEY is neither a readable file, inline PEM, nor base64 PEM".into(),
-        )
-    })?;
-
-    // rustls wants one buffer carrying both.
-    let mut bundle = Vec::with_capacity(cert_pem.len() + key_pem.len() + 1);
-    bundle.extend_from_slice(&cert_pem);
-    if !cert_pem.ends_with(b"\n") {
-        bundle.push(b'\n');
-    }
-    bundle.extend_from_slice(&key_pem);
-
-    reqwest::Identity::from_pem(&bundle)
-        .map_err(|e| ProviderError::InvalidConfig(format!("client certificate/key: {}", e)))
 }
 
 /// One Helm release to read in full, chosen from the revision Secrets' labels.

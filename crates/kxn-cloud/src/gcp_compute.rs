@@ -79,6 +79,50 @@ pub async fn list_resources(project: &str) -> Result<Vec<Value>> {
     Ok(out)
 }
 
+/// Every item of one aggregated Compute collection (`instances`, `disks`…).
+///
+/// Unlike [`list_resources`], a refusal is an error: a program that counts
+/// machines must not read "no permission" as "no machine".
+pub async fn list_collection(project: &str, collection: &str) -> Result<Vec<Value>> {
+    let url = format!(
+        "https://compute.googleapis.com/compute/v1/projects/{}/aggregated/{}",
+        urlencoding::encode(project),
+        urlencoding::encode(collection)
+    );
+    let mut out = Vec::new();
+    let mut page: Option<String> = None;
+    loop {
+        let query: Vec<(&str, &str)> = page.iter().map(|t| ("pageToken", t.as_str())).collect();
+        let json = get_json(&url, &query).await?;
+        collect_items(&json, &true, collection, &mut out);
+        match json.get("nextPageToken").and_then(|v| v.as_str()) {
+            Some(t) if !t.is_empty() => page = Some(t.to_string()),
+            _ => return Ok(out),
+        }
+    }
+}
+
+/// One read of a Google Cloud API, signed in as the user.
+pub async fn get_json(url: &str, query: &[(&str, &str)]) -> Result<Value> {
+    let parsed = url::Url::parse_with_params(url, query).context("invalid Google Cloud address")?;
+    // The token goes with the request: only to Google.
+    if parsed.scheme() != "https" || !parsed.host_str().is_some_and(|h| h.ends_with(".googleapis.com")) {
+        anyhow::bail!("refusing to send a Google Cloud token to {}", parsed.host_str().unwrap_or("(no host)"));
+    }
+    let resp = crate::http::shared_client()
+        .get(parsed)
+        .bearer_auth(get_gcp_token().await?)
+        .send()
+        .await
+        .context("Google Cloud request failed")?;
+    let status = resp.status();
+    let body: Value = resp.json().await.unwrap_or_default();
+    if !status.is_success() {
+        anyhow::bail!("Google Cloud {}: {}", status, body["error"]["message"].as_str().unwrap_or("no detail"));
+    }
+    Ok(body)
+}
+
 /// List ALL project resources via Cloud Asset Inventory (one API across every
 /// service: Compute, Storage, IAM, Secret Manager, GKE, SQL, ...), far broader
 /// than the Compute-only `list_resources`. Returns the raw asset objects
@@ -268,7 +312,12 @@ async fn get_gcp_token() -> Result<String> {
             return Ok(token);
         }
     }
-    let provider = gcp_auth::provider()
+    // Looking for credentials can start `gcloud` or wait for a metadata server
+    // that is not there: once is enough. The provider renews its own token.
+    static PROVIDER: tokio::sync::OnceCell<std::sync::Arc<dyn gcp_auth::TokenProvider>> =
+        tokio::sync::OnceCell::const_new();
+    let provider = PROVIDER
+        .get_or_try_init(gcp_auth::provider)
         .await
         .context("GCP auth failed (set GOOGLE_OAUTH_ACCESS_TOKEN or configure ADC)")?;
     let token = provider

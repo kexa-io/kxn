@@ -1,13 +1,7 @@
 pub mod aws_resources;
-pub mod aws_sigv4;
-pub mod azure_arm;
 pub mod config;
 pub mod db_tls;
 pub mod cve_db;
-pub mod gcp_compute;
-pub mod error;
-pub mod http;
-pub mod kubeconfig;
 pub mod native;
 pub mod profile;
 pub mod pulumi;
@@ -15,6 +9,8 @@ pub mod secrets;
 pub mod terraform;
 pub mod traits;
 pub mod collect;
+
+pub use kxn_cloud::{aws_sigv4, azure_arm, error, gcp_compute, http, kubeconfig};
 
 pub use config::{parse_target_uri, resolve_target};
 pub use native::{canonical_provider_name, create_native_provider, native_catalog, native_provider_names, ALL_NATIVE_PROVIDERS};

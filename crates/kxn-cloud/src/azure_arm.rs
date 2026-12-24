@@ -306,7 +306,7 @@ fn set_if_present(r: &mut Value, key: &str, value: Option<&Value>) {
 
 fn normalize_nsg(r: &mut Value) {
     let rules = r.pointer("/properties/securityRules").and_then(|v| v.as_array()).cloned().unwrap_or_default();
-    if let Value::Object(exposure) = crate::native::azure_cis::nsg_exposure(&rules) {
+    if let Value::Object(exposure) = crate::azure_cis::nsg_exposure(&rules) {
         for (k, v) in exposure {
             set(r, &k, v);
         }
@@ -1012,7 +1012,8 @@ fn kind_from_key(key: &str) -> &'static str {
 /// the CLI's token cache, device-code and refresh flows would be a large amount
 /// of code for a convenience that only matters on a workstation.
 async fn az_cli_token() -> Result<String> {
-    let output = tokio::process::Command::new("az")
+    // On Windows the Azure CLI is a script, which is only found by its full name.
+    let output = tokio::process::Command::new(if cfg!(windows) { "az.cmd" } else { "az" })
         .args([
             "account",
             "get-access-token",
@@ -1058,13 +1059,26 @@ const TOKEN_TTL: std::time::Duration = std::time::Duration::from_secs(45 * 60);
 /// Latest average of one Azure Monitor metric of a resource over the last
 /// `timespan` (ISO 8601, e.g. `PT15M`), or `None` when it has no data.
 pub async fn latest_metric(resource_id: &str, metric: &str, timespan: &str, interval: &str) -> Result<Option<f64>> {
+    Ok(last_average(&metric_body(resource_id, metric, timespan, interval, "Average").await?))
+}
+
+/// Every point of one Azure Monitor metric of a resource. `timespan` is a
+/// duration (`PT15M`) or `start/end`; `aggregation` a list such as
+/// `Average,Maximum`, whose names are the fields of each point in lower case.
+pub async fn metric_points(resource_id: &str, metric: &str, timespan: &str, interval: &str, aggregation: &str) -> Result<Vec<Value>> {
+    let body = metric_body(resource_id, metric, timespan, interval, aggregation).await?;
+    Ok(body["value"][0]["timeseries"][0]["data"].as_array().cloned().unwrap_or_default())
+}
+
+async fn metric_body(resource_id: &str, metric: &str, timespan: &str, interval: &str, aggregation: &str) -> Result<Value> {
     let token = get_arm_token().await?;
     let url = format!(
-        "https://management.azure.com{}/providers/Microsoft.Insights/metrics?api-version=2023-10-01&metricnames={}&timespan={}&interval={}&aggregation=Average",
-        resource_id,
+        "{}&metricnames={}&timespan={}&interval={}&aggregation={}",
+        arm_url(&format!("{resource_id}/providers/Microsoft.Insights/metrics"), "2023-10-01")?,
         urlencoding::encode(metric),
-        timespan,
-        interval,
+        urlencoding::encode(timespan),
+        urlencoding::encode(interval),
+        urlencoding::encode(aggregation),
     );
     let resp = crate::http::shared_client()
         .get(&url)
@@ -1077,7 +1091,7 @@ pub async fn latest_metric(resource_id: &str, metric: &str, timespan: &str, inte
     if !status.is_success() {
         anyhow::bail!("Azure Monitor {} for {}: {}", status, resource_id, body["error"]["message"]);
     }
-    Ok(last_average(&body))
+    Ok(body)
 }
 
 /// The newest non-empty `average` of an Azure Monitor metrics response.
